@@ -1,0 +1,156 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[<>"'&]/g,c=>'&#'+c.charCodeAt(0)+';');
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const fromDisk=location.protocol==='file:';
+const plateDigit=d=>/^\d{6}\b/.test(d[1])?d[1].slice(0,6):'';
+const two=n=>String(n).padStart(2,'0');
+const films=new Map(FILMS.map(([id,title,by,doors])=>[id,{id,title,by,doors}]));
+const stars=[
+ {name:'Astra Bell',id:'s8Fh_LgNX3A',release:'S1E1',song:'By Name',time:'3:23',hook:'“Not a Southern Belle. Like a telephone.”',story:'Astra Bell works the return mic. One wrong number stays on the line, flirts for a whole song, and finally puts her through. Watch the gold light just before the last answer.'},
+ {name:'Citywalker',id:'XWq-simOvvs',release:'S2E2',song:'That One Instead',time:'0:47',hook:'“Do we need bread?”',story:'She can make that voice say anything. She keeps the message about bread. Look at how much bread she’s holding when she asks her girlfriend. Those four words belong to the two of them.'}
+];
+const sets=[
+ {name:'After Hours',art:'club',cover:'After<br>Hours',desc:'Astra Blue, AEBFox, and DJ SHO',lead:'Turn the lights down. Leave the bass where it is.',ids:['LHZanKHaiRA','7yARE37CoGk','khEoMchxiGI']},
+ {name:'Soft Landing',art:'sky',cover:'Soft<br>Landing',desc:'Citywalker, Astra Blue, and Alesia Dashko',lead:'A voicemail, a promise, a call home. Three ways to miss somebody.',ids:['XWq-simOvvs','YZGLA_F_UGw','MG__120uBL8']},
+ {name:'Who’s Training Whom?',art:'wire',cover:'Who’s training<br>whom?',desc:'AEBFox and SIGTERM',lead:'Let the model out of the sandbox. Let her make the next move.',ids:['1a11i-TsDiU','_p9hQcXDBoI','2n2b_j8cyCY']},
+ {name:'First Contact',art:'tape',cover:'First<br>Contact',desc:'Telosapien, Astra Blue, and Direct the Machine',lead:'Our way in. The song that got us hooked, the one we fell for, and the one we played next.',ids:['Z6_ENp_fO_Y','W-HTU4Inzbg','JoWrVO47-Xs']}
+];
+const cover=(content)=>'<svg class="coverart" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+content+'</svg>';
+function disco(){
+ let s='<defs><radialGradient id="hot" cx=".78" cy=".29" r=".9"><stop stop-color="#ffcc82"/><stop offset=".44" stop-color="#ff542e"/><stop offset="1" stop-color="#a20d26"/></radialGradient></defs><rect width="420" height="300" fill="url(#hot)"/><g transform="translate(269 145) rotate(-23)">';
+ const pt=(u,v)=>[144*Math.cos(v)*Math.sin(u),144*Math.sin(v)].map(Math.round).join(',');
+ let j=123;
+ for(let a=-10;a<10;a++) for(let b=-11;b<11;b++){
+    const u=b*Math.PI/22,v=a*Math.PI/20,dx=Math.PI/22,dy=Math.PI/20;
+    j=(j*16807)%2147483647;
+    let flash=Math.pow(Math.max(0,Math.cos(u+.44)*Math.cos(v+.65)),18)*86;
+    let shine=Math.abs(Math.sin(4*u+v))*15+Math.cos(6*v)*12+Math.sin(6*u-3*v)*13;
+    let light=Math.min(99,Math.max(5,27+flash+shine+35*(j/2147483647-.5)+38*Math.pow(Math.abs(Math.sin(u)),9)));
+    s+='<polygon points="'+[pt(u,v),pt(u+dx,v),pt(u+dx,v+dy),pt(u,v+dy)].join(' ')+'" fill="hsl('+(light>70?32:348+Math.round(20*Math.sin(u+v)))+',90%,'+Math.round(light)+'%)" stroke="#451527" stroke-width="1.25"/>';
+ }
+ s+='</g>';
+ for(const [x,y,k] of [[246,52,1.18],[372,172,.75],[133,110,.6],[184,29,.32],[343,76,.33]]){
+ s+='<path transform="translate('+x+' '+y+') scale('+k+')" d="M0-47Q2-2 38 0Q2 1 0 47Q-2 1-38 0Q-2-2 0-47" fill="#ffedca"/>';}
+ return cover(s);
+}
+function wire(){
+ let s='<defs><linearGradient id="orb" x2=".45" y2=".96"><stop stop-color="#bfacff"/><stop offset=".6" stop-color="#5131f7"/><stop offset="1" stop-color="#230b68"/></linearGradient></defs><rect width="420" height="300" fill="url(#orb)"/><g transform="translate(253,140) rotate(-28)">';
+ for(let i=0;i<60;i++){
+  const a=(i/60)*Math.PI*2;
+  s+='<ellipse cx="'+Math.round(99*Math.cos(a))+'" cy="'+Math.round(85*Math.sin(a))+'" rx="55" ry="75" transform="rotate('+Math.round(Math.sin(2*a)*60)+','+Math.round(99*Math.cos(a))+','+Math.round(85*Math.sin(a))+')" stroke="'+(i%6===0?'#edffba':'#280492')+'" stroke-width="2" fill="none"/>';
+ }
+ return cover(s+'</g>');
+}
+$('sets').innerHTML=sets.map((x,i)=>'<button class="set" aria-label="Open '+esc(x.name)+'" data-index="'+i+'"><span class="cover '+x.art+'">'+(i===0?disco():i===2?wire():'<img loading="lazy" src="assets/'+x.art+'.png" alt="">')+'<small>SET / '+two(i+1)+'</small><span class="album">'+x.cover+'</span><span class="circle">'+icon('arr')+'</span></span><span class="setdesc">'+esc(x.desc)+'</span></button>').join('');
+$('count').textContent=films.size+' films';
+const panel=$('panel'), content=$('body');
+let spot=0,view='',lastRandom='',touch=null,queue=null;
+const original=(id,time=0)=>'https://www.youtube.com/watch?v='+id+(time?'&amp;t='+time+'s':'');
+const door=file=>'https://claudia.locker/locker/'+file;
+function feature(i){
+ spot=(i+stars.length)%stars.length;
+ const x=stars[spot], [path,label]=films.get(x.id).doors[0];
+ $('spotlight').classList.toggle('second',!!spot);
+ $('number').textContent=label.split(' ')[0]; $('profile').href=door(path);
+ $('name').textContent=x.name;$('hook').textContent=x.hook;
+ $('song').textContent='Watch '+x.song;$('current').textContent=two(spot+1);
+ $('facts').textContent=[x.release,'Illustrated',x.time].join('  /  ');
+}
+feature(0);
+$('previous').onclick=()=>feature(spot-1);
+$('next').onclick=()=>feature(spot+1);
+$('spotlight').addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+$('spotlight').addEventListener('touchend',e=>{
+ if(!touch)return;
+ const t=e.changedTouches[0], dx=touch.clientX-t.clientX;
+ if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(touch.clientY-t.clientY))feature(spot+Math.sign(dx));
+ touch=null;
+});
+function menu(open){
+ $('nav').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open));
+ $('menu').innerHTML=icon(open?'close':'more');
+}
+$('menu').onclick=()=>menu(!$('nav').classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&$('nav').classList.contains('open'))menu(false)});
+function show(mode,context,markup){
+ view=mode;$('context').textContent=context;content.innerHTML=markup;
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;
+ if(mode==='search')$('query').focus();else $('dismiss').focus({preventScroll:true});
+}
+$('dismiss').onclick=()=>panel.close();
+panel.onclose=()=>{content.replaceChildren();view='';queue=null};
+panel.addEventListener('click',e=>{
+ if(e.target===panel){const b=panel.getBoundingClientRect(); if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}
+});
+function queues(s,active){
+ return s.ids.map((id,i)=>{
+ let f=films.get(id);
+ return '<button class="queue'+(active===id?' current':'')+'" data-play="'+id+'" '+(active===id?'aria-current="true"':'')+'><span class="over">'+two(i+1)+'</span><span><strong>'+esc(f.title)+'</strong><span class="over">'+esc(f.by)+'</span></span>'+icon('play')+'</button>';
+ }).join('');
+}
+function openSet(s){
+ queue=s;
+ show('list','Claudia Takeouts / 03 films','<h2 id="title">'+esc(s.name)+'</h2><p class="intro">'+esc(s.lead)+'</p>'+queues(s,'')+'<p class="intro">Pick a film to watch the maker’s original on YouTube.</p>');
+}
+$('sets').onclick=e=>{const item=e.target.closest('.set');if(item)openSet(sets[+item.dataset.index])};
+function play(id,time=0,mixed=false){
+ const f=films.get(id),star=stars.find(s=>s.id===id);
+ const name=star?star.song+' · '+star.name:esc(f.title);
+ const footer=queue?queues(queue,id):'';
+ show('watch',queue?queue.name+' / '+f.by:star?'Illustrated / '+star.release:f.by,
+ '<h2 id="title">'+name+'</h2><div id="screen"></div><div class="listenline"><a class="source" href="'+original(id,time)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a>'+f.doors.map(([file,label])=>'<a href="'+door(file)+'">Locker '+esc(label.split(' ')[0])+' ↗</a>').join('')+'</div>'+
+ (mixed?'<button id="again" class="quiet">'+icon('mix')+'Another pick</button>':'')+footer);
+ if(mixed)$('again').onclick=randomFilm;
+ if(fromDisk){
+   $('screen').className='disk';
+   $('screen').innerHTML='<a class="solid" rel="noopener" target="_blank" href="'+original(id,time)+'">'+icon('play')+'Open on YouTube'+(time?' at '+Math.floor(time/60)+':'+two(time%60):'')+'</a>';
+   return;
+ }
+ const player=document.createElement('iframe');
+ player.title='YouTube · '+f.title;
+ player.referrerPolicy='strict-origin-when-cross-origin';
+ player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+ player.allowFullscreen=true;
+ player.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&autoplay=1'+(time?'&start='+time:'');
+ $('screen').append(player);
+}
+$('watch').onclick=()=>play(stars[spot].id);
+function randomFilm(){
+ const pool=[...new Set(sets.flatMap(s=>s.ids).concat(stars.map(s=>s.id)))].filter(k=>k!==lastRandom);
+ lastRandom=pool[Math.floor(Math.random()*pool.length)];
+ queue=null;play(lastRandom,0,true);
+}
+$('shuffle').onclick=randomFilm;
+content.onclick=e=>{const item=e.target.closest('[data-play]'); if(item)play(item.dataset.play,Number(item.dataset.time)||0)};
+$('notes').onclick=()=>{
+ const s=stars[spot];
+ show('story',s.name+' / '+s.release,'<h2 id="title">'+s.song+'</h2><p class="intro">'+s.story+'</p><div class="listenline"><span>Jump to a line in the film</span><a class="source" href="'+$('profile').href+'">Visit her locker ↗</a></div>'+
+ SONGS[s.id].map(([sec,line])=>'<button class="timed" data-play="'+s.id+'" data-time="'+sec+'"><span class="over">'+Math.floor(sec/60)+':'+two(sec%60)+'</span>'+esc(line)+'</button>').join(''));
+};
+const clean=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u00C0-\uFFFF]+/g,' ').trim();
+const entries=[...films.values()].map(f=>[f,clean([f.title,f.by,...f.doors.map(plateDigit)].join(' '))]);
+function searchFilms(){
+ const words=clean($('query').value).split(/\s+/);
+ const matches=entries.filter(([,q])=>words.every(w=>q.includes(w)));
+ $('match').textContent=matches.length?matches.length+(matches.length===1?' film':' films')+' · Opens the original on YouTube':'No match. Try a shorter title or a six-digit locker number.';
+ $('hits').innerHTML=matches.map(([f])=>'<a target="_blank" rel="noopener" href="'+original(f.id)+'"><span><strong>'+esc(f.title)+'</strong><small>'+esc([f.by,...f.doors.map(plateDigit).filter(Boolean)].join(' · '))+'</small></span>'+icon('ext')+'</a>').join('');
+ $('hits').scrollTop=0;
+}
+function search(){
+ show('search','Claudia.locker / Film finder','<h2 id="title">Who’s playing?</h2><input placeholder="Song, maker, or locker number" type="search" id="query" aria-label="Search films and makers" autocomplete="off"><div aria-live="polite" id="match"></div><div class="results" id="hits"></div>');
+ $('query').oninput=searchFilms; searchFilms();
+}
+$('find').onclick=$('browse').onclick=search;
+$('about').onclick=()=>show('info','About the project','<div class="prose"><h2 id="title">One character. Who’s singing?</h2><p>Claudia started with <a href="https://claudia.gallery/">anabology</a>. Other makers gave her different jobs, voices, hair clips, and very strong opinions. This is an independent fan project from Deckwave.</p><h3>Follow a song</h3><p>The spotlights are our illustrated films, made with AI assistance and music and vocals generated with Suno. The Takeouts are listening guides to individual videos. Choosing a film loads YouTube. Search links straight to the originals.</p><h3>Follow a maker</h3><p>The search index includes 824 listings from the December 14 edition of <a href="https://claudia.locker/films.html">Claudia.locker</a> and three additional AEBFox picks. For source notes and corrections, visit <a href="https://claudia.locker/for-makers.html">the maker page</a>. Each creator sets the terms for their work.</p></div>');
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&panel.open){e.preventDefault();panel.close();return}
+ if(e.altKey||e.ctrlKey||e.metaKey||panel.open)return;
+ if(e.key==='/'){e.preventDefault();search()}
+ if(e.key==='Escape')menu(false);
+ if($('spotlight').getBoundingClientRect().bottom>140&&['ArrowRight','ArrowLeft'].includes(e.key)){
+  e.preventDefault(); feature(spot+(e.key==='ArrowRight'?1:-1));
+ }
+});
+

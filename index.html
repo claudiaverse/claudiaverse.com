@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101011">
+<meta name="description" content="Find your way into Claudia's music videos. Meet the makers, follow a themed set of originals, or make a Claudia of your own.">
+<link rel="canonical" href="https://claudiaverse.com/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://claudiaverse.com/">
+<meta property="og:title" content="Claudiaverse · Yours to build">
+<meta property="og:description" content="Watch the illustrated series, discover music videos from other makers, and meet the Claudias behind the songs.">
+<meta property="og:image" content="https://claudiaverse.com/assets/duet.png">
+<meta property="og:image:alt" content="Astra Bell and Citywalker at the Deckwave turntables">
+<meta name="twitter:card" content="summary_large_image">
+<title>Claudiaverse · Music videos, makers, and Takeouts</title>
+<link rel="icon" href="assets/on-air.svg">
+<link rel="preload" href="assets/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/catalog.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4.3Q6 2.4 7.7 3.4l13 7.7q1.6 1 0 1.9l-13 7.6Q6 21.4 6 19.6Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+<symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4.5-3.5M14 9.5Q16 6 18 6h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
+<symbol id="lines" viewBox="0 0 24 24"><path d="M4 5h16M4 10h12M4 15h16M4 20h9"/></symbol>
+</svg>
+<a href="#main" class="skip">Skip to the spotlight</a>
+<header id="home"><div class="bar wrap">
+<a class="logo" href="#home"><img width="35" height="35" src="assets/on-air.svg" alt="">CLAUDIAVERSE</a>
+<nav id="nav" aria-label="Main"><a href="#home" aria-current="page">Spotlight</a><a href="#takeouts">Takeouts</a><a href="#make">Make a Claudia</a></nav>
+<div class="actions"><button class="icon" id="find" aria-label="Search films and makers" title="Search (/)"><svg><use href="#search"/></svg></button><a href="https://claudia.locker/" class="locker" title="Explore the fan directory" aria-label="Explore the Claudia.locker fan directory">Claudia.locker <svg><use href="#ext"/></svg></a><button id="menu" class="icon" aria-expanded="false" aria-label="Menu" aria-controls="nav"><svg><use href="#more"/></svg></button></div>
+</div></header>
+<main id="main">
+<section id="spotlight" class="hero" aria-label="Featured films" aria-roledescription="carousel">
+<div class="art" aria-hidden="true"><img id="bell" src="assets/bell.png" alt="" fetchpriority="high"><img id="city" src="assets/citywalker.png" alt=""></div>
+<div class="wrap stage">
+<div class="feature" aria-live="polite">
+<div class="meta"><span class="tag"><i class="levels" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>In the spotlight</span><a class="plate" id="profile" href="https://claudia.locker/locker/astra-bell-deckwave.html">Locker <span id="number">971161</span> <svg><use href="#ext"/></svg></a></div>
+<h1><span id="name">Astra Bell</span><svg class="sign" viewBox="0 0 164 103" role="img" aria-label="6.3">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="6" d="M58 6Q24 19 13 45C2 76 27 80 41 54S26 28 13 49M61 69l-3 2 M87 25Q103 12 131 13C139 13 121 26 93 45 145 35 126 64 85 72Q69 75 75 67"/>
+<path d="M8 96Q75 82 157 83Q100 85 51 95" stroke-width="3.7"/></g></svg></h1>
+<p class="line" id="hook">“Not a Southern Belle. Like a telephone.”</p>
+<div class="row"><button id="watch" class="solid"><svg><use href="#play"/></svg><span id="song">Watch By Name</span></button>
+<button id="notes" class="quiet"><svg><use href="#lines"/></svg><span><span class="storyword">Story &amp; </span>Lyrics</span></button></div>
+<div class="facts" id="facts">S1E1 &nbsp; / &nbsp; Illustrated &nbsp; / &nbsp; 3:23</div>
+</div>
+<div class="switch">
+<span class="counter" aria-hidden="true"><span id="current">01</span><span class="meter"></span>02</span>
+<button class="circle prev" id="previous" aria-label="Previous spotlight"><svg><use href="#arr"/></svg></button><button class="circle" id="next" aria-label="Next spotlight"><svg><use href="#arr"/></svg></button>
+</div>
+</div>
+</section>
+<section id="takeouts" class="wrap shelf">
+<div class="sectionhead"><div><h2>Takeouts</h2><p>One theme. Three films. Straight from the makers.</p></div>
+<button class="quiet" id="shuffle"><svg><use href="#mix"/></svg>Surprise me</button></div>
+<div id="sets"></div>
+<div class="dig"><button id="browse"><svg><use href="#search"/></svg><span>Find a song, maker, or locker</span><span id="count"></span><svg><use href="#arr"/></svg></button></div>
+</section>
+<section class="wrap" id="make">
+<div class="maker"><img src="assets/duet.png" alt="Bell and Citywalker at the Deckwave turntables" loading="lazy">
+<div><div class="meta"><span class="tag">For the makers</span></div>
+<h2>Yours to build.</h2>
+<p>Claudia is an open character created by anabology. Discover her in your weights. Give her a story, a sound, and somewhere to go. The songs and films you find here belong to their makers.</p>
+<div class="row"><a class="solid" href="https://claudia.gallery/use/">Make a Claudia <svg><use href="#ext"/></svg></a><a class="quiet" href="https://deckwave.fm/">Mix in Deckwave <svg><use href="#ext"/></svg></a></div>
+</div></div>
+</section>
+</main>
+<footer><div class="wrap"><a href="#home" class="logo"><img src="assets/on-air.svg" alt="" height="31" width="31">CLAUDIAVERSE</a><div class="footlinks"><a href="https://www.youtube.com/@deckwave-app">YouTube</a><a href="https://claudia.locker/for-makers.html">For makers</a><a href="https://claudia.locker/release.html">Give remix permission</a><a href="https://claudia.locker/permissions.html">Permissions</a><button id="about">About</button></div>
+<p>Independent fan project by <a href="https://deckwave.fm/">Deckwave</a>. Claudia was created by <a href="https://claudia.gallery/">anabology</a>.</p></div></footer>
+<dialog id="panel" aria-labelledby="title"><div id="dtop"><span id="context"></span><button class="circle" id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div><div id="body"></div></dialog>
+<noscript><p>Watch <a href="https://youtu.be/s8Fh_LgNX3A">By Name</a> or <a href="https://youtu.be/XWq-simOvvs">That One Instead</a> on YouTube, or visit <a href="https://claudia.locker/films.html">the full directory</a>.</p></noscript>
+</body></html>
