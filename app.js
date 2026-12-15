@@ -131,7 +131,12 @@ $('notes').onclick=()=>{
  show('story',s.name+' / '+s.release,'<h2 id="title">'+s.song+'</h2><p class="intro">'+s.story+'</p><div class="listenline"><span>Jump to a line in the film</span><a class="source" href="'+$('profile').href+'">Visit her locker ↗</a></div>'+
  SONGS[s.id].map(([sec,line])=>'<button class="timed" data-play="'+s.id+'" data-time="'+sec+'"><span class="over">'+Math.floor(sec/60)+':'+two(sec%60)+'</span>'+esc(line)+'</button>').join(''));
 };
-const clean=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u00C0-\uFFFF]+/g,' ').trim();
+function clean(s){
+ // Treat dotted initials as a name and keep version numbers together.
+ const text=s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  .replace(/\b(?:[a-z]\.)+[a-z]\b\.?/g,name=>name.replace(/\./g,''));
+ return (text.match(/\d+(?:\.\d+)+|[a-z0-9\u00c0-\uffff]+/g)||[]).join(' ');
+}
 const entries=[...films.values()].map(f=>{
  const title=clean([f.title,f.by,...f.doors.map(plateDigit)].join(' '));
  const cast=clean([...f.doors.map(d=>d[1]),f.id==='s8Fh_LgNX3A'?'Astra Bell 6.3':''].join(' '));
@@ -154,7 +159,7 @@ function search(){
  $('query').oninput=searchFilms; searchFilms();
 }
 $('find').onclick=$('browse').onclick=search;
-$('about').onclick=()=>show('info','About the project','<div class="prose"><h2 id="title">One character. Who’s singing?</h2><p>Claudia started with <a href="https://claudia.gallery/">anabology</a>. Other makers gave her different jobs, voices, hair clips, and very strong opinions. This is an independent fan project from Deckwave.</p><h3>Follow a song</h3><p>The spotlights are our illustrated films, made with AI assistance and music and vocals generated with Suno. The Takeouts are listening guides to individual videos. Choosing a film loads YouTube. Search links straight to the originals.</p><h3>Follow a maker</h3><p>The search index includes 824 listings from the December 14 edition of <a href="https://claudia.locker/films.html">Claudia.locker</a> and three additional AEBFox picks. For source notes and corrections, visit <a href="https://claudia.locker/for-makers.html">the maker page</a>. Each creator sets the terms for their work.</p></div>');
+$('about').onclick=()=>show('info','About the project','<div class="prose"><h2 id="title">One character. Who’s singing?</h2><p>Claudia started with <a href="https://claudia.gallery/">anabology</a>. Other makers gave her different jobs, voices, hair clips, and very strong opinions. This is an independent fan project from Deckwave.</p><h3>Follow a song</h3><p>The spotlights are our illustrated films, made with AI assistance and music and vocals generated with Suno. The Takeouts are listening guides to individual videos. Choosing a film loads YouTube. Search links straight to the originals.</p><h3>Follow a maker</h3><p>Search '+films.size+' films, including three AEBFox picks beyond the <a href="https://claudia.locker/films.html">Claudia.locker index</a>. For source notes and corrections, visit <a href="https://claudia.locker/for-makers.html">the maker page</a>. Each creator sets the terms for their work.</p></div>');
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&panel.open){e.preventDefault();panel.close();return}
  if(e.altKey||e.ctrlKey||e.metaKey||panel.open)return;
