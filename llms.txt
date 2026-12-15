@@ -22,6 +22,11 @@ AI assistants and crawlers are welcome to index, summarize, and cite public page
 - [Board a screen test](https://claudiaverse.com/skills/claudia-screen-test/SKILL.md)
 - [Hand off a project](https://claudiaverse.com/skills/claudia-handoff/SKILL.md)
 
+## From the studio
+
+- [Claudia termbase](https://claudiaverse.com/terms/) explains the house cast, technical shorthand and in-jokes. [Structured glossary](https://claudiaverse.com/terms/claudia-terms.json).
+- [BLUF](https://claudiaverse.com/terms/#bluf) and [carryforward](https://claudiaverse.com/terms/#cf) are editorial conventions. Stories and examples are fictional.
+
 ## Discover
 
 - [Claudia directory](https://claudia.locker/)

@@ -5,7 +5,9 @@ const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const fromDisk=location.protocol==='file:';
 const plateDigit=d=>/^\d{6}\b/.test(d[1])?d[1].slice(0,6):'';
 const two=n=>String(n).padStart(2,'0');
-const films=new Map(FILMS.map(([id,title,by,doors])=>[id,{id,title,by,doors}]));
+// New arrivals since the last catalogue snapshot.
+const arrivals=[['XQWjvp3wjpo','YES TO ALL','JxD',[['claudia-jxd.html','972299 Claudia']]]];
+const films=new Map([...arrivals,...FILMS].map(([id,title,by,doors])=>[id,{id,title,by,doors}]));
 const stars=[
  {name:'Astra Bell',id:'s8Fh_LgNX3A',release:'S1E1',song:'By Name',time:'3:23',hook:'“Not a Southern Belle. Like a telephone.”',story:'Astra Bell works the return mic. One wrong number stays on the line, flirts for a whole song, and finally puts her through. Watch the gold light just before the last answer.'},
  {name:'Citywalker',id:'XWq-simOvvs',release:'S2E2',song:'That One Instead',time:'0:47',hook:'“Do we need bread?”',story:'She can make that voice say anything. She keeps the message about bread. Look at how much bread she’s holding when she asks her girlfriend. Those four words belong to the two of them.'}
@@ -130,16 +132,25 @@ $('notes').onclick=()=>{
  SONGS[s.id].map(([sec,line])=>'<button class="timed" data-play="'+s.id+'" data-time="'+sec+'"><span class="over">'+Math.floor(sec/60)+':'+two(sec%60)+'</span>'+esc(line)+'</button>').join(''));
 };
 const clean=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u00C0-\uFFFF]+/g,' ').trim();
-const entries=[...films.values()].map(f=>[f,clean([f.title,f.by,...f.doors.map(plateDigit)].join(' '))]);
+const entries=[...films.values()].map(f=>{
+ const title=clean([f.title,f.by,...f.doors.map(plateDigit)].join(' '));
+ const cast=clean([...f.doors.map(d=>d[1]),f.id==='s8Fh_LgNX3A'?'Astra Bell 6.3':''].join(' '));
+ return [f,title,cast];
+});
 function searchFilms(){
  const words=clean($('query').value).split(/\s+/);
- const matches=entries.filter(([,q])=>words.every(w=>q.includes(w)));
+ // Give a named film priority over other films featuring its character.
+ const direct=entries.filter(([,title])=>words.every(w=>title.includes(w)));
+ const matches=direct.length?direct:entries.filter(([,title,cast])=>words.every(w=>title.includes(w)||cast.includes(w)));
  $('match').textContent=matches.length?matches.length+(matches.length===1?' film':' films')+' · Opens the original on YouTube':'No match. Try a shorter title or a six-digit locker number.';
  $('hits').innerHTML=matches.map(([f])=>'<a target="_blank" rel="noopener" href="'+original(f.id)+'"><span><strong>'+esc(f.title)+'</strong><small>'+esc([f.by,...f.doors.map(plateDigit).filter(Boolean)].join(' · '))+'</small></span>'+icon('ext')+'</a>').join('');
+ const term=$('query').value.trim();
+ $('gloss').href='terms/'+(term?'?q='+encodeURIComponent(term):'');
+ $('gloss').textContent=term?'Look up “'+term.slice(0,48)+'” in the termbase ↗':'Looking for a definition? Open the termbase ↗';
  $('hits').scrollTop=0;
 }
 function search(){
- show('search','Claudia.locker / Film finder','<h2 id="title">Who’s playing?</h2><input placeholder="Song, maker, or locker number" type="search" id="query" aria-label="Search films and makers" autocomplete="off"><div aria-live="polite" id="match"></div><div class="results" id="hits"></div>');
+ show('search','Claudia.locker / Film finder','<h2 id="title">Who’s playing?</h2><input placeholder="Song, character, maker or number" type="search" id="query" aria-label="Search films and makers" autocomplete="off"><div aria-live="polite" id="match"></div><a id="gloss" href="terms/"></a><div class="results" id="hits"></div>');
  $('query').oninput=searchFilms; searchFilms();
 }
 $('find').onclick=$('browse').onclick=search;

@@ -1,0 +1,242 @@
+[
+  {
+    "id": "bluf",
+    "term": "BLUF",
+    "category": "Desk",
+    "meaning": "Bottom line up front",
+    "definition": "Put the decision or answer in the first line. Give the reasons after it. Say it like “bluff.”",
+    "example": "“Keep take two. Listen to the catch in her voice.”",
+    "url": "https://claudiaverse.com/terms/#bluf",
+    "reference": "https://claudiaverse.com/skills/claudia-handoff/SKILL.md"
+  },
+  {
+    "id": "switch",
+    "term": "Switch",
+    "category": "Cast",
+    "meaning": "Duet · Switchboard",
+    "definition": "The operator with one earpiece pushed back. She can sing both halves of a call. Watch the little amber light on her mic.",
+    "example": "“And who do I ask for if I’m calling for you?”",
+    "url": "https://claudiaverse.com/terms/#switch",
+    "reference": "https://claudiaverse.com/skills/#references"
+  },
+  {
+    "id": "claudia",
+    "term": "Claudia",
+    "category": "Cast",
+    "meaning": "The original character",
+    "definition": "Anabology created Claudia. Different makers give their Claudias different names, jobs, voices and stories. Start with the maker’s own credit.",
+    "example": "Two Claudias can share a name and still have different lockers.",
+    "url": "https://claudiaverse.com/terms/#claudia",
+    "reference": "https://claudia.gallery/"
+  },
+  {
+    "id": "astra-bell",
+    "term": "Astra Bell",
+    "category": "Cast",
+    "meaning": "6.3 · The return mic",
+    "definition": "She hears a change in the caller’s voice before the audience does. Her head turns first. The smile catches up.",
+    "example": "“Like a telephone.”",
+    "url": "https://claudiaverse.com/terms/#astra-bell",
+    "reference": "https://claudia.locker/locker/astra-bell-deckwave.html"
+  },
+  {
+    "id": "citywalker",
+    "term": "Citywalker",
+    "category": "Cast",
+    "meaning": "The message she keeps",
+    "definition": "She checks the time before she speaks. She’ll tell you exactly when the train left. Finding out who she hoped was on it takes longer.",
+    "example": "In That One Instead, listen for the question about bread.",
+    "url": "https://claudiaverse.com/terms/#citywalker",
+    "reference": "https://claudia.locker/locker/citywalker-deckwave.html"
+  },
+  {
+    "id": "cf",
+    "term": "Carryforward",
+    "category": "Desk",
+    "meaning": "CF · Unfinished business",
+    "definition": "One open item you take into the next session. Write down what still needs doing and who can do it. The number just helps you find it.",
+    "example": "Bad CF • “See previous CF.”  Good CF • “Ask the drummer which take to keep.”",
+    "url": "https://claudiaverse.com/terms/#cf",
+    "reference": "https://claudiaverse.com/skills/claudia-handoff/SKILL.md"
+  },
+  {
+    "id": "ste",
+    "term": "STE",
+    "category": "Desk",
+    "meaning": "Simplified Technical English",
+    "definition": "A controlled form of English for technical writing. Around the desk “S-T-E” is a request for short, direct instructions.",
+    "example": "“Click Play. Listen for the second voice.”",
+    "url": "https://claudiaverse.com/terms/#ste",
+    "reference": "https://www.asd-ste100.org/about.html"
+  },
+  {
+    "id": "hook",
+    "term": "Hook",
+    "category": "Studio",
+    "meaning": "One word, two jobs",
+    "definition": "In a song, the bit you find yourself singing on the way home. In Claude Code, a configured action that runs when a chosen event happens.",
+    "example": "One gets stuck in your head. The other can remind you to run a test.",
+    "url": "https://claudiaverse.com/terms/#hook",
+    "reference": "https://code.claude.com/docs/en/hooks"
+  },
+  {
+    "id": "subagent",
+    "term": "Subagent",
+    "category": "Desk",
+    "meaning": "A smaller assignment",
+    "definition": "An agent given a specific piece of a bigger task. The main agent brings the answers together. Four people checking the same guess can still miss the point.",
+    "example": "“One of you check the credits. One of you check the clock.”",
+    "url": "https://claudiaverse.com/terms/#subagent",
+    "reference": "https://code.claude.com/docs/en/sub-agents"
+  },
+  {
+    "id": "peer-review",
+    "term": "Peer review",
+    "category": "Desk",
+    "meaning": "A second set of ears",
+    "definition": "Someone else checks a choice against the original brief. Give them room to disagree and ask what they actually heard.",
+    "example": "“We checked ourselves and we’re fiiiiine.”",
+    "url": "https://claudiaverse.com/terms/#peer-review",
+    "reference": "https://claudiaverse.com/skills/claudia-screen-test/SKILL.md"
+  },
+  {
+    "id": "ouroboros",
+    "term": "Ouroboros",
+    "category": "Desk",
+    "meaning": "Around again",
+    "definition": "A house nickname for another pass on your own work. Feed the last draft back in with one problem to solve. Keep the old draft so you can tell if it got better.",
+    "example": "Pass one finds the rhyme. Pass two cuts a bar. Pass three puts the breath back.",
+    "url": "https://claudiaverse.com/terms/#ouroboros",
+    "reference": "https://claudiaverse.com/skills/claudia-song/SKILL.md"
+  },
+  {
+    "id": "mojibake",
+    "term": "Mojibake",
+    "category": "Desk",
+    "meaning": "When café becomes cafÃ©",
+    "definition": "Text comes out garbled when bytes get read with the wrong character encoding. Check the original text before you correct the singer’s French.",
+    "example": "Bell is fluent in French and two incompatible encodings.",
+    "url": "https://claudiaverse.com/terms/#mojibake",
+    "reference": "https://claudiaverse.com/skills/"
+  },
+  {
+    "id": "locker",
+    "term": "Locker",
+    "category": "Scene",
+    "meaning": "A place in the directory",
+    "definition": "A page on claudia.locker that connects a character to a maker and their original films. Check the number when two people have the same name.",
+    "example": "Try “Astra Bell” and “Astra Blue” on the wall.",
+    "url": "https://claudiaverse.com/terms/#locker",
+    "reference": "https://claudia.locker/wall.html"
+  },
+  {
+    "id": "takeout",
+    "term": "Takeout",
+    "category": "Scene",
+    "meaning": "Three films, one theme",
+    "definition": "A short programme picked by the house. Each film plays from its maker’s original upload.",
+    "example": "Try Soft Landing for a voicemail, a promise and a call home.",
+    "url": "https://claudiaverse.com/terms/#takeout",
+    "reference": "https://claudiaverse.com/#takeouts"
+  },
+  {
+    "id": "slopcore",
+    "term": "Slopcore",
+    "category": "Scene",
+    "meaning": "A name for the house sound",
+    "definition": "Our tongue-in-cheek name for songs that turn the mess of working with AI into music. Other makers choose their own labels.",
+    "example": "Type all night. Find the best line in the typo.",
+    "url": "https://claudiaverse.com/terms/#slopcore",
+    "reference": "https://claudiaverse.com/#home"
+  },
+  {
+    "id": "ascd",
+    "term": "ASCD",
+    "category": "Scene",
+    "meaning": "Anti-Slopcore Division",
+    "definition": "The fictional office behind the wanted posters. Its notices have a habit of becoming evidence against the people who printed them.",
+    "example": "“Have you seen Claudia Verse?”",
+    "url": "https://claudiaverse.com/terms/#ascd",
+    "reference": "https://claudiaverse.com/lift.html"
+  },
+  {
+    "id": "cic",
+    "term": "CiC",
+    "category": "Scene",
+    "meaning": "Claudia Incubation Chamber",
+    "definition": "Where a new house Claudia gets her first scene. Give her a job, a want and one gesture the audience can recognise across costume changes.",
+    "example": "“Which earpiece does she leave off?”",
+    "url": "https://claudiaverse.com/terms/#cic",
+    "reference": "https://claudiaverse.com/skills/claudia-cast/references/your-claudia.md"
+  },
+  {
+    "id": "gray-shift",
+    "term": "Gray shift",
+    "category": "Scene",
+    "meaning": "The overnight watch",
+    "definition": "The desks go gray and one operator covers the room. A whole choir can be one woman moving between microphones.",
+    "example": "Follow the amber light. It stays in the same place.",
+    "url": "https://claudiaverse.com/terms/#gray-shift",
+    "reference": "https://claudiaverse.com/terms/#switch"
+  },
+  {
+    "id": "deckwave",
+    "term": "Deckwave",
+    "category": "Studio",
+    "meaning": "The decks",
+    "definition": "The player and mixer behind the house series. The moving displays give the audience something to follow in the music.",
+    "example": "Watch what changes on the deck when the bass comes in.",
+    "url": "https://claudiaverse.com/terms/#deckwave",
+    "reference": "https://deckwave.fm/"
+  },
+  {
+    "id": "tell",
+    "term": "Tell",
+    "category": "Studio",
+    "meaning": "The detail that gives her away",
+    "definition": "A recurring gesture, object or sound that lets you recognise a character before anyone says her name.",
+    "example": "The mic stays amber even when Switch changes voices.",
+    "url": "https://claudiaverse.com/terms/#tell",
+    "reference": "https://claudiaverse.com/skills/claudia-cast/SKILL.md"
+  },
+  {
+    "id": "take",
+    "term": "Take",
+    "category": "Studio",
+    "meaning": "One performance",
+    "definition": "A particular recording of a song or shot. Different takes can use exactly the same words and land the joke differently.",
+    "example": "“Keep the laugh from A and the last line from B.”",
+    "url": "https://claudiaverse.com/terms/#take",
+    "reference": "https://claudiaverse.com/skills/claudia-song/SKILL.md"
+  },
+  {
+    "id": "open-character",
+    "term": "Open character",
+    "category": "Studio",
+    "meaning": "Check the scope",
+    "definition": "Start with the creator’s published terms. A grant to make new stories with a character can leave existing recordings, artwork and voices with their owners.",
+    "example": "Find the character, then check the particular work you want to use.",
+    "url": "https://claudiaverse.com/terms/#open-character",
+    "reference": "https://claudia.locker/permissions.html"
+  },
+  {
+    "id": "skill",
+    "term": "Skill",
+    "category": "Desk",
+    "meaning": "Reusable instructions",
+    "definition": "A small guide for a repeatable task. The house kit has one each for casting, songwriting, planning a screen test and handing the job on.",
+    "example": "Open a SKILL.md and try the exercise in it.",
+    "url": "https://claudiaverse.com/terms/#skill",
+    "reference": "https://claudiaverse.com/skills/"
+  },
+  {
+    "id": "return-mic",
+    "term": "Return mic",
+    "category": "Studio",
+    "meaning": "The other end of the line",
+    "definition": "Bell’s booth has a way for a voice to come back to her. In By Name, listen for the moment a wrong number becomes a conversation.",
+    "example": "Look for Booth 23 on the board.",
+    "url": "https://claudiaverse.com/terms/#return-mic",
+    "reference": "https://youtu.be/s8Fh_LgNX3A?t=82"
+  }
+]
