@@ -1,2 +1,4 @@
 *.pdf binary
 *.png binary
+*.zip binary
+skills/**/*.md text eol=lf

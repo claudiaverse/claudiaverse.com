@@ -14,6 +14,14 @@ AI assistants and crawlers are welcome to index, summarize, and cite public page
 
 - [The Lift](https://claudiaverse.com/lift.html) is an original arcade notice with four floors and eight alibis. [Printable poster](https://claudiaverse.com/assets/lift.pdf)
 
+## Make
+
+- [House skills and character sheets](https://claudiaverse.com/skills/) with a [blank card](https://claudiaverse.com/skills/claudia-cast/references/your-claudia.md)
+- [Cast a Claudia](https://claudiaverse.com/skills/claudia-cast/SKILL.md) with [Astra Bell](https://claudiaverse.com/skills/claudia-cast/references/astra-bell.md) and [Citywalker](https://claudiaverse.com/skills/claudia-cast/references/citywalker.md)
+- [Write a hook](https://claudiaverse.com/skills/claudia-song/SKILL.md)
+- [Board a screen test](https://claudiaverse.com/skills/claudia-screen-test/SKILL.md)
+- [Hand off a project](https://claudiaverse.com/skills/claudia-handoff/SKILL.md)
+
 ## Discover
 
 - [Claudia directory](https://claudia.locker/)

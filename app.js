@@ -72,7 +72,7 @@ function menu(open){
  $('menu').innerHTML=icon(open?'close':'more');
 }
 $('menu').onclick=()=>menu(!$('nav').classList.contains('open'));
-document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&$('nav').classList.contains('open'))menu(false)});
+document.addEventListener('click',e=>{if(!e.composedPath().includes($('menu'))&&$('nav').classList.contains('open'))menu(false)});
 function show(mode,context,markup){
  view=mode;$('context').textContent=context;content.innerHTML=markup;
  if(!panel.open)panel.showModal();
