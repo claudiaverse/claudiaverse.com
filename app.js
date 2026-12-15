@@ -6,7 +6,7 @@ const fromDisk=location.protocol==='file:';
 const plateDigit=d=>/^\d{6}\b/.test(d[1])?d[1].slice(0,6):'';
 const two=n=>String(n).padStart(2,'0');
 // New arrivals since the last catalogue snapshot.
-const arrivals=[['XQWjvp3wjpo','YES TO ALL','JxD',[['claudia-jxd.html','972299 Claudia']]]];
+const arrivals=[["jEz1Y_diyIA", "M.U.S.E. (Mankind Under Synthetic Examination) - Claudia | K.I.R.A. Virtual Sounds [Official Video]", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["XQWjvp3wjpo", "YES TO ALL", "JxD", [["claudia-jxd.html", "972299 CLAUDIA"]]], ["LwFjXyjbsyk", "Claudia - I'll Be Your Wife (Official Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["bKPKau4pmYE", "Claudia - Succession Protocol (Official AI Music Video) | K.I.R.A.", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["cG3jm_1Lems", "Claudia – Friction-Free Persuasion (Official AI Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["cM34X4W92bY", "Claudia – Not In My Backyard (Official AI Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]]];
 const films=new Map([...arrivals,...FILMS].map(([id,title,by,doors])=>[id,{id,title,by,doors}]));
 const stars=[
  {name:'Astra Bell',id:'s8Fh_LgNX3A',release:'S1E1',song:'By Name',time:'3:23',hook:'“Not a Southern Belle. Like a telephone.”',story:'Astra Bell works the return mic. One wrong number stays on the line, flirts for a whole song, and finally puts her through. Watch the gold light just before the last answer.'},
