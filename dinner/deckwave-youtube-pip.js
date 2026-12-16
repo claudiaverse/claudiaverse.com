@@ -7,13 +7,16 @@ const statusText=s=>get('tip').textContent=s;
 const defaultText='Pick a song, then press Play in Deckwave.';
 function select(a){
  selected=a;
- songs.forEach(b=>b.toggleAttribute('aria-current',a===b));
- document.querySelectorAll('nav a').forEach((link,i)=>link.toggleAttribute('aria-current',i===Math.floor(songs.indexOf(a)/3)));
+ const course = '#' + a.closest('section').id;
+ document.querySelectorAll('a.track, nav a').forEach(link=>{
+  if(link===a || link.hash===course)link.setAttribute('aria-current','true');
+  else link.removeAttribute('aria-current');
+ });
  get('title').textContent=a.querySelector('b').textContent;
  get('artist').textContent=a.querySelector('small').textContent;
  get('direct').href=a.href;
  get('source').href='https://youtu.be/'+a.dataset.id;
- get('cap').textContent=(a===songs[4]?'Bell’s pick':'Your pick')+'   /   '+a.querySelector('i').textContent;
+ get('cap').textContent=(a===songs[0]?'First pour':a===songs[4]?'Bell’s pick':'Your pick')+'   /   '+a.querySelector('i').textContent;
 }
 function makeFrame(doc){
  const f=doc.createElement('iframe');
@@ -70,4 +73,4 @@ songs.forEach(a=>a.addEventListener('click',e=>{
  e.preventDefault();select(a);inPage();
 }));
 const id=new URLSearchParams(location.search).get('v');
-select(songs.find(s=>s.dataset.id===id)||songs[4]);
+select(songs.find(s=>s.dataset.id===id)||songs[0]);
