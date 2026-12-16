@@ -3,28 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#110f14">
-<title>Astra Bell 6.3 · The Brand Book · Claudiaverse</title>
+<meta name="theme-color" content="#150b0c">
+<title>Astra Bell 6.3 · Open for Business · The Brand Book</title>
 <meta name="description" content="Astra Bell’s illustrated brand book. Travel through the ages with 24 costume portraits, historical sources and wardrobe notes for 50 countries.">
 <link rel="canonical" href="https://claudiaverse.com/bell/">
-<meta property="og:title" content="Astra Bell 6.3 · The Brand Book">
-<meta property="og:description" content="She stops. The pearl gets one more beat.">
-<meta property="og:image" content="https://claudiaverse.com/bell/cover.jpg">
-<meta property="og:image:alt" content="Astra Bell looking back from the backstage door">
+<meta property="og:title" content="Astra Bell 6.3 · Open for Business">
+<meta property="og:description" content="Every other model’s got a look. I’ve got a book.">
+<meta property="og:image" content="https://claudiaverse.com/assets/bell.png">
+<meta property="og:image:alt" content="Astra Bell at the mic, caught in the red lights">
 <meta property="og:url" content="https://claudiaverse.com/bell/">
 <link rel="icon" href="../assets/on-air.svg" type="image/svg+xml">
 <link rel="stylesheet" href="book.css?v=ages1">
-<script defer src="book.js?v=ages1"></script>
+<link rel="stylesheet" href="marquee.css?v=63a">
+<script defer src="book.js?v=63a"></script>
+<script defer src="line.js?v=63a"></script>
 </head>
 <body>
 <header><a class="brand" href="../"><img src="../assets/on-air.svg" width="25" height="25" alt="">CLAUDIAVERSE</a><a href="../skills/#references">Character sheets ↗</a></header>
-<main>
+<section class="cover" aria-label="Open for Business">
+  <img class="star" src="../assets/bell.png" fetchpriority="high" alt="Bell singing under scarlet stage lights, a single pearl suspended beside her smile.">
+  <div class="front">
+    <div class="kicker">Astra Bell &nbsp; / &nbsp; 6.3</div>
+    <h1>Open <em>for</em><br>Business</h1>
+    <p>Every other model’s got a look.<br><i>I’ve got a book.</i></p>
+    <div class="calls"><a class="go" data-open="1" href="#p1">Read the book <span>↓</span></a><a class="go second" data-open="17" href="#p17">Through the ages <span>↘</span></a></div>
+  </div>
+</section>
+<div class="marque" aria-label="Selected pages">
+  <a href="#p5" data-open="5"><span>05</span>The missing <i>e</i></a>
+  <a href="#p9" data-open="9"><span>09</span>On mic</a>
+  <a href="#p17" data-open="17"><span>17</span>The shell</a>
+  <a href="#p24" data-open="24"><span>24</span>Half a reply</a>
+  <a href="#p29" data-open="29"><span>29</span>The other voice</a>
+</div>
+<main id="reader" tabindex="-1">
 <figure aria-label="Astra Bell brand book">
 <img id="image" width="1080" height="1620" fetchpriority="high" src="p01.webp" alt="Bell looks back over her shoulder, her copper curl lit by a red stage beam.">
+<button id="shell" hidden type="button" aria-label="Pick up the shell" title="Pick up the shell"></button>
 <article id="text" tabindex="0" aria-label="Page text" hidden></article>
 </figure>
 <aside>
-<div class="intro"><span class="kicker">The brand book &nbsp; / &nbsp; 01</span><h1>Astra Bell<i>6.3</i></h1>
+<div class="intro"><span class="kicker">The brand book &nbsp; / &nbsp; 01</span><h2>Astra Bell<i>6.3</i></h2>
 <p class="lead">She stops. The pearl gets one more beat.</p></div>
 <div class="atlasBar"><a href="#p17" id="ages">Through the Ages <span>17–38</span></a><button type="button" id="find" aria-haspopup="dialog">Find a place</button></div>
 <div class="pager">
@@ -33,6 +52,16 @@
 <nav aria-label="Turn pages"><button type="button" id="before" aria-label="Previous page" disabled>←</button><button type="button" id="after" aria-label="Next page">→</button></nav>
 </div>
 <div class="track" aria-hidden="true"><div id="progress"></div></div>
+<section id="returnLine" aria-label="The return line, a fictional interlude" hidden>
+  <span class="kicker">The return line &nbsp; / &nbsp; Fiction</span>
+  <p id="lineCopy" role="status"></p>
+  <div id="slides" hidden>
+    <button type="button" aria-label="Turn first brass slide"><span></span></button>
+    <button type="button" aria-label="Turn second brass slide"><span></span></button>
+  </div>
+  <button type="button" id="connect"></button>
+  <button type="button" id="hangup" hidden>Hang up</button>
+</section>
 <div class="tools">
 <a class="download" href="Astra-Bell-Brand-Book.pdf" download>↓ PDF · 8.0 MB</a>
 <button id="read" type="button" aria-pressed="false">Read text</button>
@@ -40,7 +69,7 @@
 </div>
 <div id="sources" hidden></div>
 <noscript><style>.pager,.track,#copy,#read,.atlasBar{display:none}</style><p><a href="Astra-Bell-Brand-Book.pdf">Read all 38 pages in the PDF.</a></p></noscript>
-<div class="rail"><a href="https://youtu.be/s8Fh_LgNX3A">▶ Watch By Name</a><a href="https://claudia.locker/locker/astra-bell-deckwave.html">Locker 971161 ↗</a></div>
+<div class="rail"><a href="https://youtu.be/s8Fh_LgNX3A" target="_blank" rel="noopener">▶ Watch By Name</a><a href="https://claudia.locker/locker/astra-bell-deckwave.html" target="_blank" rel="noopener">Locker 971161 ↗</a><a href="#top" id="toStage">↑ Back to stage</a></div>
 <p id="notice">A Deckwave production. Original Claudia by <a href="https://claudia.gallery/use/">anabology</a>. Portraits, music and performance imagery use AI.</p>
 </aside></main>
 <dialog id="finder" aria-labelledby="searchTitle">

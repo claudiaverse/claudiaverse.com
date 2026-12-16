@@ -42,6 +42,7 @@ function go(n){
     }
   }
   if(location.hash||page!==1)history.replaceState(null,'','#p'+page);
+  document.dispatchEvent(new Event('bellpage'));
   if(page<total){const next=new Image();next.src=src(page+1)}
 }
 $('before').onclick=()=>go(page-1);
@@ -61,7 +62,7 @@ $('copy').onclick=async()=>{
   catch{window.prompt('Copy this page link',link.href)}
 };
 document.addEventListener('keydown',e=>{
-  if($('finder').open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('select,input,textarea'))return;
+  if($('finder').open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('select,input,textarea')||$('reader').getBoundingClientRect().top>innerHeight*.55)return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
     e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1));
   }
@@ -75,7 +76,12 @@ $('image').addEventListener('touchend',e=>{
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.35)go(page+(dx<0?1:-1));
   start=null;
 },{passive:true});
-window.addEventListener('hashchange',()=>go(hashPage()));
+window.addEventListener('hashchange',()=>{
+  if(/^#p\d{1,2}$/.test(location.hash)){
+    go(hashPage());
+    $('reader').scrollIntoView();
+  }
+});
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').toLowerCase();
 const periods={
   18:'prehistory Stone Age Atlantic coast southern Africa',
