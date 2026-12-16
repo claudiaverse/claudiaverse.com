@@ -6,13 +6,14 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:image" content="https://claudiaverse.com/assets/bell.png">
 <title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css"><link rel="icon" href="../assets/on-air.svg">
-<script defer src="screen.js"></script><script defer src="receiver.js"></script></head>
+<style>#presets #bell-direct{border-color:#f59387;color:#ffe5cd;font-weight:bold}#presets #bell-direct[hidden]{display:none}</style>
+<script defer src="screen.js"></script><script defer src="receiver.js?v=bell63"></script></head>
 <body><header><a href="../" class="brand" aria-label="Claudiaverse home"><img src="../assets/on-air.svg" width="38" height="38" alt=""><b>CLAUDIA<span>VERSE</span> <i>TV</i></b></a>
 <nav><a href="https://claudia.locker/">Locker ↗</a><a href="https://claudiaverse.com/dinner/">Dinner ↗</a><a href="https://www.youtube.com/@ClaudiaverseTV">YouTube ↗</a></nav>
 <div class="time">TORONTO <time id="clock">--:--:--</time></div></header>
 <div class="band" aria-label="Television remote" role="group">
  <button id="browse" aria-haspopup="dialog" disabled><span aria-hidden="true">▦</span> All channels <b id="total"></b></button>
- <div id="presets" aria-label="Channel shortcuts" role="group"></div>
+ <div id="presets" aria-label="Channel shortcuts" role="group"><button type="button" id="bell-direct" hidden disabled>▶ Play By Name</button></div>
  <div class="surf"><button id="lower" aria-label="Previous channel" disabled>CH −</button><button id="higher" aria-label="Next channel" disabled>CH +</button></div>
 </div>
 <dialog id="directory" aria-labelledby="dirTitle">
@@ -34,7 +35,7 @@
 <div id="cabinet">
 <div id="cover"><img src="../assets/bell.png" alt="Astra Bell" fetchpriority="high"><div class="airLogo" aria-hidden="true"><span>THE HOUSE CHANNEL</span><b>SIX<em>.</em>THREE</b></div>
 <div id="slate" hidden><div><small></small><strong></strong><p></p></div></div>
-<div class="choose"><button id="start" disabled>▶ &nbsp;Start with Bell</button><button id="tune" disabled>Join in progress</button></div></div>
+<div class="choose"><button id="start" disabled>▶ &nbsp;Play By Name</button><button id="tune" disabled>Join in progress</button></div></div>
 <div id="screen" hidden></div>
 </div>
 <div id="spotControls" hidden><span id="breakLine"></span><button id="skipBreak">Skip break ❯</button></div>

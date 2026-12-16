@@ -56,7 +56,9 @@ function feature(i){
  $('spotlight').classList.toggle('second',!!spot);
  $('number').textContent=label.split(' ')[0]; $('profile').href=door(path);
  $('name').textContent=x.name;$('hook').textContent=x.hook;
- $('song').textContent='Watch '+x.song;$('current').textContent=two(spot+1);
+ $('song').textContent='Play '+x.song;
+ $('quick-bell').hidden=x.id==='s8Fh_LgNX3A';
+ $('current').textContent=two(spot+1);
  $('facts').textContent=[x.release,'Illustrated',x.time].join('  /  ');
 }
 feature(0);
@@ -119,6 +121,7 @@ function play(id,time=0,mixed=false){
  $('screen').append(player);
 }
 $('watch').onclick=()=>play(stars[spot].id);
+$('quick-bell').onclick=()=>play('s8Fh_LgNX3A');
 function randomFilm(){
  const pool=[...new Set(sets.flatMap(s=>s.ids).concat(stars.map(s=>s.id)))].filter(k=>k!==lastRandom);
  lastRandom=pool[Math.floor(Math.random()*pool.length)];
