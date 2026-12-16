@@ -1,0 +1,386 @@
+'use strict';
+const el=id=>document.getElementById(id);
+const zone='America/Toronto';
+const clock=seconds=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{}),hourCycle:'h23'});
+const long=clock(true),short=clock(false);
+const pad=n=>String(n).padStart(2,'0');
+const lengthText=t=>Math.floor(t/60)+':'+pad(t%60);
+const tv=window.ClaudiaTV;
+const anchor=Date.UTC(2026,11,16,11); // 06:00 Toronto, station clock
+let list=[],run=0,idx=-1,onAir=-1,previousStart=0,player,frame,ready=false,token=0;
+const rows=[];
+let bank,active,filter='all',skipTimer,failures=0;
+const mainChannel=()=>active.n===63;
+const stamp=()=>Math.floor(Date.now()/1000);
+function slot(t=stamp()){
+ const elapsed=((t-anchor/1000)%run+run)%run;
+ const i=list.findIndex(x=>elapsed<x.offset+x.seconds+x.gap);
+ const at=elapsed-list[i].offset;
+ return {i,start:t-elapsed,at,gap:at>=list[i].seconds};
+}
+function showNow(){
+ const row=mainChannel()&&inGap?breakRows[onAir]:rows[mainChannel()||idx<0?onAir:idx];
+ el('guide').scrollTop=Math.max(0,row.offsetTop-43);
+}
+function paint(i){
+ const x=list[i],next=list[(i+1)%list.length];
+ el('name').textContent=x.title;
+ el('maker').textContent=[x.by,x.note,x.seconds?lengthText(x.seconds):''].filter(Boolean).join('  ·  ');
+ el('chapter').textContent=mainChannel()?((idx<0?'Scheduled now':'Selected')+'   /   '+x.block):active.name+'   /   '+pad(i+1)+' of '+list.length;
+ el('original').href=tv.source(x.id);
+ el('dw').href='https://deckwave.fm/?v='+x.id;
+ el('next').replaceChildren('Up next  /  ');
+ const b=document.createElement('strong');b.textContent=next.title;el('next').append(b,'  ·  '+next.by);
+ rows.forEach((r,j)=>{if(j===i)r.setAttribute('aria-current','true');else r.removeAttribute('aria-current')});
+}
+function tick(){
+ const now=Date.now();
+ el('clock').textContent=long.format(now);
+ if(!mainChannel())return;
+ const s=slot(Math.floor(now/1000));
+ if(previousStart!==s.start){
+   rows.forEach((r,j)=>{
+    r.firstChild.textContent=short.format((s.start+list[j].offset)*1000);
+    if(breakRows[j])breakRows[j].firstChild.textContent=short.format((s.start+list[j].offset+list[j].seconds)*1000);
+   });
+   previousStart=s.start;
+ }
+ if(s.i!==onAir||s.gap!==inGap){
+   onAir=s.i;inGap=s.gap;rows.forEach((r,j)=>r.classList.toggle('current',!s.gap&&j===s.i));
+   breakRows.forEach((r,j)=>r.classList.toggle('current',s.gap&&j===s.i));
+   if(idx<0&&!inBreak)paintIdle();
+ }
+}
+function paintIdle(){
+ if(mainChannel()&&inGap){
+  paint((onAir+1)%list.length);
+  el('chapter').textContent='On after '+spotName(afterFilm(onAir));
+ }else paint(onAir);
+}
+function clear(){
+ clearTimeout(skipTimer);
+ token++;
+ dismissBreak();
+ if(player){try{player.destroy()}catch{}player=null;}
+ el('screen').replaceChildren();frame=null;
+}
+function notice(text){el('notice').textContent=text}
+function attach(){
+ if(!ready||!frame||player)return;
+ const ticket=token;
+ player=new YT.Player(frame,{events:{
+   onStateChange(e){
+     if(ticket!==token)return;
+     if(e.data===YT.PlayerState.ENDED){rollCredits();return}
+     if(e.data===YT.PlayerState.PLAYING){clearTimeout(skipTimer);failures=0;notice(continuityHint())}
+     if(e.data===YT.PlayerState.PAUSED)notice(mainChannel()?'Paused · Resume in the picture, or rejoin the schedule.':'Paused · Resume in the picture.');
+   },
+   onAutoplayBlocked(){if(ticket===token)notice('Press Play in the picture to continue.')},
+   onError(e){
+    if(ticket!==token)return;
+    clearTimeout(skipTimer);
+    if([100,101,150].includes(e?.data)&&failures<Math.min(3,list.length-1)){
+     notice('Unavailable here · Skipping in 3 seconds. Open YouTube below or press Stop.');
+     skipTimer=setTimeout(()=>{if(ticket===token)continueWhenVisible(()=>start(idx+1,0,failures+1))},3000);
+    }else notice('This film can’t play here. Open YouTube below or choose the next film.');
+   }
+ }});
+}
+function start(i,at=0,skipped=0){
+ clear();failures=skipped;idx=(i+list.length)%list.length;
+ const x=list[idx];
+ paint(idx);el('cover').hidden=true;el('screen').hidden=false;el('off').hidden=false;el('return').hidden=!mainChannel();
+ const row=rows[idx],g=el('guide');
+ if(row.offsetTop<g.scrollTop||row.offsetTop+row.offsetHeight>g.scrollTop+g.clientHeight)g.scrollTop=Math.max(0,row.offsetTop-32);
+ if(!canAdvance())el('cabinet').scrollIntoView({block:'center'});
+ frame=tv.tune(el('screen'),x.id,x.title,at,true);
+ notice('Press Play in the picture if your browser pauses. The original is linked below.');
+ if(!document.getElementById('yt-lib')){
+   window.onYouTubeIframeAPIReady=()=>{ready=true;attach()};
+   const script=document.createElement('script');script.id='yt-lib';script.src='https://www.youtube.com/iframe_api';
+   script.onerror=()=>{notice('Automatic advance is unavailable. Use Next to keep watching.');script.remove()};
+   document.head.append(script);
+ }
+ attach();
+}
+function stop(){
+ clear();idx=-1;el('screen').hidden=el('off').hidden=el('return').hidden=true;el('cover').hidden=false;
+ paintIdle();intro();showNow();el('start').focus({preventScroll:true});
+}
+
+/* Original fictional spots. They play on the empty stage only between completed films. */
+const intermissions={
+ id:{title:'Station ID',seconds:3},
+ coffee:{title:'Slopbucks',seconds:9},
+ shirt:{title:'Slopmart',seconds:9}
+};
+const breakRows=[];
+let inGap=false,inBreak=false,enabled=true,breakTimer,voiceBus,context,opening,advance=null;
+function afterFilm(i){
+ if(mainChannel())return ({2:'id',5:'coffee',9:'shirt',14:'id',17:'id'})[i+1]||'';
+ if(i===0)return 'id';
+ if((i+1)%3!==0)return '';
+ return ['coffee','shirt','id'][(Math.floor(i/3)+active.n)%3];
+}
+const totalTime=k=>intermissions[k]?.seconds||0;
+const spotName=k=>intermissions[k]?.title||'';
+function continuityHint(){
+ const key=afterFilm(idx);
+ return enabled&&key?'After the credits · '+spotName(key)+' · '+totalTime(key)+'s':'Playing on YouTube · Next film follows the credits.';
+}
+function insertBreak(i,g){
+ const k=afterFilm(i);if(!k)return;
+ const b=node('button','','interlude');
+ b.append(node('span',mainChannel()?'':'TV','guideTime'),node('b',spotName(k)),node('span',lengthText(totalTime(k))));
+ b.title='Watch this break and continue to '+list[(i+1)%list.length].title;
+ b.onclick=()=>{idx=i;paint(i);playSpots(k,i+1);reveal()};
+ b.hidden=!enabled&&!mainChannel();g.append(b);breakRows[i]=b;
+}
+function armSound(){
+ if(!window.AudioContext)return;
+ try{
+  if(!context)context=new AudioContext();
+  if(context.state==='suspended')context.resume().catch(()=>{});
+ }catch{}
+}
+function jingle(key,volume,offset){
+ if(!context||context.state!=='running'||!volume)return;
+ const bus=voiceBus=context.createGain();bus.gain.value=.095*volume;bus.connect(context.destination);
+ const notes=key==='id'?[293.66,440,554.37,659.26]:key==='coffee'?[330,392,494,587,659,587,494,392,440]:[294,370,440,554,587,740,659,494,440];
+ notes.forEach((frequency,i)=>{
+  const delay=i*(key==='id'?.216:.315)-offset;if(delay<0)return;
+  const t=context.currentTime+delay,osc=context.createOscillator(),gate=context.createGain();
+  osc.type='sine';osc.frequency.value=frequency;
+  gate.gain.setValueAtTime(.0001,t);gate.gain.exponentialRampToValueAtTime(.8,t+.014);gate.gain.exponentialRampToValueAtTime(.0001,t+.88);
+  osc.connect(gate);gate.connect(bus);osc.start(t);osc.stop(t+.92);
+ });
+}
+function dismissBreak(){
+ inBreak=false;clearTimeout(breakTimer);advance=null;
+ if(voiceBus){voiceBus.disconnect();voiceBus=null}
+ el('spotControls').hidden=true;el('skipBreak').onclick=null;
+ document.querySelector('.song').hidden=document.querySelector('.links').hidden=el('next').hidden=false;
+ breakRows.forEach(b=>b.removeAttribute('aria-current'));
+}
+function canAdvance(){
+ const r=el('cabinet').getBoundingClientRect();
+ return !document.hidden&&!document.querySelector('dialog[open]')&&
+  Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>r.height*.51;
+}
+function continueWhenVisible(fn){
+ if(canAdvance()){fn();return}
+ advance=fn;notice('Return to the player to continue.');
+}
+function resumeAdvance(){
+ if(advance&&canAdvance()){const f=advance;advance=null;f()}
+}
+function rollCredits(){
+ const k=afterFilm(idx);
+ continueWhenVisible(()=>{if(enabled&&k)playSpots(k,idx+1);else start(idx+1)});
+}
+function playSpots(k,resume=null,at=0){
+ const manual=resume===null;
+ let volume=1;
+ try{if(player?.isMuted?.())volume=0;else if(Number.isFinite(player?.getVolume?.()))volume=player.getVolume()/100}catch{}
+ clear();inBreak=true;
+ const ticket=token;
+ const finish=()=>{if(ticket===token){if(manual)stop();else start(resume)}};
+ if(manual)idx=-1;
+ else if(breakRows[idx])breakRows[idx].setAttribute('aria-current','true');
+ el('cover').hidden=true;el('screen').hidden=el('off').hidden=el('spotControls').hidden=false;
+ document.querySelector('.song').hidden=document.querySelector('.links').hidden=el('next').hidden=true;
+ el('skipBreak').textContent=manual?'Close':'Skip break ❯';
+ el('skipBreak').onclick=finish;
+ el('breakLine').textContent='CH '+active.n+'   /   '+spotName(k);
+ notice(manual?'Claudiaverse TV · '+(k==='id'?'Station identification':'Fictional house spot'):'Next on YouTube · '+list[resume%list.length].title);
+ const box=node('div','','short '+k),copy=node('div','','sCopy');
+ const art=node('div','','sArt');
+ if(k==='id'){
+  const stamp=node('img');stamp.src='../assets/on-air.svg';stamp.alt='';art.append(stamp);
+  copy.append(node('small','CLAUDIAVERSE TV'),node('b','CH '+active.n),node('strong',mainChannel()?'From the shore.':active.name));
+ }else{
+  const isCup=k==='coffee';
+  const svg=isCup?
+   '<path fill="#fff6df" d="M57 60h166l-21 171H78z"/><path fill="#102639" d="M51 40h177l11 27H40z"/><path fill="#0c644a" d="M61 98h157l-11 87H72z"/><circle cx="140" cy="142" r="28" fill="#fed065"/><path fill="#103833" d="M140 121q0 21 18 21-18 0-18 21 0-21-18-21 18 0 18-21"/>':
+   '<path fill="#2c5ce9" d="M8 78l68-48 30-7h68l30 7 68 48-33 61-30-20v124H71V119l-30 20z"/><path fill="#fdf9e3" d="M76 30l30-7 34 32-35 31zm128 0l-30-7-34 32 35 31z"/><path stroke="#fff" stroke-width="5" stroke-dasharray="4 17" d="M140 81v138"/>';
+  art.innerHTML='<svg aria-hidden="true" viewBox="0 0 280 280">'+svg+'</svg>';
+  art.append(node('b',isCup?'♥  0603':'$6.30','ticket'));
+  const beats=isCup?['She left her card in your car.','You brought it back on date two.','Date three? Just to keep the books level.']:['Slept at her place?','Buy a blue shirt on the way to work.','Cut the tag off, Romeo.'];
+  copy.append(node('small',isCup?'COFFEE  /  CREDIT':'OPEN BEFORE WORK'),node('b',isCup?'Slopbucks':'Slopmart'));
+  beats.forEach((line,i)=>copy.append(node('strong',line,'line'+i)));
+ }
+ box.style.setProperty('--skip',-at+'s');box.append(copy,art);el('screen').replaceChildren(box);
+ jingle(k,volume,at);
+ breakTimer=setTimeout(()=>{if(ticket===token){if(manual)finish();else continueWhenVisible(finish)}},Math.max(0,totalTime(k)-at)*1000);
+}
+function setupSpots(){
+ document.querySelector('.spotsBar').hidden=false;
+ const menu=el('reels');
+ el('spotMenu').onclick=()=>openGuide(menu);
+ el('reelClose').onclick=()=>menu.close();
+ for(const [k,{title,seconds}] of Object.entries(intermissions)){
+  const b=node('button');b.append(node('b',title),node('span',lengthText(seconds)+'  ▶'));
+  b.onclick=()=>{menu.close();playSpots(k);reveal()};
+  el('takes').append(b);
+ }
+ el('autoSpots').onclick=()=>{
+  enabled=!enabled;
+  el('autoSpots').setAttribute('aria-pressed',String(enabled));
+  el('autoSpots').textContent=enabled?'TV breaks on':'TV breaks off';
+  breakRows.forEach(b=>b.hidden=!enabled&&!mainChannel());
+  if(!enabled&&inBreak&&idx>=0){start(idx+1);return}
+  if(!inBreak)notice(enabled?'Station breaks play between finished films.':'Automatic breaks off · Channel 63 still lists its broadcast times.');
+ };
+ for(const e of ['scroll','resize','visibilitychange'])window.addEventListener(e,resumeAdvance,{passive:true});
+ document.addEventListener('visibilitychange',resumeAdvance);
+ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',resumeAdvance));
+ if(location.hash==='#breaks'){history.replaceState(null,'',location.pathname+location.search);el('spotMenu').click()}
+}
+function openGuide(d){
+ if(!el('screen').hidden){
+  d.classList.add('inline');d.show();d.scrollIntoView({block:'start'});
+ }else{d.classList.remove('inline');d.showModal()}
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('button')&&!e.target.closest('#browse,#channel,#tabs,#close,#reelClose,#spotMenu,#autoSpots,#now'))armSound();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('dialog.inline[open]')?.close()});
+
+
+document.querySelector('a[href="#privacy"]').onclick=()=>{el('privacy').open=true};
+if(location.hash==='#privacy')el('privacy').open=true;
+
+const node=(tag,str,cls)=>{
+ const n=document.createElement(tag);if(str)n.textContent=str;if(cls)n.className=cls;return n;
+};
+const count=(n,noun)=>n+' '+noun+(n===1?'':'s');
+const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function intro(){
+ notice(mainChannel()?'Start the set from the top, or drop in on the Toronto schedule.':'Pick a film or start the channel. The programme repeats after the last film.');
+}
+function selectChannel(c,play=false,i=0){
+ clear();active=c;idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
+ list=c.shows;rows.length=0;breakRows.length=0;inGap=false;
+ const g=el('guide');g.replaceChildren();let group;
+ for(const [j,x] of list.entries()){
+  if(mainChannel()){
+   if(group!==x.block){
+    group=x.block;const h=node('h3',group,'group');h.title=x.desc;g.append(h);
+   }
+   x.offset=run;x.gap=totalTime(afterFilm(j));run+=x.seconds+x.gap;
+  }
+  const r=node('button','','show'),t=node('span');
+  t.append(node('b',x.title),node('small',x.by));
+  r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
+  r.onclick=()=>{start(j);reveal()};
+  g.append(r);rows.push(r);
+  insertBreak(j,g);
+ }
+ document.title='CH '+c.n+' · '+c.name+' · Claudiaverse TV';
+ document.querySelector('.badge').textContent='CH '+c.n;
+ el('channel').textContent=c.name+'  ▾';
+ el('timing').textContent=(mainChannel()?'Toronto · Estimated starts':'On demand · Repeats')+' · '+count(list.length,'film');
+ el('now').textContent=mainChannel()?'Now ↓':'Selected ↓';
+ el('start').textContent=mainChannel()?'▶  Start with Bell':'▶  Play channel';
+ el('tune').textContent=mainChannel()?'Join in progress':'Random start';
+ el('screen').hidden=el('off').hidden=el('return').hidden=true;
+ el('cover').hidden=false;
+ el('cover').querySelector('img').hidden=!mainChannel();
+ const s=el('slate');s.hidden=mainChannel();s.style.setProperty('--hue',c.n*37%360);
+ s.querySelector('small').textContent='CH '+c.n+'   /   '+c.kind.toUpperCase()+'   /   '+count(list.length,'FILM');
+ s.querySelector('strong').textContent=c.name;s.querySelector('p').textContent=c.hint;
+ for(const b of el('presets').children)b.setAttribute('aria-pressed',String(+b.dataset.n===c.n));
+ tick();if(!mainChannel())paint(0);
+ g.scrollTop=0;showNow();intro();
+ const u=new URL(location.href);
+ if(mainChannel())u.searchParams.delete('ch');else u.searchParams.set('ch',String(c.n));
+ history.replaceState(null,'',u);
+ if(play){start(i);reveal()}
+}
+function reveal(){
+ el('cabinet').scrollIntoView({block:'nearest'});
+}
+function change(step){
+ selectChannel(bank[(bank.indexOf(active)+step+bank.length)%bank.length],true);
+}
+function browse(){
+ el('search').value='';filter='all';draw();
+ openGuide(el('directory'));
+ if(!matchMedia('(pointer:coarse)').matches)el('search').focus({preventScroll:true});
+}
+function draw(){
+ const term=normalize(el('search').value);
+ const container=el('cards');container.replaceChildren();container.scrollTop=0;
+ for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
+ const groups=bank.filter(c=>filter==='all'||c.kind===filter);
+ const matched=groups.filter(c=>!term||normalize(c.name+' '+c.hint).includes(term)||term===String(c.n)||term==='ch'+c.n);
+ const found=new Map();
+ function open(c,i){
+  el('directory').close();selectChannel(c,true,i);el('channel').focus({preventScroll:true});reveal();
+ }
+ for(const c of groups){
+  if(!term)continue;
+  c.shows.forEach((x,i)=>{
+    if(normalize([x.title,x.by,x.note,x.handle,x.aliases].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i});
+  });
+ }
+ el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size,'film'):filter==='creator'?'A dedicated channel for every creator with 10 or more videos.':filter==='category'?'Discover creators with fewer than 10 videos, mixed by theme.':'Pick a channel to play. Channel 63 follows Toronto time.';
+ for(const c of matched){
+  const b=node('button','','tile '+c.kind);
+  const a=node('div','','tileTop');
+  a.append(node('b','CH '+c.n),node('span',count(c.shows.length,'film')+'   ▶'));
+  b.append(a,node('strong',c.name),node('small',c.hint));
+  if(c===active)b.setAttribute('aria-current','true');
+  b.onclick=()=>open(c,0);container.append(b);
+ }
+ if(found.size){
+  container.append(node('h3','Play a film','group'));
+  for(const {c,x,i} of found.values()){
+   const b=node('button','','hit');
+   b.append(node('span','CH '+c.n),node('b',x.title),node('small',x.by+'  /  '+c.name));
+   b.onclick=()=>open(c,i);container.append(b);
+  }
+ }
+ if(!matched.length&&!found.size)container.append(node('p','No match here. Try All or a shorter name.','empty'));
+}
+async function init(){
+ const [res,channels]=await Promise.all([fetch('schedule.json'),fetch('channels.json')]);
+ if(!channels.ok)throw Error('Channels unavailable');
+ const lineup=await channels.json();
+ if(!res.ok)throw Error('Schedule unavailable');
+ const data=await res.json();
+ if(!data.length||!data.every(x=>tv.valid(x.id)&&Number.isInteger(x.seconds)&&x.seconds>0))throw Error('invalid schedule');
+ bank=[{n:63,kind:'feature',name:'Channel 63',hint:'The house set · Toronto time',shows:data},...lineup];
+ if(!bank.every(c=>c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');
+ el('total').textContent=String(bank.length);
+ for(const c of [bank[0],bank.find(c=>c.n===70),bank.find(c=>c.hint==='@astrablueai'),bank.find(c=>c.n===77),bank.find(c=>c.name==='WickedAI')].filter(Boolean)){
+  const b=node('button');b.dataset.n=c.n;
+  b.append(node('b',c.n),document.createTextNode(c.n===63?'House':c.name));
+  b.onclick=()=>selectChannel(c,true);el('presets').append(b);
+ }
+ el('browse').onclick=el('channel').onclick=browse;
+ el('search').oninput=draw;
+ el('close').onclick=()=>el('directory').close();
+ for(const b of el('tabs').children)b.onclick=()=>{filter=b.dataset.kind;draw()};
+ el('lower').onclick=()=>change(-1);el('higher').onclick=()=>change(1);
+ el('now').onclick=showNow;
+ el('start').onclick=()=>{start(0);el('guide').scrollTop=0};
+ el('return').onclick=el('tune').onclick=()=>{
+  if(!mainChannel()){start(Math.floor(Math.random()*list.length));return}
+  const s=slot();
+  if(!s.gap)start(s.i,s.at);
+  else if(enabled){idx=s.i;paint(idx);playSpots(afterFilm(idx),idx+1,s.at-list[idx].seconds)}
+  else start(s.i+1);
+  showNow();
+ };
+ el('off').onclick=stop;
+ el('back').onclick=()=>start((idx<0?onAir:idx)-1);
+ el('forward').onclick=()=>start((idx<0?onAir:idx)+1);
+ el('restart').onclick=()=>start(idx<0?onAir:idx);
+ setupSpots();
+ const n=Number(new URL(location.href).searchParams.get('ch'));
+ selectChannel(bank.find(c=>c.n===n)||bank[0]);setInterval(tick,1000);
+ for(const b of document.querySelectorAll('button:disabled'))b.disabled=false;
+ if(location.hash==='#channels'){history.replaceState(null,'',location.pathname+location.search);browse()}
+}
+init().catch(e=>{console.error(e);notice('Guide unavailable. Reload the station or open YouTube above.')});
