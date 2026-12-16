@@ -21,6 +21,7 @@ AI assistants and crawlers are welcome to index, summarize, and cite public page
 ## Make
 
 - [Astra Bell 6.3 · The Brand Book](https://claudiaverse.com/bell/) covers Bell’s voice, wardrobe, stage direction and the missing e. [Bell through the ages](https://claudiaverse.com/bell/#p17) adds 24 portraits and wardrobe directions across 50 countries. [Illustrated PDF](https://claudiaverse.com/bell/Astra-Bell-Brand-Book.pdf)
+- [ASCD · The Brand Book](https://claudiaverse.com/ascd/) is a six-page illustrated guide to the fictional Anti-Slopcore Division, its warnings and the handwritten replies. [Illustrated PDF](https://claudiaverse.com/ascd/ASCD-Brand-Book.pdf)
 - [House skills and character sheets](https://claudiaverse.com/skills/) with a [blank card](https://claudiaverse.com/skills/claudia-cast/references/your-claudia.md)
 - [Cast a Claudia](https://claudiaverse.com/skills/claudia-cast/SKILL.md) with [Astra Bell](https://claudiaverse.com/skills/claudia-cast/references/astra-bell.md) and [Citywalker](https://claudiaverse.com/skills/claudia-cast/references/citywalker.md)
 - [Write a hook](https://claudiaverse.com/skills/claudia-song/SKILL.md)
