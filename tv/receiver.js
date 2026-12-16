@@ -243,7 +243,7 @@ function setupSpots(){
   el(hash==='#breaks'?'spotMenu':'browse').click();
  }
  window.addEventListener('hashchange',followShortcut);
- followShortcut();
+ queueMicrotask(followShortcut);
 }
 function openGuide(d){
  if(!el('screen').hidden){
@@ -390,6 +390,6 @@ async function init(){
  const n=Number(new URL(location.href).searchParams.get('ch'));
  selectChannel(bank.find(c=>c.n===n)||bank[0]);setInterval(tick,1000);
  for(const b of document.querySelectorAll('button:disabled'))b.disabled=false;
- if(location.hash==='#channels'){history.replaceState(null,'',location.pathname+location.search);browse()}
+
 }
 init().catch(e=>{console.error(e);notice('Guide unavailable. Reload the station or open YouTube above.')});
