@@ -78,13 +78,14 @@ function menu(open){
 $('menu').onclick=()=>menu(!$('nav').classList.contains('open'));
 document.addEventListener('click',e=>{if(!e.composedPath().includes($('menu'))&&$('nav').classList.contains('open'))menu(false)});
 function show(mode,context,markup){
+ releaseByName?.();
  view=mode;$('context').textContent=context;content.innerHTML=markup;
  if(!panel.open)panel.showModal();
  panel.scrollTop=0;
  if(mode==='search')$('query').focus();else $('dismiss').focus({preventScroll:true});
 }
 $('dismiss').onclick=()=>panel.close();
-panel.onclose=()=>{content.replaceChildren();view='';queue=null};
+panel.onclose=()=>{releaseByName?.();content.replaceChildren();view='';queue=null};
 panel.addEventListener('click',e=>{
  if(e.target===panel){const b=panel.getBoundingClientRect(); if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}
 });
@@ -117,71 +118,121 @@ function play(id,time=0,mixed=false,direct=false){
  player.referrerPolicy='strict-origin-when-cross-origin';
  player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
  player.allowFullscreen=true;
- const start=direct?'autoplay=0&enablejsapi=1&origin='+encodeURIComponent(location.origin):'autoplay=1';
+ const bell=id==='s8Fh_LgNX3A';
+ const start='autoplay='+(direct?'0':'1')+(bell?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):'');
  player.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&'+start+(time?'&start='+time:'');
+ const begin=bell?prepareByName(player,id,direct):null;
  $('screen').append(player);
- if(direct)startByName(player);
+ begin?.();
 }
-// The short address is an explicit request to watch, but a navigation isn't
-// a click inside this origin. Try sound once, then accept muted playback.
-function startByName(frame){
- panel.classList.add('direct');
+// The direct link can arrive without a user gesture. One player owns both
+// the picture and the clock, including during muted autoplay.
+let releaseByName=null,ytReady=null;
+function loadPlayerAPI(){
+ if(window.YT?.Player)return Promise.resolve(window.YT);
+ if(!ytReady){
+   ytReady=new Promise((resolve,reject)=>{
+     const prior=window.onYouTubeIframeAPIReady;
+     window.onYouTubeIframeAPIReady=()=>{resolve(window.YT);prior?.()};
+     const script=document.createElement('script');
+     script.src='https://www.youtube.com/iframe_api';
+     script.onerror=()=>{ytReady=null;script.remove();reject(Error('Player API unavailable'))};
+     document.head.append(script);
+   });
+ }
+ return ytReady;
+}
+function prepareByName(frame,id,direct){
+ const context=$('context'),heading=context.textContent;
+ panel.classList.add('by-name');
  const sound=document.createElement('button');
- sound.type='button';sound.id='sound';sound.className='solid';sound.hidden=true;
- $('context').textContent='BY NAME';
+ sound.id='sound';sound.type='button';sound.hidden=true;
+ sound.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3zM17 9l5 6m0-6-5 6"/></svg><span>Turn sound on</span><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+ const bars=Array.from(sound.querySelectorAll('i')),motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const label=sound.querySelector('span');
  $('dismiss').before(sound);
- let api,started=false,triedMuted=false;
- const active=()=>panel.open&&frame.isConnected;
- function offer(label){
-   sound.textContent=label;
-   sound.hidden=false;
+ let api,rack,poll,started=false,triedMuted=false,closed=false;
+ const active=()=>!closed&&panel.open&&frame.isConnected;
+ function promptForSound(value){
+   if(!closed&&sound.hidden===!value&&(!value||label.textContent===value))return;
+   sound.hidden=!value;
+   context.textContent=value==='Turn sound on'?'Sound off':value?'Playback paused':heading;
+   if(value)label.textContent=value;
+   panel.classList.toggle('sound-off',!!value);
+   rack?.update();
  }
- function ready(){
-   if(!active())return;
-   api=new YT.Player(frame,{events:{
-     onReady:({target})=>{if(active())target.playVideo()},
-     onAutoplayBlocked:({target})=>{
-       if(!active()||started)return;
-       if(triedMuted){offer('Play By Name');return}
-       triedMuted=true;
-       target.mute();
-       target.playVideo();
-       offer('Turn sound on');
-     },
-     onStateChange:({target,data})=>{
-       if(!active())return;
-       if(data===YT.PlayerState.PLAYING){
-         started=true;
-         if(target.isMuted())offer('Turn sound on');
-         else sound.hidden=true;
-       }
-       if(data===YT.PlayerState.ENDED)sound.hidden=true;
-     },
-     onError:()=>{sound.hidden=true}
-   }});
+ function reportVolume(){
+   if(!active()||!started||!api?.getPlayerState)return;
+   const state=api.getPlayerState();
+   if(state===0||state===-1||state===5){promptForSound(null);return}
+   promptForSound(api.isMuted()||api.getVolume()===0?'Turn sound on':null);
  }
+ // Seven groups of FFT bins from the measured track. Only the halo and
+ // miniature spectrum move. The hit area and text contrast stay constant.
+ const edges=[1,4,8,16,32,64,128,240];
+ function pulse(D){
+   if(sound.hidden||motion.matches)return;
+   let bass=0;
+   for(let i=0;i<bars.length;i++){
+     let peak=0;
+     if(D)for(let k=edges[i];k<edges[i+1];k++)peak=Math.max(peak,D.freq[k]);
+     const level=peak/255;
+     bars[i].style.transform='scaleY('+(.14+.86*level*level)+')';
+     if(i<2)bass=Math.max(bass,level);
+   }
+   sound.style.setProperty('--hit',String(bass*bass));
+ }
+ try{rack=window.DWTV?.setup({screen:$('screen'),id,pulse})}catch{}
+ const credit=document.createElement('a');
+ credit.href='https://github.com/claudiaverse/claudiaverse.com/tree/main/assets/deckwave';
+ credit.textContent='Deckwave source ↗';credit.target='_blank';credit.rel='noopener';
+ if(rack)$('screen').closest('.dw-rack').nextElementSibling.append(credit);
  sound.onclick=()=>{
+   if(!active()||!api?.unMute)return;
    api.unMute();
    if(api.getVolume()===0)api.setVolume(75);
-   api.playVideo();
-   sound.hidden=true;
+   if(api.getPlayerState()!==YT.PlayerState.PLAYING)api.playVideo();
  };
- panel.addEventListener('close',()=>{
-   panel.classList.remove('direct');
-   sound.remove();
-   api?.destroy();
-   const url=new URL(location.href);
-   url.searchParams.delete('play');
-   history.replaceState(history.state,'',url);
- },{once:true});
- if(window.YT?.Player)ready();
- else{
-   window.onYouTubeIframeAPIReady=ready;
-   const script=document.createElement('script');
-   script.src='https://www.youtube.com/iframe_api';
-   document.head.append(script);
- }
+ releaseByName=()=>{
+   closed=true;clearInterval(poll);rack?.dispose();
+   panel.classList.remove('by-name','sound-off');sound.remove();
+   try{api?.destroy()}catch{}
+   if(direct){
+     const url=new URL(location.href);url.searchParams.delete('play');
+     history.replaceState(history.state,'',url);
+   }
+   releaseByName=null;
+ };
+ return ()=>loadPlayerAPI().then(YT=>{
+   if(!active())return;
+   api=new YT.Player(frame,{events:{
+     onReady:({target})=>{
+       if(!active())return;
+       if(direct)target.playVideo();
+       rack?.bind(target);
+       if(target.getPlayerState()===YT.PlayerState.PLAYING)started=true;
+       reportVolume();
+       // Native player mute and volume controls do not change play state.
+       poll=setInterval(reportVolume,200);
+     },
+     onAutoplayBlocked:({target})=>{
+       if(!active()||started)return;
+       if(triedMuted){promptForSound('Play By Name');return}
+       triedMuted=true;
+       target.mute();target.playVideo();
+       promptForSound('Turn sound on');
+     },
+     onStateChange:({data})=>{
+       if(!active())return;
+       if(data===YT.PlayerState.PLAYING)started=true;
+       reportVolume();
+       rack?.update();
+     },
+     onError:()=>{if(active()){clearInterval(poll);promptForSound(null);rack?.dispose()}}
+   }});
+ }).catch(()=>{if(active())rack?.dispose()});
 }
+
 $('watch').onclick=()=>play(stars[spot].id);
 $('quick-bell').onclick=()=>play('s8Fh_LgNX3A');
 function randomFilm(){
@@ -237,4 +288,3 @@ document.addEventListener('keydown',e=>{
 if(new URLSearchParams(location.search).get('play')==='by-name'){
  play('s8Fh_LgNX3A',0,false,true);
 }
-

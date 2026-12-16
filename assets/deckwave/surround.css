@@ -1,0 +1,158 @@
+/* DECKWAVE.FM · Mike / adapted for the BY NAME player, 2026-12-16.
+   AGPL-3.0-or-later · See LICENSE.txt and NOTICE.txt. */
+/* Shared recesses, two rails. The screen stays outside every instrument. */
+#panel.dw-wide{max-width:98vw;width:min(96vw,1280px,calc((95dvh - 220px)*2.64 + 48px));min-width:min(95vw,756px);max-height:96dvh;padding-bottom:4px}
+#panel.dw-wide #body{padding:15px clamp(14px,1.6vw,24px) 0}
+#panel.dw-wide #body h2{font-size:clamp(26px,2.55vw,38px);line-height:1.18}
+#panel.dw-wide #dtop{padding:7px clamp(14px,1.6vw,24px)}
+#panel.dw-wide .listenline{margin:11px 0 15px}
+.dw-rack{--dw-line:#394047;--dw-brass:#ffca83;--dw-blue:#78e6ea;--dw-frame:#0c1016;color:#fff2de;font:600 11px/1.2 Consolas,"Liberation Mono",monospace;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4.28fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"spectrum tv vu" "pair tv chroma" "rail rail rail";gap:6px;align-items:stretch;min-width:0;background:#090b10;border:1px solid #4b4948;border-radius:13px;padding:6px;box-shadow:0 2px 0 #0009,inset 0 1px 0 #fed9ac12}
+#body .dw-rack{margin-top:13px}
+.dw-rack #screen{grid-area:tv;margin:0;min-width:0;width:100%;position:relative;aspect-ratio:16/9;align-self:center;min-height:0;border-radius:4px;overflow:hidden;background:#000}
+.dw-rack #screen iframe,.dw-rack #screen video{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
+.dw-rail{grid-area:rail;display:flex;align-items:center;gap:15px;padding:0 8px;min-width:0;height:40px}
+.dw-credit,.dw-switch,.dw-mark,.dw-cap{display:flex;align-items:center}
+.dw-credit{gap:9px;white-space:nowrap;letter-spacing:.085em;color:#ffdab0;font-size:13px}
+.dw-mark{height:21px;gap:3px;align-items:center}
+.dw-mark i{display:block;background:var(--dw-blue);width:2.6px;height:47%}
+.dw-mark i:nth-child(2){height:88%;background:var(--dw-brass)}
+.dw-mark i:nth-child(3){height:63%}
+.dw-mark i:nth-child(4){height:97%}
+.dw-mark i:nth-child(5){height:33%;background:var(--dw-brass)}
+.dw-trace{width:0;min-width:20px;flex:1;height:24px;display:block}
+.dw-time{font-variant-numeric:tabular-nums;color:#f1e7d7;letter-spacing:.02em}
+.dw-state{color:var(--dw-blue);text-transform:uppercase;font-size:10px;letter-spacing:.09em}
+.dw-switch{gap:9px;margin:0 0 0 auto;border:1px solid var(--dw-line);border-radius:6px;font:600 13px/1 DM,Arial,sans-serif;padding:0 11px;min-height:34px;white-space:nowrap;color:#f6efdf;background:#191e25}
+.dw-switch:hover{border-color:var(--dw-blue);color:var(--dw-blue)}
+.dw-switch:focus-visible{outline:2px solid var(--dw-blue);outline-offset:1px}
+.dw-chevron{box-sizing:border-box;height:7px;width:7px;transform:rotate(45deg);border-bottom:1.5px solid;border-right:1.5px solid;margin-top:-3px}
+.dw-gauge{display:flex;flex-flow:column;min-width:0;min-height:0;overflow:hidden;position:relative;border:1px solid #363d45;border-radius:7px;background:var(--dw-frame);padding:0 9px 7px}
+.dw-cap{flex:none;min-height:32px;gap:7px;font-size:clamp(10px,.83vw,12px);letter-spacing:.11em;text-transform:uppercase;color:#fbd3a3;white-space:nowrap;padding:2px 0 0}
+.dw-cap:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--dw-blue);box-shadow:0 0 7px #5de6ed79}
+.dw-vu .dw-cap:before,.dw-pair .dw-cap:before{background:var(--dw-brass);box-shadow:0 0 7px #ffbd6c70}
+.dw-cap:after{content:"";flex:1;border-top:1px solid #29333a}
+.dw-chart{display:block;width:100%;height:0;min-height:0;flex:1}
+.dw-vu{grid-area:vu}
+.dw-chroma{grid-area:chroma}
+.dw-pair{grid-area:pair}
+.dw-spectrum{grid-area:spectrum}
+.dw-rack:not(.dw-folded){grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto}
+.dw-credit{cursor:help}
+.dw-time,.dw-state{white-space:nowrap}
+#panel:has(.dw-folded){padding-bottom:0}
+@media(max-width:520px){
+ #panel:has(.dw-folded){max-width:98vw;width:98vw}
+ #panel:has(.dw-folded) #body{padding:12px 9px 0}
+ #panel:has(.dw-folded) #dtop{padding:7px 12px}
+ #panel:has(.dw-folded) #body h2{font-size:22px}
+ #panel:has(.dw-folded) .listenline{font-size:13px}
+}
+.dw-rack.dw-folded{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"tv" "rail";gap:0;padding-bottom:0}
+.dw-folded :is(.dw-gauge,.dw-time,.dw-trace,.dw-state){display:none}
+.dw-folded .dw-chevron{transform:rotate(225deg);margin-top:3px}
+
+@media(max-width:995px){
+ #panel.dw-wide{min-width:0;width:min(98vw,780px)}
+ #panel .dw-rack:not(.dw-folded){grid-template-areas:"tv tv tv tv" "spectrum vu chroma pair" "rail rail rail rail";grid-template-columns:1.45fr 1fr 1fr 1.1fr;grid-template-rows:auto clamp(112px,16vw,137px) auto}
+}
+@media(max-width:720px){
+ #panel.dw-wide #body{padding:14px 9px 0}
+ #panel.dw-wide #dtop{padding-inline:12px}
+ #panel.dw-wide #body h2{font-size:clamp(21px,5.2vw,29px);margin-left:4px}
+ #panel.dw-wide .listenline{font-size:13px;margin-inline:4px}
+ #body .dw-rack{margin-top:12px}
+}
+@media(max-width:677px){
+ #panel .dw-rack:not(.dw-folded){grid-template-areas:"tv tv" "spectrum vu" "pair chroma" "rail rail";grid-template-columns:1.12fr 1fr;grid-template-rows:auto clamp(108px,26vw,133px) clamp(110px,25vw,129px) auto}
+}
+
+@media(max-width:740px){
+ .dw-gauge{padding:0 6px 5px}
+ .dw-rail{padding:0 3px;gap:10px}
+ .dw-state{display:none}
+ .dw-rack{padding:4px;gap:4px}
+ .dw-credit{font-size:11px;gap:6px}
+ .dw-cap{min-height:26px;font-size:10px;letter-spacing:.08em}
+ .dw-time{display:none}
+ .dw-switch{font-size:12px;min-height:38px;padding-inline:8px}
+ .dw-rack .dw-rail{height:44px}
+}
+
+@media(max-width:370px){
+ .dw-cap{font-size:9px;gap:4px;letter-spacing:.04em}
+ .dw-rack{padding:3px}
+ .dw-rack .dw-trace{display:none}
+ .dw-credit{letter-spacing:.04em}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #panel.dw-wide,#panel:has(.dw-folded){width:min(95vw,calc(158dvh - 160px));min-width:min(92vw,368px)}
+ #panel .dw-rack:not(.dw-folded){grid-template-areas:"tv tv" "spectrum vu" "pair chroma" "rail rail";grid-template-columns:1.12fr 1fr;grid-template-rows:auto 108px 110px auto}
+ #panel .dw-rail{padding:0 3px;gap:8px}
+ #panel .dw-rack :is(.dw-state,.dw-time){display:none}
+ #panel .dw-credit{font-size:11px}
+ #panel .dw-switch{font-size:12px}
+ #panel .dw-cap{min-height:26px;font-size:10px;letter-spacing:.065em}
+ #panel.dw-wide #body{padding-top:8px}
+ #panel.dw-wide #dtop{padding-block:1px}
+ #panel.dw-wide #body h2{font-size:21px}
+ #body .dw-rack{margin-top:6px}
+}
+
+/* BY NAME. Keep all controls and instruments outside the picture. */
+.by-name #dtop{gap:12px;min-height:60px}
+.by-name #context{flex:1}
+.by-name.sound-off #context:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:1px;margin-right:9px;background:#ff4c5c;box-shadow:0 0 9px #ff263c}
+@media(min-width:600px){
+ #panel.by-name.sound-off #dtop{display:grid;grid-template-columns:1fr auto 1fr}
+ .by-name #dismiss{justify-self:end}
+ .by-name #sound{min-width:262px;min-height:48px;font-size:18px;gap:14px}
+ .by-name #sound .sound-bars{height:28px;gap:3px}
+}
+.by-name.sound-off #context{color:#ff9688;font-size:13px;letter-spacing:.14em}
+.by-name.sound-off #dtop{background:linear-gradient(95deg,#42141d,#211217 73%);border-color:#ab3d4b}
+.by-name.sound-off .dw-gauge,.by-name.sound-off .dw-trace{opacity:.48}
+.by-name.sound-off .dw-state{color:#ff9c8b}
+.by-name .dw-gauge,.by-name .dw-trace{transition:opacity .24s}
+.by-name #sound[hidden]{display:none}
+#sound{--hit:0;display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:46px;padding:0 21px;border:1px solid #ff867f;border-radius:30px;background:linear-gradient(#df2236,#b30921);box-shadow:inset 0 1px #ffb5a24d,0 0 calc(10px + var(--hit)*22px) rgb(255 28 46 / calc(.35 + var(--hit)*.45));font-size:17px;font-weight:800;letter-spacing:-.02em;color:#fff;white-space:nowrap;transition:box-shadow 90ms linear}
+#sound:hover{border-color:white;background:#c41728}
+#sound:focus-visible{outline:3px solid white;outline-offset:3px}
+#sound .sound-bars{display:flex;align-items:center;gap:2px;height:25px}
+.sound-bars i{display:block;width:3px;height:100%;border-radius:2px;background:#fff2cf;transform:scaleY(.24);transition:transform .07s linear}
+.sound-bars i:nth-child(even){transform:scaleY(.52)}
+.sound-bars i:nth-child(4){transform:scaleY(.86)}
+#panel.by-name #screen{min-height:200px}
+#panel.by-name .listenline{gap:8px 14px;justify-content:flex-start}
+#panel.by-name .listenline a:last-child:not(.source){margin-left:auto}
+#panel.by-name .listenline a[href*="github.com"]{font-size:12px;color:#c2bdba}
+#panel.by-name #screen:not(.dw-rack #screen){max-height:calc(93dvh - 180px)}
+@media(max-width:540px){
+ #panel.by-name #dtop{gap:8px;padding-inline:10px}
+ #panel.by-name #context{letter-spacing:.07em;font-size:11px}
+ .by-name.sound-off #context:before{display:none}
+ #sound{font-size:15px;gap:8px;padding:0 13px}
+ #sound .sound-bars{height:20px}
+ .sound-bars i{width:2px}
+}
+@media(max-width:366px){
+ #panel.by-name #dtop{gap:5px;padding-inline:8px}
+ #sound{padding:0 9px;font-size:14px;gap:6px}
+}
+@media(max-height:540px){
+ #panel.by-name #body h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #panel.by-name #dtop{min-height:50px;padding-block:2px}
+ #panel.by-name #body{padding-top:0}
+ #panel.by-name #screen{max-height:calc(95dvh - 72px);margin-top:0}
+}
+@media(orientation:landscape) and (min-width:735px) and (max-height:540px){
+ #panel.by-name.dw-wide{width:min(97vw,calc(254dvh - 250px))}
+ #panel.by-name .dw-rack:not(.dw-folded){grid-template-areas:"spectrum tv vu" "pair tv chroma" "rail rail rail";grid-template-columns:minmax(0,1fr) minmax(0,3.75fr) minmax(0,1fr);grid-template-rows:1fr 1fr auto}
+ #panel.by-name .dw-gauge{padding:0 5px 4px}
+ #panel.by-name .dw-cap{font-size:9px;min-height:21px}
+ #panel.by-name .dw-rail{height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+ #sound,.sound-bars i,.by-name .dw-gauge,.by-name .dw-trace{transition:none}
+ #sound{--hit:0!important}
+ #sound .sound-bars{display:none}
+}
