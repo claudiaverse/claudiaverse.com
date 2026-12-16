@@ -14,6 +14,7 @@ function go(n){
   $('image').alt=leaf.alt;
   $('number').textContent='PAGE '+two(page)+' / '+total;
   $('title').textContent=leaf.title;
+  $('volume').textContent=page>=39?'Book three   /   Back to the Future':page>=17?'Book two   /   Through the Ages':'The brand book   /   01';
   $('jump').value=String(page);
   $('jump').setAttribute('aria-label','Contents, page '+page+' of '+total);
   $('before').disabled=page===1;
@@ -99,7 +100,7 @@ const periods={
   34:'tropical humid rain monsoon',35:'tropical rainforest equatorial wet season',
   36:'coast storm ocean maritime',37:'highland altitude alpine mountains'
 };
-const atlas=book.flatMap((leaf,i)=>leaf.places?[{leaf,n:i+1,index:plain([leaf.topic,leaf.title,periods[i+1]||'',...leaf.places,...leaf.blocks].join(' '))}]:[]);
+const atlas=book.flatMap((leaf,i)=>leaf.places?[{leaf,n:i+1,index:plain([leaf.topic,leaf.title,periods[i+1]||'',i>=38?'future':'',leaf.alt,...leaf.places,...leaf.blocks].join(' '))}]:[]);
 function showMatches(){
   const phrase=plain($('where').value).trim();
   const found=atlas.filter(({index})=>phrase.split(/\s+/).every(bit=>index.includes(bit)));
