@@ -99,7 +99,7 @@ function openSet(s){
  show('list','Claudia Takeouts / 03 films','<h2 id="title">'+esc(s.name)+'</h2><p class="intro">'+esc(s.lead)+'</p>'+queues(s,'')+'<p class="intro">Pick a film to watch the maker’s original on YouTube.</p>');
 }
 $('sets').onclick=e=>{const item=e.target.closest('.set');if(item)openSet(sets[+item.dataset.index])};
-function play(id,time=0,mixed=false){
+function play(id,time=0,mixed=false,direct=false){
  const f=films.get(id),star=stars.find(s=>s.id===id);
  const name=star?star.song+' · '+star.name:esc(f.title);
  const footer=queue?queues(queue,id):'';
@@ -117,8 +117,70 @@ function play(id,time=0,mixed=false){
  player.referrerPolicy='strict-origin-when-cross-origin';
  player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
  player.allowFullscreen=true;
- player.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&autoplay=1'+(time?'&start='+time:'');
+ const start=direct?'autoplay=0&enablejsapi=1&origin='+encodeURIComponent(location.origin):'autoplay=1';
+ player.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&'+start+(time?'&start='+time:'');
  $('screen').append(player);
+ if(direct)startByName(player);
+}
+// The short address is an explicit request to watch, but a navigation isn't
+// a click inside this origin. Try sound once, then accept muted playback.
+function startByName(frame){
+ panel.classList.add('direct');
+ const sound=document.createElement('button');
+ sound.type='button';sound.id='sound';sound.className='solid';sound.hidden=true;
+ $('context').textContent='BY NAME';
+ $('dismiss').before(sound);
+ let api,started=false,triedMuted=false;
+ const active=()=>panel.open&&frame.isConnected;
+ function offer(label){
+   sound.textContent=label;
+   sound.hidden=false;
+ }
+ function ready(){
+   if(!active())return;
+   api=new YT.Player(frame,{events:{
+     onReady:({target})=>{if(active())target.playVideo()},
+     onAutoplayBlocked:({target})=>{
+       if(!active()||started)return;
+       if(triedMuted){offer('Play By Name');return}
+       triedMuted=true;
+       target.mute();
+       target.playVideo();
+       offer('Turn sound on');
+     },
+     onStateChange:({target,data})=>{
+       if(!active())return;
+       if(data===YT.PlayerState.PLAYING){
+         started=true;
+         if(target.isMuted())offer('Turn sound on');
+         else sound.hidden=true;
+       }
+       if(data===YT.PlayerState.ENDED)sound.hidden=true;
+     },
+     onError:()=>{sound.hidden=true}
+   }});
+ }
+ sound.onclick=()=>{
+   api.unMute();
+   if(api.getVolume()===0)api.setVolume(75);
+   api.playVideo();
+   sound.hidden=true;
+ };
+ panel.addEventListener('close',()=>{
+   panel.classList.remove('direct');
+   sound.remove();
+   api?.destroy();
+   const url=new URL(location.href);
+   url.searchParams.delete('play');
+   history.replaceState(history.state,'',url);
+ },{once:true});
+ if(window.YT?.Player)ready();
+ else{
+   window.onYouTubeIframeAPIReady=ready;
+   const script=document.createElement('script');
+   script.src='https://www.youtube.com/iframe_api';
+   document.head.append(script);
+ }
 }
 $('watch').onclick=()=>play(stars[spot].id);
 $('quick-bell').onclick=()=>play('s8Fh_LgNX3A');
@@ -172,4 +234,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault(); feature(spot+(e.key==='ArrowRight'?1:-1));
  }
 });
+if(new URLSearchParams(location.search).get('play')==='by-name'){
+ play('s8Fh_LgNX3A',0,false,true);
+}
 
