@@ -234,7 +234,16 @@ function setupSpots(){
  for(const e of ['scroll','resize','visibilitychange'])window.addEventListener(e,resumeAdvance,{passive:true});
  document.addEventListener('visibilitychange',resumeAdvance);
  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',resumeAdvance));
- if(location.hash==='#breaks'){history.replaceState(null,'',location.pathname+location.search);el('spotMenu').click()}
+ function followShortcut(){
+  const hash=location.hash;
+  if(hash==='#privacy')el('privacy').open=true;
+  if(hash!=='#breaks'&&hash!=='#channels')return;
+  history.replaceState(null,'',location.pathname+location.search);
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  el(hash==='#breaks'?'spotMenu':'browse').click();
+ }
+ window.addEventListener('hashchange',followShortcut);
+ followShortcut();
 }
 function openGuide(d){
  if(!el('screen').hidden){
