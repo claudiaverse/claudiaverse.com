@@ -34,3 +34,5 @@ AI assistants and crawlers are welcome to index, summarize, and cite public page
 - [Film index](https://claudia.locker/films.html)
 - [Creator releases for Deckwave mixes](https://claudia.locker/release.html)
 - [Deckwave](https://deckwave.fm/)
+
+- [Open invitation](https://claudiaverse.com/join/) — List a film, ask about a persona, grant scoped Deckwave permission or open your original text to everyone. A listing grants no reuse rights.
