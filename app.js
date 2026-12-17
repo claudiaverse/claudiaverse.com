@@ -78,14 +78,14 @@ function menu(open){
 $('menu').onclick=()=>menu(!$('nav').classList.contains('open'));
 document.addEventListener('click',e=>{if(!e.composedPath().includes($('menu'))&&$('nav').classList.contains('open'))menu(false)});
 function show(mode,context,markup){
- releaseByName?.();
+ releaseIllustrated?.();
  view=mode;$('context').textContent=context;content.innerHTML=markup;
  if(!panel.open)panel.showModal();
  panel.scrollTop=0;
  if(mode==='search')$('query').focus();else $('dismiss').focus({preventScroll:true});
 }
 $('dismiss').onclick=()=>panel.close();
-panel.onclose=()=>{releaseByName?.();content.replaceChildren();view='';queue=null};
+panel.onclose=()=>{releaseIllustrated?.();content.replaceChildren();view='';queue=null};
 panel.addEventListener('click',e=>{
  if(e.target===panel){const b=panel.getBoundingClientRect(); if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}
 });
@@ -118,16 +118,16 @@ function play(id,time=0,mixed=false,direct=false){
  player.referrerPolicy='strict-origin-when-cross-origin';
  player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
  player.allowFullscreen=true;
- const bell=id==='s8Fh_LgNX3A';
- const start='autoplay='+(direct?'0':'1')+(bell?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):'');
+ const illustrated=id==='s8Fh_LgNX3A'||window.DWTV?.supported(id);
+ const start='autoplay='+(direct?'0':'1')+(illustrated?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):'');
  player.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&'+start+(time?'&start='+time:'');
- const begin=bell?prepareByName(player,id,direct):null;
+ const begin=illustrated?prepareIllustrated(player,id,direct):null;
  $('screen').append(player);
  begin?.();
 }
 // The direct link can arrive without a user gesture. One player owns both
 // the picture and the clock, including during muted autoplay.
-let releaseByName=null,ytReady=null;
+let releaseIllustrated=null,ytReady=null;
 function loadPlayerAPI(){
  if(window.YT?.Player)return Promise.resolve(window.YT);
  if(!ytReady){
@@ -142,7 +142,7 @@ function loadPlayerAPI(){
  }
  return ytReady;
 }
-function prepareByName(frame,id,direct){
+function prepareIllustrated(frame,id,direct){
  const context=$('context'),heading=context.textContent;
  panel.classList.add('by-name');
  const sound=document.createElement('button');
@@ -185,7 +185,7 @@ function prepareByName(frame,id,direct){
  try{rack=window.DWTV?.setup({screen:$('screen'),id,pulse})}catch{}
  const credit=document.createElement('a');
  credit.href='https://github.com/claudiaverse/claudiaverse.com/tree/main/assets/deckwave';
- credit.textContent='Deckwave source ↗';credit.target='_blank';credit.rel='noopener';
+ credit.textContent='DECKWAVE.FM source ↗';credit.target='_blank';credit.rel='noopener';
  if(rack)$('screen').closest('.dw-rack').nextElementSibling.append(credit);
  sound.onclick=()=>{
    if(!active()||!api?.unMute)return;
@@ -193,7 +193,7 @@ function prepareByName(frame,id,direct){
    if(api.getVolume()===0)api.setVolume(75);
    if(api.getPlayerState()!==YT.PlayerState.PLAYING)api.playVideo();
  };
- releaseByName=()=>{
+ releaseIllustrated=()=>{
    closed=true;clearInterval(poll);rack?.dispose();
    panel.classList.remove('by-name','sound-off');sound.remove();
    try{api?.destroy()}catch{}
@@ -201,7 +201,7 @@ function prepareByName(frame,id,direct){
      const url=new URL(location.href);url.searchParams.delete('play');
      history.replaceState(history.state,'',url);
    }
-   releaseByName=null;
+   releaseIllustrated=null;
  };
  return ()=>loadPlayerAPI().then(YT=>{
    if(!active())return;
@@ -217,7 +217,7 @@ function prepareByName(frame,id,direct){
      },
      onAutoplayBlocked:({target})=>{
        if(!active()||started)return;
-       if(triedMuted){promptForSound('Play By Name');return}
+       if(triedMuted){promptForSound('Play video');return}
        triedMuted=true;
        target.mute();target.playVideo();
        promptForSound('Turn sound on');

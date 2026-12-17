@@ -1,9 +1,9 @@
-/* DECKWAVE.FM · Mike / adapted for the BY NAME player, 2026-12-16.
+/* DECKWAVE.FM · Mike / illustrated films in the home and station players, 2026-12-16.
    AGPL-3.0-or-later · See LICENSE.txt and NOTICE.txt. */
 (() => {
  'use strict';
  const base = new URL('.', document.currentScript.src);
- const supported = id => id==='s8Fh_LgNX3A';
+ const supported = id => id==='s8Fh_LgNX3A'||id==='XWq-simOvvs';
  const tint = {bg:'#0c1016',ac:'#69e8eb',ac2:'#ffbc6b',bad:'#ff7956',line:'#35424c',dim:'#a5adae'};
  const sets = new Map();
  let expanded = !matchMedia('(prefers-reduced-motion: reduce)').matches;

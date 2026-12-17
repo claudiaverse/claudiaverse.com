@@ -6,6 +6,8 @@ const long=clock(true),short=clock(false);
 const pad=n=>String(n).padStart(2,'0');
 const lengthText=t=>Math.floor(t/60)+':'+pad(t%60);
 const tv=window.ClaudiaTV;
+let surround;
+const makerCredit=by=>by==='Deckwave'?'DECKWAVE.FM':by;
 const anchor=Date.UTC(2026,11,16,11); // 06:00 Toronto, station clock
 let list=[],run=0,idx=-1,onAir=-1,previousStart=0,player,frame,ready=false,token=0;
 const rows=[];
@@ -25,12 +27,12 @@ function showNow(){
 function paint(i){
  const x=list[i],next=list[(i+1)%list.length];
  el('name').textContent=x.title;
- el('maker').textContent=[x.by,x.note,x.seconds?lengthText(x.seconds):''].filter(Boolean).join('  ·  ');
+ el('maker').textContent=[makerCredit(x.by),x.note,x.seconds?lengthText(x.seconds):''].filter(Boolean).join('  ·  ');
  el('chapter').textContent=mainChannel()?((idx<0?'Scheduled now':'Selected')+'   /   '+x.block):active.name+'   /   '+pad(i+1)+' of '+list.length;
  el('original').href=tv.source(x.id);
  el('dw').href='https://deckwave.fm/?v='+x.id;
  el('next').replaceChildren('Up next  /  ');
- const b=document.createElement('strong');b.textContent=next.title;el('next').append(b,'  ·  '+next.by);
+ const b=document.createElement('strong');b.textContent=next.title;el('next').append(b,'  ·  '+makerCredit(next.by));
  rows.forEach((r,j)=>{if(j===i)r.setAttribute('aria-current','true');else r.removeAttribute('aria-current')});
 }
 function tick(){
@@ -63,14 +65,17 @@ function clear(){
  dismissBreak();
  if(player){try{player.destroy()}catch{}player=null;}
  el('screen').replaceChildren();frame=null;
+ surround?.destroy();surround=null;
 }
 function notice(text){el('notice').textContent=text}
 function attach(){
  if(!ready||!frame||player)return;
  const ticket=token;
  player=new YT.Player(frame,{events:{
+   onReady(e){if(ticket===token)surround?.bind(e.target)},
    onStateChange(e){
      if(ticket!==token)return;
+     surround?.update();
      if(e.data===YT.PlayerState.ENDED){rollCredits();return}
      if(e.data===YT.PlayerState.PLAYING){clearTimeout(skipTimer);failures=0;notice(continuityHint())}
      if(e.data===YT.PlayerState.PAUSED)notice(mainChannel()?'Paused · Resume in the picture, or rejoin the schedule.':'Paused · Resume in the picture.');
@@ -79,6 +84,7 @@ function attach(){
    onError(e){
     if(ticket!==token)return;
     clearTimeout(skipTimer);
+    surround?.destroy();
     if([100,101,150].includes(e?.data)&&failures<Math.min(3,list.length-1)){
      notice('Unavailable here · Skipping in 3 seconds. Open YouTube below or press Stop.');
      skipTimer=setTimeout(()=>{if(ticket===token)continueWhenVisible(()=>start(idx+1,0,failures+1))},3000);
@@ -94,12 +100,13 @@ function start(i,at=0,skipped=0){
  const row=rows[idx],g=el('guide');
  if(row.offsetTop<g.scrollTop||row.offsetTop+row.offsetHeight>g.scrollTop+g.clientHeight)g.scrollTop=Math.max(0,row.offsetTop-32);
  if(!canAdvance())el('cabinet').scrollIntoView({block:'center'});
+ try{surround=window.DWTV?.setup({screen:el('screen'),id:x.id})}catch{surround=null}
  frame=tv.tune(el('screen'),x.id,x.title,at,true);
  notice('Press Play in the picture if your browser pauses. The original is linked below.');
  if(!document.getElementById('yt-lib')){
    window.onYouTubeIframeAPIReady=()=>{ready=true;attach()};
    const script=document.createElement('script');script.id='yt-lib';script.src='https://www.youtube.com/iframe_api';
-   script.onerror=()=>{notice('Automatic advance is unavailable. Use Next to keep watching.');script.remove()};
+   script.onerror=()=>{surround?.destroy();notice('Automatic advance is unavailable. Use Next to keep watching.');script.remove()};
    document.head.append(script);
  }
  attach();
@@ -281,7 +288,7 @@ function selectChannel(c,play=false,i=0){
    x.offset=run;x.gap=totalTime(afterFilm(j));run+=x.seconds+x.gap;
   }
   const r=node('button','','show'),t=node('span');
-  t.append(node('b',x.title),node('small',x.by));
+  t.append(node('b',x.title),node('small',makerCredit(x.by)));
   r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
   r.onclick=()=>{start(j);reveal()};
   g.append(r);rows.push(r);
@@ -350,7 +357,7 @@ function draw(){
   container.append(node('h3','Play a film','group'));
   for(const {c,x,i} of found.values()){
    const b=node('button','','hit');
-   b.append(node('span','CH '+c.n),node('b',x.title),node('small',x.by+'  /  '+c.name));
+   b.append(node('span','CH '+c.n),node('b',x.title),node('small',makerCredit(x.by)+'  /  '+c.name));
    b.onclick=()=>open(c,i);container.append(b);
   }
  }
