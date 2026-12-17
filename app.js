@@ -47,7 +47,7 @@ function wire(){
 $('sets').innerHTML=sets.map((x,i)=>'<button class="set" aria-label="Open '+esc(x.name)+'" data-index="'+i+'"><span class="cover '+x.art+'">'+(i===0?disco():i===2?wire():'<img loading="lazy" src="assets/'+x.art+'.png" alt="">')+'<small>SET / '+two(i+1)+'</small><span class="album">'+x.cover+'</span><span class="circle">'+icon('arr')+'</span></span><span class="setdesc">'+esc(x.desc)+'</span></button>').join('');
 $('count').textContent=films.size+' films';
 const panel=$('panel'), content=$('body');
-let spot=0,view='',lastRandom='',touch=null,queue=null;
+let spot=0,lastRandom='',touch=null,queue=null;
 const original=(id,time=0)=>'https://www.youtube.com/watch?v='+id+(time?'&amp;t='+time+'s':'');
 const door=file=>'https://claudia.locker/locker/'+file;
 function feature(i){
@@ -77,17 +77,78 @@ function menu(open){
 }
 $('menu').onclick=()=>menu(!$('nav').classList.contains('open'));
 document.addEventListener('click',e=>{if(!e.composedPath().includes($('menu'))&&$('nav').classList.contains('open'))menu(false)});
+// Browsing and playback never share a content slot. A dock changes only
+// the dialog presentation, never the iframe's parent or source.
+const picker=$('picker'),options=$('options'),tuckButton=$('tuck'),bigger=$('bigger');
+const handoff=window.deckwaveHandoff($('handoff'));
+let api=null,current=null,selection=null;
 function show(mode,context,markup){
+ if(mode!=='list')selection=null;
+ $('section').textContent=context;
+ options.innerHTML=markup;
+ if(!picker.open){
+   if(panel.open)picker.show();else picker.showModal();
+ }
+ picker.scrollTop=0;
+ (mode==='search'?$('query'):$('back-to-page')).focus({preventScroll:true});
+}
+$('back-to-page').onclick=()=>picker.close();
+picker.onclose=()=>{if(!picker.open)options.replaceChildren()};
+function showFilm(context,markup){
  releaseIllustrated?.();
- view=mode;$('context').textContent=context;content.innerHTML=markup;
+ $('context').textContent=context;
+ content.innerHTML=markup;
  if(!panel.open)panel.showModal();
  panel.scrollTop=0;
- if(mode==='search')$('query').focus();else $('dismiss').focus({preventScroll:true});
+ $('dismiss').focus({preventScroll:true});
 }
-$('dismiss').onclick=()=>panel.close();
-panel.onclose=()=>{releaseIllustrated?.();content.replaceChildren();view='';queue=null};
-panel.addEventListener('click',e=>{
- if(e.target===panel){const b=panel.getBoundingClientRect(); if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}
+function stopFilm(){
+ handoff.finish();
+ releaseIllustrated?.();
+ panel.close();
+ content.replaceChildren();
+ panel.classList.remove('tucked','cinema');
+ bigger.setAttribute('aria-pressed','false');
+ bigger.querySelector('span').textContent='Embiggen';
+ bigger.title='Embiggen player';
+ tuckButton.querySelector('span').textContent='Tuck';
+ tuckButton.title='Tuck into corner';
+ current=queue=null;
+}
+function tuck(on){
+ if(!panel.open||fromDisk)return;
+ picker.close();
+ panel.close();
+ panel.classList.toggle('tucked',on);
+ tuckButton.querySelector('span').textContent=on?'Restore':'Tuck';
+ tuckButton.title=on?'Restore player':'Tuck into corner';
+ if(on)panel.show();else panel.showModal();
+ panel.scrollTop=0;
+ tuckButton.focus({preventScroll:true});
+}
+function backdrop(dialog,exit){
+ dialog.addEventListener('click',e=>{
+   if(e.target!==dialog)return;
+   const b=dialog.getBoundingClientRect();
+   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)exit();
+ });
+}
+backdrop(panel,()=>fromDisk?stopFilm():tuck(true));
+backdrop(picker,()=>picker.close());
+panel.addEventListener('cancel',e=>{e.preventDefault();stopFilm()});
+$('dismiss').onclick=stopFilm;
+tuckButton.hidden=bigger.hidden=fromDisk;
+tuckButton.onclick=()=>tuck(!panel.classList.contains('tucked'));
+bigger.onclick=()=>{
+ const big=panel.classList.toggle('cinema');
+ bigger.setAttribute('aria-pressed',String(big));
+ bigger.querySelector('span').textContent=big?'Ensmallen':'Embiggen';
+ bigger.title=big?'Ensmallen player':'Embiggen player';
+ panel.scrollTop=0;
+};
+document.addEventListener('pointerdown',e=>{
+ if(!panel.classList.contains('tucked'))return;
+ if(picker.open&&!e.composedPath().includes(picker))picker.close();
 });
 function queues(s,active){
  return s.ids.map((id,i)=>{
@@ -96,16 +157,23 @@ function queues(s,active){
  }).join('');
 }
 function openSet(s){
- queue=s;
+ selection=s;
  show('list','Claudia Takeouts / 03 films','<h2 id="title">'+esc(s.name)+'</h2><p class="intro">'+esc(s.lead)+'</p>'+queues(s,'')+'<p class="intro">Pick a film to watch the maker’s original on YouTube.</p>');
 }
 $('sets').onclick=e=>{const item=e.target.closest('.set');if(item)openSet(sets[+item.dataset.index])};
-function play(id,time=0,mixed=false,direct=false){
+function play(id,time=0,mixed=false,direct=false,set=null){
+ picker.close();
+ if(panel.classList.contains('tucked'))tuck(false);
+ if(current===id&&!time&&!mixed&&queue===set&&panel.open){panel.scrollTop=0;return}
+ handoff.change(api,()=>openFilm(id,time,mixed,direct,set));
+}
+function openFilm(id,time,mixed,direct,set){
+ queue=set;current=id;
  const f=films.get(id),star=stars.find(s=>s.id===id);
  const name=star?star.song+' · '+star.name:esc(f.title);
  const footer=queue?queues(queue,id):'';
- show('watch',queue?queue.name+' / '+f.by:star?'Illustrated / '+star.release:f.by,
- '<h2 id="title">'+name+'</h2><div id="screen"></div><div class="listenline"><a class="source" href="'+original(id,time)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a>'+f.doors.map(([file,label])=>'<a href="'+door(file)+'">Locker '+esc(label.split(' ')[0])+' ↗</a>').join('')+'</div>'+
+ showFilm(queue?queue.name+' / '+f.by:star?'Illustrated / '+star.release:f.by,
+ '<h2 id="film-title">'+name+'</h2><div id="screen"></div><div class="listenline"><a class="source" href="'+original(id,time)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a>'+f.doors.map(([file,label])=>'<a href="'+door(file)+'">Locker '+esc(label.split(' ')[0])+' ↗</a>').join('')+'</div>'+
  (mixed?'<button id="again" class="quiet">'+icon('mix')+'Another pick</button>':'')+footer);
  if(mixed)$('again').onclick=randomFilm;
  if(fromDisk){
@@ -119,9 +187,10 @@ function play(id,time=0,mixed=false,direct=false){
  player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
  player.allowFullscreen=true;
  const illustrated=id==='s8Fh_LgNX3A'||window.DWTV?.supported(id);
- const start='autoplay='+(direct?'0':'1')+(illustrated?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):'');
+ const changing=!$('handoff').hidden;
+ const start='autoplay='+(direct||changing?'0':'1')+(illustrated?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):'');
  player.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&'+start+(time?'&start='+time:'');
- const begin=illustrated?prepareIllustrated(player,id,direct):null;
+ const begin=illustrated?prepareIllustrated(player,id,direct,changing):null;
  $('screen').append(player);
  begin?.();
 }
@@ -142,7 +211,7 @@ function loadPlayerAPI(){
  }
  return ytReady;
 }
-function prepareIllustrated(frame,id,direct){
+function prepareIllustrated(frame,id,direct,changing){
  const context=$('context'),heading=context.textContent;
  panel.classList.add('by-name');
  const sound=document.createElement('button');
@@ -150,8 +219,8 @@ function prepareIllustrated(frame,id,direct){
  sound.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3zM17 9l5 6m0-6-5 6"/></svg><span>Turn sound on</span><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
  const bars=Array.from(sound.querySelectorAll('i')),motion=matchMedia('(prefers-reduced-motion: reduce)');
  const label=sound.querySelector('span');
- $('dismiss').before(sound);
- let api,rack,poll,started=false,triedMuted=false,closed=false;
+ panel.querySelector('.player-tools').before(sound);
+ let rack,poll,started=false,triedMuted=false,closed=false;
  const active=()=>!closed&&panel.open&&frame.isConnected;
  function promptForSound(value){
    if(!closed&&sound.hidden===!value&&(!value||label.textContent===value))return;
@@ -197,6 +266,7 @@ function prepareIllustrated(frame,id,direct){
    closed=true;clearInterval(poll);rack?.dispose();
    panel.classList.remove('by-name','sound-off');sound.remove();
    try{api?.destroy()}catch{}
+   api=null;
    if(direct){
      const url=new URL(location.href);url.searchParams.delete('play');
      history.replaceState(history.state,'',url);
@@ -208,7 +278,8 @@ function prepareIllustrated(frame,id,direct){
    api=new YT.Player(frame,{events:{
      onReady:({target})=>{
        if(!active())return;
-       if(direct)target.playVideo();
+       handoff.ready(target);
+       if(direct||changing)target.playVideo();
        rack?.bind(target);
        if(target.getPlayerState()===YT.PlayerState.PLAYING)started=true;
        reportVolume();
@@ -217,6 +288,7 @@ function prepareIllustrated(frame,id,direct){
      },
      onAutoplayBlocked:({target})=>{
        if(!active()||started)return;
+       handoff.finish();
        if(triedMuted){promptForSound('Play video');return}
        triedMuted=true;
        target.mute();target.playVideo();
@@ -224,13 +296,13 @@ function prepareIllustrated(frame,id,direct){
      },
      onStateChange:({data})=>{
        if(!active())return;
-       if(data===YT.PlayerState.PLAYING)started=true;
+       if(data===YT.PlayerState.PLAYING){started=true;handoff.playing(api)}
        reportVolume();
        rack?.update();
      },
-     onError:()=>{if(active()){clearInterval(poll);promptForSound(null);rack?.dispose()}}
+     onError:()=>{if(active()){handoff.finish();clearInterval(poll);promptForSound(null);rack?.dispose()}}
    }});
- }).catch(()=>{if(active())rack?.dispose()});
+ }).catch(()=>{if(active()){handoff.finish();rack?.dispose()}});
 }
 
 $('watch').onclick=()=>play(stars[spot].id);
@@ -238,10 +310,17 @@ $('quick-bell').onclick=()=>play('s8Fh_LgNX3A');
 function randomFilm(){
  const pool=[...new Set(sets.flatMap(s=>s.ids).concat(stars.map(s=>s.id)))].filter(k=>k!==lastRandom);
  lastRandom=pool[Math.floor(Math.random()*pool.length)];
- queue=null;play(lastRandom,0,true);
+ play(lastRandom,0,true);
 }
 $('shuffle').onclick=randomFilm;
-content.onclick=e=>{const item=e.target.closest('[data-play]'); if(item)play(item.dataset.play,Number(item.dataset.time)||0)};
+options.onclick=e=>{
+ const item=e.target.closest('[data-play]');
+ if(item)play(item.dataset.play,Number(item.dataset.time)||0,false,false,selection);
+};
+content.onclick=e=>{
+ const item=e.target.closest('[data-play]');
+ if(item)play(item.dataset.play,0,false,false,queue);
+};
 $('notes').onclick=()=>{
  const s=stars[spot];
  show('story',s.name+' / '+s.release,'<h2 id="title">'+s.song+'</h2><p class="intro">'+s.story+'</p><div class="listenline"><span>Jump to a line in the film</span><a class="source" href="'+$('profile').href+'">Visit her locker ↗</a></div>'+
@@ -277,8 +356,9 @@ function search(){
 $('find').onclick=$('browse').onclick=search;
 $('about').onclick=()=>show('info','About the project','<div class="prose"><h2 id="title">One character. Who’s singing?</h2><p>Claudia started with <a href="https://claudia.gallery/">anabology</a>. Other makers gave her different jobs, voices, hair clips, and very strong opinions. This is an independent fan project from Deckwave.</p><h3>Follow a song</h3><p>The spotlights are our illustrated films, made with AI assistance and music and vocals generated with Suno. The Takeouts are listening guides to individual videos. Choosing a film loads YouTube. Search links straight to the originals.</p><h3>Follow a maker</h3><p>Search '+films.size+' films, including three AEBFox picks beyond the <a href="https://claudia.locker/films.html">Claudia.locker index</a>. For source notes and corrections, visit <a href="https://claudia.locker/for-makers.html">the maker page</a>. Each creator sets the terms for their work.</p></div>');
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&panel.open){e.preventDefault();panel.close();return}
- if(e.altKey||e.ctrlKey||e.metaKey||panel.open)return;
+ if(e.key==='Escape'&&picker.open){e.preventDefault();picker.close();return}
+ if(e.key==='Escape'&&panel.open){e.preventDefault();stopFilm();return}
+ if(e.altKey||e.ctrlKey||e.metaKey||picker.open||panel.matches(':modal'))return;
  if(e.key==='/'){e.preventDefault();search()}
  if(e.key==='Escape')menu(false);
  if($('spotlight').getBoundingClientRect().bottom>140&&['ArrowRight','ArrowLeft'].includes(e.key)){

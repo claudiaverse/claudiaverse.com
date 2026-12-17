@@ -3,7 +3,11 @@
 (() => {
  'use strict';
  const base = new URL('.', document.currentScript.src);
- const supported = id => id==='s8Fh_LgNX3A'||id==='XWq-simOvvs';
+ const measured = new Set([
+   's8Fh_LgNX3A','XWq-simOvvs','LHZanKHaiRA','7yARE37CoGk','khEoMchxiGI','YZGLA_F_UGw',
+   'MG__120uBL8','_p9hQcXDBoI','2n2b_j8cyCY','Z6_ENp_fO_Y','W-HTU4Inzbg','JoWrVO47-Xs'
+ ]);
+ const supported = id => measured.has(id)||id==='1a11i-TsDiU';
  const tint = {bg:'#0c1016',ac:'#69e8eb',ac2:'#ffbc6b',bad:'#ff7956',line:'#35424c',dim:'#a5adae'};
  const sets = new Map();
  let expanded = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -59,8 +63,47 @@
      }
    }
  }
+ // Compare amplitude attacks at the two actual playheads. The exit freezes
+ // at the cut. No shared tempo or simultaneous audio is implied.
+ let exit=null;
+ document.addEventListener('deckwavecue',()=>{
+   if(document.documentElement.dataset.cue!=='in')exit=null;
+ });
+ function beats(ref,incoming){
+   const {c,w,h}=ref;
+   const rows=[[exit,'OUT',tint.ac2],[incoming,'IN',tint.ac]];
+   rows.forEach(([sample,name,color],i)=>{
+     const y=(i+.5)*h/2;
+     c.fillStyle=color;c.font='bold 10px Consolas,monospace';
+     c.fillText(name,0,y+3);
+     const left=26,width=w-left,step=width/75;
+     c.fillStyle=tint.line;c.fillRect(left,y,width,1);
+     if(!sample)return;
+     const {peaks,frame}=sample;
+     for(let j=0;j<75;j++){
+       const n=frame+j-50;
+       if(n<0||n>=peaks.length)continue;
+       const attack=Math.max(0,peaks[n]-(peaks[n-1]||0));
+       const a=Math.min(h*.2,attack*h/540);
+       c.fillStyle=color;c.fillRect(left+j*step,y-a,Math.max(1,step*.72),a*2);
+     }
+     c.fillStyle='#fff6dc';c.fillRect(left+50*step,y-h*.21,1.5,h*.42);
+   });
+ }
+ // A film with no verified audio analysis gets transport readings only.
+ function instrument(canvas,value,ratio){
+   const m=fit(canvas);if(!m)return;
+   const {c,w,h}=m;
+   c.font='600 '+Math.min(w/4,h*.36,35)+'px Consolas,monospace';
+   c.textAlign='center';c.fillStyle='#fff2de';c.fillText(value,w/2,h*.51);
+   for(let j=0;j<24;j++){
+     c.fillStyle=j<ratio*24?tint.ac:tint.line;
+     c.fillRect(j*w/24,h*.74,w/32,h*.11);
+   }
+ }
  function setup({screen,id,pulse}) {
    if(!supported(id)||!window.DWMETERS||!window.ResizeObserver)return null;
+   const transport=!measured.has(id);
    let bank=null,clock=null,closed=false,prev=-1,playing=false,job=0,slow=0;
    const was=screen.parentNode;
    if(was.classList.contains('dw-bypass'))was.replaceWith(screen);
@@ -73,12 +116,17 @@
    const buttonText=cell('word','Panels','span');
    toggle.append(buttonText,cell('chevron','','span'));
    const legend=cell('credit');legend.append(mark,sign);
-   legend.title='Measured from the recording. Follows the video clock.';
+   legend.title=transport?'Player readings only. No audio measurements.':'Measured from the recording. Follows the video clock.';
+   if(transport){track.hidden=true;track.style.display='none'}
    mark.setAttribute('aria-hidden','true');
    rail.setAttribute('role','group');rail.setAttribute('aria-label',legend.title);
-   rail.append(legend,track,timer,status,toggle);
+   const message=cell('message','Please hold — Deckwave is cueing your next track.','span');
+   message.setAttribute('aria-hidden','true');
+   rail.append(legend,message,track,timer,status,toggle);
    const plots={};
-   for(const [key,title] of [['spectrum','Spectrum'],['vu','Stereo VU'],['chroma','Pitch classes'],['pair','Channels']]){
+   const labels=transport?['Elapsed','Volume','Speed','Remaining']:['Spectrum','Stereo VU','Pitch classes','Channels'];
+   for(const [index,key] of ['spectrum','vu','chroma','pair'].entries()){
+     const title=labels[index];
      const fig=cell('gauge dw-'+key),cap=cell('cap',title);
      const cv=cell('chart','','canvas');
      cv.setAttribute('role','img');cv.setAttribute('aria-label',title);
@@ -107,12 +155,22 @@
      const stamp=Number.isFinite(t)?time(t)+' / '+time(Math.ceil(bank.duration)):'–:––';
      if(timer.textContent!==stamp)timer.textContent=stamp;
      pulse?.(playing?D:null);
+     const stage=document.documentElement.dataset.cue;
+     const pos=D?{peaks:bank.peaks,frame:n}:null;
+     if(stage==='out'&&pos)exit=pos;
+     const caption=stage?'Beat cue':'Stereo VU';
+     if(plots.vu.previousSibling.textContent!==caption){
+       plots.vu.previousSibling.textContent=caption;
+       plots.vu.setAttribute('aria-label',stage?'Outgoing and incoming peak attacks':caption);
+     }
      if(!expanded)return;
      for(const k of ['spectrum','vu','chroma']){
        const ref=fit(plots[k]);if(!ref)continue;
        const {c,w,h}=ref;
        const theme={...DWMETERS.defaults,...tint};
-       if(k==='vu'&&h>w*.72) {
+       if(k==='vu'&&stage){
+         beats(ref,stage==='in'?pos:null);
+       }else if(k==='vu'&&h>w*.72) {
          const dial=w*.59;
          c.translate(0,(h-dial)*.40);
          DWMETERS.draw(k,c,w,dial,D,theme);
@@ -130,10 +188,22 @@
    function cancel(){cancelAnimationFrame(job);clearTimeout(slow);job=slow=0}
    function sync(force=false){
      cancel();
-     if(closed||!bank||!clock||document.hidden||(!expanded&&!modal?.classList.contains("sound-off")))return;
+     if(closed||(!bank&&!transport)||!clock||document.hidden||(!expanded&&!modal?.classList.contains("sound-off")))return;
      let p;playing=false;
      try{p=clock()}catch{}
      if(p?.id&&p.id!==id){destroy();return}
+     if(transport){
+       idle('Player clock');
+       if(p&&p.duration>0&&Number.isFinite(p.time)){
+         const ratio=Math.min(1,Math.max(0,p.time/p.duration));
+         timer.textContent=time(p.time)+' / '+time(Math.ceil(p.duration));
+         instrument(plots.spectrum,time(p.time),ratio);
+         instrument(plots.pair,time(Math.max(0,p.duration-p.time)),1-ratio);
+         instrument(plots.vu,p.muted?'Off':Number.isFinite(p.volume)?p.volume+'%':'—',p.muted?0:p.volume/100);
+         instrument(plots.chroma,p.rate?p.rate+'×':'—',p.rate/2);
+       }
+       slow=setTimeout(sync,250);return;
+     }
      if(p?.duration>0&&Math.abs(bank.duration-p.duration)>1.1){destroy();return}
      if(!p||!Number.isFinite(p.time)||![1,2,3].includes(p.state)){
        idle(p?.state===0?'Ended':'Waiting for video');draw(null,force);playing=false;
@@ -146,11 +216,12 @@
      else slow=setTimeout(sync,180);
    }
    const visible=()=>sync(true);
-   const deadline=setTimeout(()=>{if(!clock||!bank)destroy()},20000);
+   const deadline=setTimeout(()=>{if(!clock||measured.has(id)&&!bank)destroy()},20000);
    const observer=new ResizeObserver(visible);observer.observe(wrap);
    document.addEventListener('visibilitychange',visible);
+   document.addEventListener('deckwavecue',visible);
    toggle.onclick=()=>{expanded=!expanded;layout();visible()};
-   load(id).then(value=>{
+   if(measured.has(id))load(id).then(value=>{
      if(closed)return;
      if(!value||value.id!==id){destroy();return}
      bank=value;draw(null,true);visible();
@@ -159,6 +230,7 @@
      if(closed){if(!screen.childElementCount&&wrap.contains(screen))wrap.replaceWith(screen);return}
      closed=true;pulse?.(null);cancel();clearTimeout(deadline);observer.disconnect();
      document.removeEventListener('visibilitychange',visible);
+     document.removeEventListener('deckwavecue',visible);
      modal?.classList.remove('dw-wide');
      // On failure keep the iframe in place. Disposing an empty station restores its original markup.
      if(screen.childElementCount){for(const child of [...wrap.children])if(child!==screen)child.remove();wrap.className='dw-bypass'}
@@ -168,7 +240,8 @@
    return {
      bind(player){
        if(closed)return;
-       clock=()=>({id:player.getVideoData?.()?.video_id,time:player.getCurrentTime(),duration:player.getDuration(),state:player.getPlayerState()});
+       clock=()=>({id:player.getVideoData?.()?.video_id,time:player.getCurrentTime(),duration:player.getDuration(),state:player.getPlayerState(),
+         ...(transport?{rate:player.getPlaybackRate?.(),volume:player.getVolume?.(),muted:player.isMuted?.()}:{})});
        visible();
      },
      dispose:destroy,

@@ -159,6 +159,20 @@
 
 /* Responsive instrument positions inside the station cabinet. */
 #cabinet .dw-rack{border:0}
+/* Keep transport feedback in the surround and outside the embed. */
+.dw-message,#handoff[hidden]{display:none}
+html.dw-cueing .dw-rail>:not(.dw-switch,.dw-message){display:none}
+html.dw-cueing .dw-rail .dw-message,#handoff{
+ color:#ffce95;display:block;font:600 clamp(11px,1vw,14px)/1.2 Consolas,monospace;white-space:normal
+}
+#handoff{padding:7px 10px;background:#0c1016;order:4;flex-basis:100%}
+:is(#panel,#cabinet):has(.dw-rack) #handoff{
+ position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;padding:0
+}
+@media(max-width:520px){
+ html.dw-cueing .dw-rail .dw-switch{padding-inline:7px;min-width:32px;justify-content:center}
+ html.dw-cueing .dw-rail .dw-word{display:none}
+}
 #cabinet .dw-rail{height:42px}
 #cabinet{container-name:dwbox;container-type:inline-size}
 @container dwbox (max-width:1000px){

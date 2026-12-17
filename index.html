@@ -20,10 +20,12 @@
 <link rel="stylesheet" href="style.css?v=tv1">
 <script defer src="assets/catalog.js"></script>
 <script defer src="assets/deckwave/deckwave-meters.js?v=1"></script>
-<script defer src="assets/deckwave/surround.js?v=panels2"></script>
-<script defer src="app.js?v=panels63-2"></script>
+<script defer src="assets/deckwave/handoff.js?v=listen17"></script>
+<script defer src="assets/deckwave/surround.js?v=listen17"></script>
+<script defer src="app.js?v=listen17"></script>
 <link rel="stylesheet" href="/invitation.css">
-<link rel="stylesheet" href="assets/deckwave/surround.css?v=panels2">
+<link rel="stylesheet" href="assets/deckwave/surround.css?v=listen17">
+<link rel="stylesheet" href="player.css?v=listen17">
 <style>#quick-bell{margin-block:8px 0;padding:7px 13px;font-size:14px;font-weight:750;color:#ffe6b9;border:1px solid currentColor;border-radius:22px;background:#190e20}#quick-bell:hover{color:white}</style>
 </head>
 <body>
@@ -112,6 +114,21 @@
 </main>
 <footer><div class="wrap"><a href="#home" class="logo"><img src="assets/on-air.svg" alt="" height="31" width="31">CLAUDIAVERSE</a><div class="footlinks"><a href="https://www.youtube.com/@deckwave-app">YouTube</a><a href="https://claudia.locker/for-makers.html">For makers</a><a href="https://claudia.locker/release.html">Give remix permission</a><a href="https://claudia.locker/permissions.html">Permissions</a><button id="about">About</button></div>
 <p>Independent fan project by <a href="https://deckwave.fm/">Deckwave</a>. Claudia was created by <a href="https://claudia.gallery/">anabology</a>.</p></div></footer>
-<dialog id="panel" aria-labelledby="title"><div id="dtop"><span id="context"></span><button class="circle" id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div><div id="body"></div></dialog>
+<dialog id="picker" aria-labelledby="title">
+ <div class="picker-top"><span id="section" class="meta"></span><button class="circle" id="back-to-page" aria-label="Close list"><svg><use href="#close"/></svg></button></div>
+ <div id="options"></div>
+</dialog>
+<dialog id="panel" aria-labelledby="film-title">
+ <div id="dtop">
+  <span id="context"></span>
+  <span id="handoff" role="status" hidden></span>
+  <div class="player-tools">
+   <button id="bigger" type="button" aria-pressed="false" title="Embiggen player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5"/></svg><span>Embiggen</span></button>
+   <button id="tuck" type="button" title="Tuck into corner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 12h7v5h-7z" fill="currentColor"/></svg><span>Tuck</span></button>
+   <button class="circle" id="dismiss" aria-label="Stop and close" title="Stop and close"><svg><use href="#close"/></svg></button>
+  </div>
+ </div>
+ <div id="body"></div>
+</dialog>
 <noscript><p>Watch <a href="https://youtu.be/s8Fh_LgNX3A">By Name</a> or <a href="https://youtu.be/XWq-simOvvs">That One Instead</a> on YouTube, or visit <a href="https://claudia.locker/films.html">the full directory</a>.</p></noscript>
 </body></html>
