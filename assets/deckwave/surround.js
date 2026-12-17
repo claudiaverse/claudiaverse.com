@@ -11,6 +11,11 @@
  const tint = {bg:'#0c1016',ac:'#69e8eb',ac2:'#ffbc6b',bad:'#ff7956',line:'#35424c',dim:'#a5adae'};
  const sets = new Map();
  let expanded = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const slots=['spectrum','vu','chroma','pair'];
+ const instruments={spectrum:'Spectrum',vu:'Stereo VU',chroma:'Pitch classes',pair:'Channels',peaks:'Peak history'};
+ const readings={spectrum:'Elapsed',vu:'Volume',chroma:'Speed',pair:'Remaining'};
+ // Choices last for this page. Each new video starts with editing locked.
+ const choices=[false,true].map(()=>Object.fromEntries(slots.map(k=>[k,k])));
  async function load(id) {
    if(sets.has(id))return sets.get(id);
    const res=await fetch(new URL('meters-'+id+'.json',base),{credentials:'omit'});
@@ -124,18 +129,56 @@
    message.setAttribute('aria-hidden','true');
    rail.append(legend,message,track,timer,status,toggle);
    const plots={};
-   const labels=transport?['Elapsed','Volume','Speed','Remaining']:['Spectrum','Stereo VU','Pitch classes','Channels'];
-   for(const [index,key] of ['spectrum','vu','chroma','pair'].entries()){
-     const title=labels[index];
+   const labels=transport?readings:instruments, selected=choices[Number(transport)];
+   const controls=cell('controls'),lock=cell('lock','','button'),settings=cell('settings');
+   lock.type='button';
+   const positions=['Panel 1','Panel 2','Panel 3','Panel 4'];
+   for(const [index,key] of slots.entries()){
+     const title=labels[selected[key]];
      const fig=cell('gauge dw-'+key),cap=cell('cap',title);
+     cap.dataset.slot=String(index+1);
      const cv=cell('chart','','canvas');
      cv.setAttribute('role','img');cv.setAttribute('aria-label',title);
      fig.append(cap,cv);plots[key]=cv;wrap.append(fig);
+     const label=cell('position',positions[index],'label'),menu=cell('pick','','select');
+     for(const [value,text] of Object.entries(labels))menu.add(new Option(text,value));
+     menu.value=selected[key];
+     menu.disabled=true;
+     menu.onchange=()=>{
+       if(settings.hidden||!Object.hasOwn(labels,menu.value))return;
+       selected[key]=menu.value;
+       visible();
+     };
+     label.append(menu);settings.append(label);
+   }
+   const reset=cell('reset','Reset panels','button');
+   reset.type='button';
+   reset.onclick=()=>{
+     if(settings.hidden)return;
+     settings.querySelectorAll('select').forEach((menu,i)=>{selected[slots[i]]=menu.value=slots[i]});
+     visible();
+   };
+   settings.append(reset);
+   function edit(on){
+     settings.hidden=!on;
+     for(const el of settings.querySelectorAll('select,button'))el.disabled=!on;
+     lock.setAttribute('aria-expanded',String(on));
+     lock.textContent=(on?'Lock':'Unlock')+' DECKWAVE.FM panels';
+     lock.setAttribute('aria-label',lock.textContent);
+   }
+   lock.onclick=()=>edit(settings.hidden);
+   controls.append(lock,settings);edit(false);
+   function caption(slot,text){
+     const cv=plots[slot];
+     if(cv.previousSibling.textContent===text)return;
+     cv.previousSibling.textContent=text;
+     cv.setAttribute('aria-label',text==='Beat cue'?'Outgoing and incoming peak attacks':text);
    }
    // Setup happens before the iframe is attached. Never move or reload a playing iframe.
-   screen.parentNode.insertBefore(wrap,screen);wrap.prepend(screen);wrap.append(rail);
+   screen.parentNode.insertBefore(wrap,screen);wrap.prepend(screen);wrap.append(rail,controls);
    const modal=wrap.closest('#panel');
    function layout(){
+     if(!expanded)edit(false);
      wrap.classList.toggle('dw-folded',!expanded);
      modal?.classList.toggle('dw-wide',expanded);
      toggle.setAttribute('aria-pressed',String(expanded));
@@ -158,17 +201,16 @@
      const stage=document.documentElement.dataset.cue;
      const pos=D?{peaks:bank.peaks,frame:n}:null;
      if(stage==='out'&&pos)exit=pos;
-     const caption=stage?'Beat cue':'Stereo VU';
-     if(plots.vu.previousSibling.textContent!==caption){
-       plots.vu.previousSibling.textContent=caption;
-       plots.vu.setAttribute('aria-label',stage?'Outgoing and incoming peak attacks':caption);
-     }
      if(!expanded)return;
-     for(const k of ['spectrum','vu','chroma']){
-       const ref=fit(plots[k]);if(!ref)continue;
+     for(const slot of slots){
+       const k=selected[slot],cv=plots[slot],cue=slot==='vu'&&stage;
+       caption(slot,cue?'Beat cue':labels[k]);
+       if(!cue&&k==='pair'){pair(cv,D);continue}
+       if(!cue&&k==='peaks'){history(cv,bank,t);continue}
+       const ref=fit(cv);if(!ref)continue;
        const {c,w,h}=ref;
        const theme={...DWMETERS.defaults,...tint};
-       if(k==='vu'&&stage){
+       if(cue){
          beats(ref,stage==='in'?pos:null);
        }else if(k==='vu'&&h>w*.72) {
          const dial=w*.59;
@@ -183,7 +225,7 @@
          c.scale(.625,1);DWMETERS.draw(k,c,w*1.6,h,D,theme);
        }else DWMETERS.draw(k,c,w,h,D,theme);
      }
-     pair(plots.pair,D);history(track,bank,t);
+     history(track,bank,t);
    }
    function cancel(){cancelAnimationFrame(job);clearTimeout(slow);job=slow=0}
    function sync(force=false){
@@ -197,10 +239,14 @@
        if(p&&p.duration>0&&Number.isFinite(p.time)){
          const ratio=Math.min(1,Math.max(0,p.time/p.duration));
          timer.textContent=time(p.time)+' / '+time(Math.ceil(p.duration));
-         instrument(plots.spectrum,time(p.time),ratio);
-         instrument(plots.pair,time(Math.max(0,p.duration-p.time)),1-ratio);
-         instrument(plots.vu,p.muted?'Off':Number.isFinite(p.volume)?p.volume+'%':'—',p.muted?0:p.volume/100);
-         instrument(plots.chroma,p.rate?p.rate+'×':'—',p.rate/2);
+         const values={
+           spectrum:[time(p.time),ratio],pair:[time(Math.max(0,p.duration-p.time)),1-ratio],
+           vu:[p.muted?'Off':Number.isFinite(p.volume)?p.volume+'%':'—',p.muted?0:p.volume/100],
+           chroma:[p.rate?p.rate+'×':'—',p.rate/2]
+         };
+         for(const slot of slots){
+           const k=selected[slot];caption(slot,labels[k]);instrument(plots[slot],...values[k]);
+         }
        }
        slow=setTimeout(sync,250);return;
      }

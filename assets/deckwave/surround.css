@@ -186,3 +186,19 @@ html.dw-cueing .dw-rail .dw-message,#handoff{
  .dw-rack .dw-state,.dw-rack .dw-time{display:none}
  .dw-rack .dw-cap{min-height:26px;font-size:clamp(9px,2.75cqw,10px);letter-spacing:.045em}
 }
+.dw-controls{grid-column:1/-1;border-top:1px solid #283039;min-width:0;text-align:right}
+.dw-folded .dw-controls,.dw-settings[hidden]{display:none}
+.dw-controls .dw-lock,.dw-controls .dw-reset,.dw-controls .dw-pick{
+ font:600 13px/1.25 DM,Arial,sans-serif;border:1px solid #394047;border-radius:6px;
+ padding:6px 10px;background:#141921;color:#ffedd1;min-height:36px;cursor:pointer
+}
+.dw-controls .dw-lock{background:transparent;border-color:transparent;color:#9bced2}
+.dw-lock:before{content:'+';margin-right:8px;color:var(--dw-brass)}
+.dw-lock[aria-expanded=true]:before{content:'−'}
+.dw-controls :is(button,select):hover{color:#fff;border-color:var(--dw-blue)}
+.dw-controls :focus-visible{outline:2px solid var(--dw-blue);outline-offset:1px}
+.dw-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));align-items:end;gap:10px;text-align:left;padding:5px 8px 10px}
+.dw-position{display:grid;gap:6px;min-width:0;color:#ffca83;text-transform:uppercase;letter-spacing:.08em}
+.dw-pick{width:100%;min-width:0}
+.dw-rack:has(.dw-lock[aria-expanded=true]) .dw-cap:before{content:attr(data-slot);display:grid;place-items:center;width:16px;height:16px;flex:none;color:#0c1016;letter-spacing:0;box-shadow:none}
+@media(max-width:740px){.dw-controls .dw-lock,.dw-controls .dw-pick,.dw-controls .dw-reset{min-height:44px}.dw-controls .dw-pick{font-size:16px}}

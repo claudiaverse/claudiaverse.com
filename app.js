@@ -82,6 +82,35 @@ document.addEventListener('click',e=>{if(!e.composedPath().includes($('menu'))&&
 const picker=$('picker'),options=$('options'),tuckButton=$('tuck'),bigger=$('bigger');
 const handoff=window.deckwaveHandoff($('handoff'));
 let api=null,current=null,selection=null;
+// Follow a Takeout's own order, then visit the nearest untouched theme.
+// Club and machine songs share an edge. The voicemail and origin sets tell
+// personal stories. A mid-set start leaves the earlier tracks for later.
+const affinity={club:['wire','tape','sky'],wire:['club','tape','sky'],sky:['tape','club','wire'],tape:['sky','wire','club']};
+const seen=new Set(),visited=new Set(),unavailable=new Set();
+const setOf=id=>sets.find(s=>s.ids.includes(id));
+let continuous=true;
+function following(){
+ const home=setOf(current);
+ const order=home?[home.art,...affinity[home.art]]:['sky','tape','wire','club'];
+ const choices=order.map(art=>sets.find(s=>s.art===art)).filter(Boolean);
+ const first=ids=>ids.find(id=>id!==current&&!seen.has(id)&&!unavailable.has(id));
+ const remaining=home?first(home.ids.slice(home.ids.indexOf(current)+1)):null;
+ if(remaining)return remaining;
+ for(const set of choices){
+   if(visited.has(set.art))continue;
+   const id=first(set.ids);if(id)return id;
+ }
+ return first(choices.flatMap(s=>s.ids))||first(stars.map(f=>f.id));
+}
+function planNext(){
+ let id=following();
+ if(!id&&seen.size>1){
+   seen.clear();visited.clear();seen.add(current);
+   const home=setOf(current);if(home)visited.add(home.art);
+   id=following();
+ }
+ return id;
+}
 function show(mode,context,markup){
  if(mode!=='list')selection=null;
  $('section').textContent=context;
@@ -100,7 +129,7 @@ function showFilm(context,markup){
  content.innerHTML=markup;
  if(!panel.open)panel.showModal();
  panel.scrollTop=0;
- $('dismiss').focus({preventScroll:true});
+ if(!panel.classList.contains('tucked'))$('dismiss').focus({preventScroll:true});
 }
 function stopFilm(){
  handoff.finish();
@@ -114,6 +143,7 @@ function stopFilm(){
  tuckButton.querySelector('span').textContent='Tuck';
  tuckButton.title='Tuck into corner';
  current=queue=null;
+ seen.clear();visited.clear();unavailable.clear();
 }
 function tuck(on){
  if(!panel.open||fromDisk)return;
@@ -169,12 +199,18 @@ function play(id,time=0,mixed=false,direct=false,set=null){
 }
 function openFilm(id,time,mixed,direct,set){
  queue=set;current=id;
+ seen.add(id);unavailable.delete(id);
+ const home=setOf(id);if(home)visited.add(home.art);
+ const next=planNext();
  const f=films.get(id),star=stars.find(s=>s.id===id);
  const name=star?star.song+' · '+star.name:esc(f.title);
  const footer=queue?queues(queue,id):'';
+ const onward=fromDisk?'':'<div class="onward"><button id="skip" '+(next?'':'disabled')+'>'+
+   (next?'<span>Up next · '+esc(setOf(next)?.name||'Illustrated')+'</span>'+esc(films.get(next).title):'No more playable films')+
+   '</button><label><input id="continuous" type="checkbox" '+(continuous?'checked':'')+'> Autoplay next</label></div>';
  showFilm(queue?queue.name+' / '+f.by:star?'Illustrated / '+star.release:f.by,
  '<h2 id="film-title">'+name+'</h2><div id="screen"></div><div class="listenline"><a class="source" href="'+original(id,time)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a>'+f.doors.map(([file,label])=>'<a href="'+door(file)+'">Locker '+esc(label.split(' ')[0])+' ↗</a>').join('')+'</div>'+
- (mixed?'<button id="again" class="quiet">'+icon('mix')+'Another pick</button>':'')+footer);
+ onward+(mixed?'<button id="again" class="quiet">'+icon('mix')+'Another pick</button>':'')+footer);
  if(mixed)$('again').onclick=randomFilm;
  if(fromDisk){
    $('screen').className='disk';
@@ -186,11 +222,11 @@ function openFilm(id,time,mixed,direct,set){
  player.referrerPolicy='strict-origin-when-cross-origin';
  player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
  player.allowFullscreen=true;
- const illustrated=id==='s8Fh_LgNX3A'||window.DWTV?.supported(id);
+ $('skip').onclick=()=>{if(next)play(next,0,false,false,setOf(next))};
  const changing=!$('handoff').hidden;
- const start='autoplay='+(direct||changing?'0':'1')+(illustrated?'&enablejsapi=1&origin='+encodeURIComponent(location.origin):'');
+ const start='autoplay='+(direct||changing?'0':'1')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin);
  player.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0&'+start+(time?'&start='+time:'');
- const begin=illustrated?prepareIllustrated(player,id,direct,changing):null;
+ const begin=prepareIllustrated(player,id,direct,changing,next);
  $('screen').append(player);
  begin?.();
 }
@@ -211,7 +247,7 @@ function loadPlayerAPI(){
  }
  return ytReady;
 }
-function prepareIllustrated(frame,id,direct,changing){
+function prepareIllustrated(frame,id,direct,changing,next){
  const context=$('context'),heading=context.textContent;
  panel.classList.add('by-name');
  const sound=document.createElement('button');
@@ -222,6 +258,34 @@ function prepareIllustrated(frame,id,direct,changing){
  panel.querySelector('.player-tools').before(sound);
  let rack,poll,started=false,triedMuted=false,closed=false;
  const active=()=>!closed&&panel.open&&frame.isConnected;
+ let waiting=false,observer,retry;
+ function cancelNext(){
+   waiting=false;clearTimeout(retry);observer?.disconnect();
+   document.removeEventListener('visibilitychange',advance);
+ }
+ function advance(){
+   if(!active()||!waiting||!continuous||document.hidden)return;
+   if(!panel.classList.contains('tucked'))panel.scrollTop=0;
+   const b=frame.getBoundingClientRect(),p=panel.getBoundingClientRect();
+   const width=Math.min(innerWidth,b.right,p.right)-Math.max(0,b.left,p.left);
+   const height=Math.min(innerHeight,b.bottom,p.bottom)-Math.max(0,b.top,p.top);
+   if(width<=0||height<=0||width*height<b.width*b.height*.5)return;
+   cancelNext();
+   handoff.change(api,()=>openFilm(next,0,false,false,setOf(next)));
+ }
+ function scheduleNext(delay=0){
+   if(!continuous||!next||waiting||!$('handoff').hidden&&document.documentElement.dataset.cue==='out')return;
+   waiting=true;
+   retry=setTimeout(()=>{
+     if(!active()||!waiting)return;
+     document.addEventListener('visibilitychange',advance);
+     if(window.IntersectionObserver){
+       observer=new IntersectionObserver(advance,{threshold:.5});observer.observe(frame);
+     }
+     advance();
+   },delay);
+ }
+ $('continuous').onchange=e=>{continuous=e.target.checked;if(!continuous)cancelNext()};
  function promptForSound(value){
    if(!closed&&sound.hidden===!value&&(!value||label.textContent===value))return;
    sound.hidden=!value;
@@ -263,6 +327,7 @@ function prepareIllustrated(frame,id,direct,changing){
    if(api.getPlayerState()!==YT.PlayerState.PLAYING)api.playVideo();
  };
  releaseIllustrated=()=>{
+   cancelNext();
    closed=true;clearInterval(poll);rack?.dispose();
    panel.classList.remove('by-name','sound-off');sound.remove();
    try{api?.destroy()}catch{}
@@ -296,11 +361,20 @@ function prepareIllustrated(frame,id,direct,changing){
      },
      onStateChange:({data})=>{
        if(!active())return;
-       if(data===YT.PlayerState.PLAYING){started=true;handoff.playing(api)}
+       if(data===YT.PlayerState.PLAYING){cancelNext();started=true;handoff.playing(api)}
+       if(data===YT.PlayerState.ENDED&&started)scheduleNext();
        reportVolume();
        rack?.update();
      },
-     onError:()=>{if(active()){handoff.finish();clearInterval(poll);promptForSound(null);rack?.dispose()}}
+     onError:({data})=>{
+       if(!active())return;
+       handoff.finish();clearInterval(poll);promptForSound(null);rack?.dispose();
+       if([100,101,150].includes(data)){
+         unavailable.add(id);
+         context.textContent=continuous&&next?'Embed unavailable · Moving on':'Embed unavailable';
+         scheduleNext(1500);
+       }
+     }
    }});
  }).catch(()=>{if(active()){handoff.finish();rack?.dispose()}});
 }
