@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=19front">
+<link rel="stylesheet" href="single.css?v=20intro">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=19front"></script>
+<script defer src="single.js?v=20intro"></script>
 </head>
 <body>
 <header>
@@ -39,7 +39,12 @@
         <svg viewBox="0 0 18 12" aria-hidden="true"><path d="m2 2 7 7 7-7"/></svg>
       </span>
     </summary>
-<div class="frontRoom">
+    <div class="frontRoom">
+      <div id="leadIn" hidden>
+        <button type="button" id="frontSound">Turn sound on</button>
+        <span>Up next · Working as Intended</span>
+        <button type="button" id="frontSkip">Skip intro →</button>
+      </div>
       <div class="frontStage">
         <div class="frontSide frontWest" aria-hidden="true">
           <div class="frontTag"><i></i>Channel 63</div>

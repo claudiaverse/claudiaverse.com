@@ -44,16 +44,64 @@
   }
   let visible=false, started=false, requested=false, mutedAttempt=false, startTimer;
   let blocked=false, pendingSeek=null, repeatTimer=null, lastPlayed=0, signState='';
-// The weather desk borrows the programme. Only resume a song it actually paused.
+  // The weather desk borrows the programme. Only resume a song it actually paused.
   const report=el('frontMovie'), weather=el('weather'), summary=weather.querySelector('summary');
   let fromMusic=false, frontData=null, drawing=0, lastTick=-1;
+  const leadIn=el('leadIn'), frontSound=el('frontSound');
+  let carryMute=false;
+  let intro=!bell && !location.hash && new URLSearchParams(location.search).get('intro')!=='0';
+  function setLead(active){
+    leadIn.hidden=!active;
+    weather.classList.toggle('intro',active);
+    summary.querySelector('.closeCast').textContent=active?'Skip intro':'Close report';
+    el('frontBack').textContent=active?'Play Working as Intended':'Back to the music';
+  }
+  function leadLabel(){
+    if(!intro)return;
+    frontSound.textContent=report.paused?'Play with sound':report.muted || !report.volume?'Turn sound on':'Mute';
+    frontSound.classList.toggle('audible',frontSound.textContent==='Mute');
+  }
+  for(const name of ['playing','pause','volumechange']) report.addEventListener(name,leadLabel);
+  el('frontSkip').onclick=()=>backToSong(true);
+  frontSound.onclick=()=>{
+    report.muted=!(report.paused || report.muted || !report.volume);
+    if(!report.volume)report.volume=1;
+    if(report.paused)report.play().catch(leadLabel);
+    leadLabel();
+  };
+  async function openForecast(){
+    weather.open=true;
+    setLead(true);
+    listenToBell();
+    leadLabel();
+    if(document.hidden){
+      document.addEventListener('visibilitychange',()=>{if(intro && report.paused) openForecast();},{once:true});
+      return;
+    }
+    try { await report.play(); }
+    catch(err) {
+      if(!intro || err.name!=='NotAllowedError')return;
+      report.muted=true;
+      try { await report.play(); } catch { leadLabel(); }
+    }
+  }
+  report.addEventListener('error',()=>{if(intro && weather.open)backToSong(true);});
+
   function backToSong(resume) {
+    const opening=intro;
+    intro=false;
+    setLead(false);
     const go=fromMusic && resume && !document.hidden;
     fromMusic=false;
     report.pause();
     weather.open=false;
     if(weather.contains(document.activeElement)) summary.focus({preventScroll:true});
-    if(go && player && !stopped) {
+    if(opening && resume) {
+      screen.scrollIntoView({block:'center',behavior:'instant'});
+      carryMute=report.muted || !report.volume;
+      if(!observer)visible=true;
+      auto();
+    } else if(go && player && !stopped) {
       screen.scrollIntoView({block:'center'});
       player.playVideo();
     }
@@ -77,6 +125,7 @@
     if(weather.open){backToSong(true);return;}
     weather.open=true;
     listenToBell();
+    report.muted=false;
     report.currentTime=0;
     report.play().catch(()=>{}); // Controls remain available if the browser requires a second tap.
     report.scrollIntoView({block:'center'});
@@ -84,7 +133,7 @@
   el('frontBack').onclick=()=>backToSong(true);
   weather.addEventListener('keydown',e=>{if(e.key==='Escape' && weather.open)backToSong(true);});
   report.addEventListener('play',listenToBell);
-  report.addEventListener('ended',()=>{ if(fromMusic) backToSong(true); });
+  report.addEventListener('ended',()=>{ if(intro || fromMusic) backToSong(true); });
   window.addEventListener('pagehide',()=>{if(weather.open)backToSong(false);});
   function drawReport(force=false) {
     const n=Math.min(374,Math.floor(report.currentTime*25));
@@ -226,6 +275,7 @@
     if(weather.open)return;
     if(bell || !player || started || requested || stopped || !visible || document.hidden) return;
     requested=true;
+    if(carryMute){carryMute=false;mutedStart(player);return;}
     player.playVideo();
     startTimer=setTimeout(()=>{
       if (!started && !mutedAttempt && [-1,5].includes(player.getPlayerState())) mutedStart(player);
@@ -348,7 +398,10 @@
   // Let viewers start Bell with YouTube's own Play button. Loading the
   // guest never calls playVideo, even on tab restore or autoplay fallback.
   if(bell) mount(false);
-  else observer?.observe(screen);
+  else {
+    if(intro) openForecast();
+    observer?.observe(screen);
+  }
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden && !started) requested=false;
     if(document.hidden) cancelRepeat();

@@ -864,3 +864,30 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
  .frontSide{display:none}
  .frontStage video{width:100%}
 }
+
+/* The opening bulletin has its own controls. Keep the official player clear. */
+#leadIn:not([hidden]){display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,42px);padding:6px 8px;border-bottom:1px solid #285565;background:#071c29}
+#leadIn span{font:700 14px/1.15 var(--mono);color:#dcf4fa;text-transform:uppercase;letter-spacing:.04em}
+#leadIn button{font-weight:800;padding:0 18px;min-height:44px;border-radius:24px;background:#92fbf2;color:#071622}
+#leadIn #frontSkip,#leadIn button.audible{background:#122e42;border:1px solid #6eabbf;color:white}
+#leadIn button:is(:focus-visible,:hover){outline:2px solid #ffcf87}
+#weather.intro .frontStage{width:min(100%,(100svh - 240px)*16/9)}
+#weather.intro .weatherCopy{display:none}
+#weather.intro .airButton,#weather.intro #frontBack{display:none}
+#weather.intro #wireBands{display:none}
+#weather.intro summary .wireLead:after{content:'Astra Bell · 0:15';display:block;margin-top:4px;color:#9ff5ea;font:700 13px/1.2 var(--mono)}
+@media(max-height:600px) and (orientation:landscape){
+  #weather.intro summary{display:none}
+  body:has(#weather.intro) header{display:none}
+  #weather.intro .frontStage{width:min(100%,(100svh - 66px)*16/9)}
+}
+@media(max-width:760px){
+  #leadIn span{display:none}
+  #leadIn button{padding:0 12px;font-size:13px}
+}
+@media (max-width:860px) and (orientation:portrait),(max-height:456px){
+  #weather.intro .frontStage{width:min(100%,max(200px,(100svh - 240px)*9/16))}
+}
+@media(max-height:456px){
+  #weather.intro .frontStage{width:min(100%,(100svh - 66px)*9/16)}
+}
