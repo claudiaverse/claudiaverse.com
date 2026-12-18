@@ -78,6 +78,7 @@ header{padding:clamp(17px,3.3vh,40px) 0;gap:24px}
 #panelChoices label{display:grid;gap:4px;font-size:13px;color:var(--gold)}
 select{color:#f5f5ec;font-size:16px;min-width:0}
 #notice{color:#ffbf87}#notice:empty{display:none}
+#notice a{display:inline-flex;align-items:center;min-height:44px;color:var(--ice);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .caption{justify-content:space-between;gap:14px;margin:26px 0;flex-wrap:wrap}
 h1,p{margin:0}
 h1{font-size:clamp(24px,2.6vw,38px);letter-spacing:-.045em;line-height:1.15}
@@ -112,7 +113,10 @@ footer a{text-decoration:underline;text-underline-offset:3px}footer span{margin-
  #award a{font-size:9px}.station{margin-left:auto}
  .actions a,.actions button{font-size:12px;padding:6px 8px;gap:5px}
 }
-@media(max-width:350px){.lamp{display:none}.strip{letter-spacing:0}}
+@media(max-width:350px){
+ .lamp,.strip:has(#award:not([hidden])) .lamp+span{display:none}
+ .strip{letter-spacing:0}
+}
 .wide main{width:100%;max-width:none}
 .wide #deck{padding:0;border-radius:0;border-inline:none;background:#070b10}
 .large .strip{padding-inline:2vw}
@@ -573,3 +577,56 @@ header{padding:14px 0;gap:16px}
 @media(prefers-reduced-motion:reduce){
  #hit[data-move] span,#hit[data-move]{transform:none;text-shadow:none}
 }
+
+/* Two station signs, one recording. Keep the hit areas still. */
+header .brand,.socket .brand{position:relative;--tone:var(--ice);--bass:0;white-space:nowrap}
+header .brand span,.socket .brand span{color:var(--tone)}
+header .brand .mark,.socket .mark{align-items:center}
+header .brand .mark i,.socket .mark i{min-height:2px;transform:skew(-9deg)}
+header .brand:after{content:"";position:absolute;bottom:1px;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--tone));mask:repeating-linear-gradient(90deg,#000 0 2.5%,transparent 2.5% 3.125%);transform:scaleX(0);transform-origin:left}
+header .brand:is(:hover,:focus-visible){color:var(--tone);text-shadow:0 0 calc(4px + 14px * var(--bass)) var(--tone)}
+header .brand:is(:hover,:focus-visible) .mark{transform:scale(1.17)}
+header .brand:is(:hover,:focus-visible) .mark i{box-shadow:0 0 .21em currentColor}
+header .brand:is(:hover,:focus-visible):after{transform:scaleX(calc(.24 + .76 * var(--bass)))}
+.tvWord i{position:relative;isolation:isolate;line-height:1.07;border-radius:22% / 30%;background:#4ce6ff;box-shadow:0 0 calc(2px + var(--beam,0)*15px) #22dffc99,inset 0 0 0 .052em #b7f5ff}
+.tvWord i:before,.tvWord i:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.tvWord i:before{z-index:-1;background:linear-gradient(90deg,#fff5d3 14%,#ffdc53 14% 28%,#42eeff 28% 42%,#78fa8e 42% 56%,#fa82ff 56% 70%,#ff6860 70% 84%,#6398ff 84%);opacity:0}
+.tvWord i:after{background:linear-gradient(0deg,transparent calc(var(--scan) - 13%),#fff8 var(--scan),transparent calc(var(--scan) + 13%)),repeating-linear-gradient(#04092226 0 1px,transparent 1px 3px);opacity:calc(.34 + .54 * var(--beam,0))}
+.station:is(:hover,:focus-visible) .tvWord{text-decoration:none;text-shadow:-.041em 0 #ff3048,.041em 0 #12e3ff}
+.station:is(:hover,:focus-visible) i{transform:skew(-7deg) scale(1.14);text-shadow:0 1px #fff9;box-shadow:0 0 0 .075em #fffad9,0 0 .52em #1de1ff90}
+.station:is(:hover,:focus-visible) i:before{opacity:1}
+header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
+@media(prefers-reduced-motion:no-preference){
+ header .brand:after,header .mark,.station .tvWord i,.tvWord i:before{transition:transform .16s ease-out,opacity .16s ease-out}
+}
+@media(prefers-reduced-motion:reduce){
+ header .brand:is(:hover,:focus-visible):after{transform:scaleX(1)}
+ header .brand:is(:hover,:focus-visible) .mark{transform:none}
+ .station:is(:hover,:focus-visible) i{transform:skew(-7deg)}
+}
+
+/* The circuit folds into one scan line. The frame stays in the grid. */
+.gauge{position:relative}
+.gauge.retire{background:#060913;border-color:color-mix(in srgb,var(--tab) calc((1 - var(--pull))*100%),#101423);box-shadow:inset 0 0 0 1px #171d2d}
+.retire>div,.retire>canvas{transform-origin:center;opacity:calc(1 - var(--pull));clip-path:inset(calc(var(--pull)*50%) 0)}
+.retire>div{transform:translateY(calc(-100% * var(--pull)))}
+.retire>canvas{transform:scaleY(calc(1 - .68*var(--pull)))}
+.gauge.gone>div,.gauge.gone>canvas{visibility:hidden}
+.socket{position:absolute;inset:0;display:flex;flex-direction:column;gap:7%;align-items:center;justify-content:center;container-type:size;pointer-events:none;overflow:hidden;isolation:isolate}
+.socket:before,.socket:after{content:"";position:absolute;pointer-events:none}
+.socket:before{height:2px;left:5%;right:5%;top:50%;background:var(--tab);box-shadow:0 0 8px var(--tab);opacity:var(--thread);transform:scaleX(calc(1 - .7*var(--pull)))}
+.socket:after{--edge:#364055;--dash:linear-gradient(var(--edge),var(--edge));inset:5%;background:var(--dash) left top,var(--dash) right top,var(--dash) left bottom,var(--dash) right bottom,var(--dash) left top,var(--dash) right top,var(--dash) left bottom,var(--dash) right bottom;background-repeat:no-repeat;background-size:7% 2px,7% 2px,7% 2px,7% 2px,2px 8%,2px 8%,2px 8%,2px 8%;opacity:var(--ink)}
+.socket:has(small):after{--edge:var(--tab)}
+.socket:has(small){background:radial-gradient(ellipse at center,rgba(36,76,100,calc(var(--ink)*.26)),transparent 72%)}
+.socket small,.socket .brand,.socket .station{opacity:var(--ink);min-height:0;margin:0;white-space:nowrap;z-index:1}
+.socket small{color:var(--tab);font:700 clamp(9px,6.2cqw,14px)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.socket .brand,.socket .station{font-size:min(14cqw,27cqh)}
+.socket .brand{line-height:1.21;display:block;text-align:center}
+.socket .brand .mark{justify-content:center;margin:0 auto min(4cqw,4cqh);height:min(23cqw,29cqh);gap:1.8cqw}
+.socket .brand .mark i{width:3.4cqw;box-shadow:0 0 9px color-mix(in srgb,currentColor 40%,transparent)}
+.socket .station .tvWord{font-size:min(12.6cqw,27cqh)}
+.socket .station .tvWord i{display:block;width:fit-content;margin:min(4cqw,4cqh) auto 0;font-size:min(22cqw,30cqh);padding-inline:.25em}
+.socket .station .domainDot{color:#28eaff}
+.socket .station .tvWord i{transform:skew(-7deg)}
+.socket .lastLamp{position:absolute;left:50%;top:50%;width:clamp(6px,6cqw,13px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#7afaa5;box-shadow:0 0 1.7em .24em #59fa9299;opacity:var(--last,0)}
+.socket .station{padding-right:0}

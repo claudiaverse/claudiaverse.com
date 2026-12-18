@@ -20,7 +20,7 @@
   // Start one official player when the picture is in view. Never restart a user pause.
   const sound=el('sound'), transport=el('transport'), replay=el('replay');
   let visible=false, started=false, requested=false, mutedAttempt=false, startTimer;
-  let blocked=false, pendingSeek=null, repeatTimer=null;
+  let blocked=false, pendingSeek=null, repeatTimer=null, lastPlayed=0, signState='';
   function updateTransport() {
     if(!player || stopped) return;
     const silent=player.isMuted() || player.getVolume?.()===0;
@@ -181,11 +181,19 @@
             motion();
           }
           sync(true);
-          if(data===0) repeatAfterEnd();
+          if(data===0 && !stopped) repeatAfterEnd();
           else cancelRepeat();
         },
         onAutoplayBlocked({target}){ mutedStart(target); },
-        onError(){ unavailable('This video couldn’t play here. Try Watch on YouTube below.'); }
+        onError(){
+          if(stopped) return;
+          unavailable('This video couldn’t play here.');
+          // A buffering seek or a reset to zero on error is not a played position.
+          const next=document.createElement('a');
+          next.href='https://www.youtube.com/watch?v='+id+(lastPlayed?'&t='+lastPlayed+'s':'');
+          next.textContent=lastPlayed?'Continue on YouTube at '+clock(lastPlayed)+' ↗':'Watch on YouTube ↗';
+          notice.append(' ',next);
+        }
       }});
     }
     if (window.YT?.Player) return attach();
@@ -215,6 +223,7 @@
     sound.classList.remove('attention');
     document.querySelector('.instruments').hidden = true;
     tiles.forEach(g => g.hidden = true);
+    if(bank) signs(null,null,-1);
     notice.textContent = message;
   }
   function setLarge(on) {
@@ -749,6 +758,104 @@
   }
 
 
+  // Two signs above the room, copied into the empty sockets at sign-off.
+  // Only the existing recording clock advances them. No input or capture.
+  const header=document.querySelector('header');
+  const audioSign=header.querySelector('.brand'), tvSign=header.querySelector('.station');
+  const sockets=tiles.map((tile,i)=>{
+    const slot=document.createElement('section');
+    slot.className='socket';
+    slot.hidden=true;
+    if(i>=2) slot.setAttribute('aria-hidden','true');
+    if(i<2){
+      const sign=document.createElement('span');
+      sign.className=i?'station':'brand';
+      const source=i?tvSign:audioSign;
+      for(const part of source.childNodes) sign.append(part.cloneNode(true));
+      const role=document.createElement('small');
+      role.textContent=i?'Inference by':'Audio display';
+      slot.append(role,sign);
+    }
+    if(i===3){
+      const lamp=document.createElement('i');
+      lamp.className='lastLamp';
+      slot.append(lamp);
+    }
+    tile.insertBefore(slot,tile.lastElementChild);
+    return slot;
+  });
+  const leftSigns=[audioSign,sockets[0].querySelector('.brand')];
+  const rightSigns=[tvSign,sockets[1].querySelector('.station')];
+  const edges=[1,5,14,45,135,240];
+  const floors=[120,125,80,60,48], ceilings=[221,203,163,138,128];
+  const stems=leftSigns.map(sign=>Array.from(sign.querySelectorAll('.mark i')));
+  function signs(data,t,state) {
+    const quiet=deck.classList.contains('sound-off');
+    const live=data && !quiet && !reduce.matches && [1,2,3].includes(state);
+    header.classList.toggle('quiet',quiet);
+    let bass=0;
+    for(let j=0;j<5;j++){
+      let value=0;
+      if(live) for(let i=edges[j];i<edges[j+1];i++) value+=data.freq[i];
+      const mean=value/(edges[j+1]-edges[j]);
+      const level=live?ramp((mean-floors[j])/(ceilings[j]-floors[j])):0;
+      if(!j) bass=level;
+      const height=live?(13+level*87).toFixed(1)+'%':'';
+      stems[0][j].style.height=height;
+      if(!sockets[0].hidden) stems[1][j].style.height=height;
+    }
+    const power=live?ramp((data.vu.L+data.vu.R-1.10)*2.05):0;
+    for(let i=0;i<2;i++){
+      if(!i || !sockets[0].hidden) {
+        leftSigns[i].style.setProperty('--tone',live?'hsl('+register[Math.floor(t*25)]+' 79% 72%)':'var(--ice)');
+        leftSigns[i].style.setProperty('--bass',bass.toFixed(3));
+      }
+      if(!i || !sockets[1].hidden) {
+        rightSigns[i].style.setProperty('--beam',power.toFixed(3));
+        rightSigns[i].style.setProperty('--scan',live?((t%1.6)*62.5).toFixed(2)+'%':'50%');
+      }
+    }
+  }
+
+  // Let the original shot finish. One cut per socket, never over the film.
+  // The last socket should be empty. On the attack at 4:26.32 one
+  // green light comes back, unasked. One light, no new gauge.
+  const pullAt=[251.08,258.12,254.80,261.16];
+  function signOff(t,ended) {
+    const out=ended?bank.duration:t;
+    const smooth=x=>x*x*(3-2*x);
+    if(out>=261.16){
+      const hit=out>=266.32;
+      const rise=reduce.matches?1:smooth(ramp((out-266.32)/.22));
+      const bass=(ended||reduce.matches) ? .56 : historyRows[Math.floor(out*25)]?.[0]||0;
+      sockets[3].style.setProperty('--last',hit?(rise*(.17+.83*bass)).toFixed(3):'0');
+    }
+    for(let i=0;i<tiles.length;i++){
+      const tile=tiles[i],slot=sockets[i];
+      const age=out==null?-1:out-pullAt[i];
+      if(age<0){
+        if(!slot.hidden){
+          slot.hidden=true;
+          tile.classList.remove('retire','gone');
+          tile.firstElementChild.removeAttribute('aria-hidden');
+          tile.style.removeProperty('--pull');
+          tile.style.removeProperty('--ink');
+          tile.style.removeProperty('--thread');
+        }
+        continue;
+      }
+      slot.hidden=false;
+      const p=reduce.matches?1:smooth(ramp(age/1.64));
+      const ink=reduce.matches?1:smooth(ramp((age-1.55)/1.25));
+      tile.classList.add('retire');
+      tile.classList.toggle('gone',p===1);
+      tile.firstElementChild.setAttribute('aria-hidden',String(p===1));
+      tile.style.setProperty('--pull',p.toFixed(3));
+      tile.style.setProperty('--ink',ink.toFixed(3));
+      tile.style.setProperty('--thread',reduce.matches?0:(smooth(ramp((age-.65)/.72))*(1-smooth(ramp((age-1.4)/.53)))).toFixed(3));
+    }
+  }
+
   // Recording-only versions of the DECKWAVE.FM history instruments.
   // Index once, using the same 25 Hz frames as the register. No live DSP or
   // extra requests. Every chart reads by absolute position, even on a seek.
@@ -955,22 +1062,32 @@
       if ([1,2,3].includes(state)) {
         const now=player.getCurrentTime();
         if(Number.isFinite(now)) t=Math.max(0,Math.min(now,bank.duration-.001));
+        if(current===id && state===1 && t!=null) lastPlayed=Math.floor(t);
       }
 
     } else label='Connecting';
     if(el('status').textContent!==label) el('status').textContent=label;
     const frame=t==null?-1:Math.floor(t*25);
-    if (!deck.classList.contains('fold') && (frame!==lastFrame || force)) {
+    const mode=state+'/'+sound.dataset.state;
+    if (frame!==lastFrame || force || signState!==mode) {
+      signState=mode;
       lastFrame=frame;
       const data=bank.frame(t);
-      offer(data,frame,state===1);
-      reply(t, data);
-      const end=clock(Math.ceil(bank.duration));
-      el('time').textContent=(state===0?end:clock(t||0))+' / '+end;
-      tiles.forEach((tile,i)=>draw(tile.lastElementChild,ids[i],data,t));
-      draw(el('trace'),'peaks',data,t);
+      const ended=state===0 && started;
+      signOff(t,ended);
+      signs(data,t,state);
+      if(!deck.classList.contains('fold')){
+        offer(data,frame,state===1);
+        reply(ended?bank.duration:t, data);
+        const end=clock(Math.ceil(bank.duration));
+        el('time').textContent=(state===0?end:clock(t||0))+' / '+end;
+        tiles.forEach((tile,i)=>{
+          if(!tile.classList.contains('gone')) draw(tile.lastElementChild,ids[i],data,t);
+        });
+        draw(el('trace'),'peaks',data,t);
+      }
     }
-    if(player) timer=setTimeout(sync,state===1&&!deck.classList.contains('fold')?40:250);
+    if(player) timer=setTimeout(sync,state===1?40:250);
   }
   if (!window.DWMETERS || !window.ResizeObserver) return;
   fetch('../assets/deckwave/meters-'+id+'.json',{credentials:'omit'})
