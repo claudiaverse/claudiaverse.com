@@ -255,6 +255,7 @@
     sound.classList.remove('attention');
     document.querySelector('.instruments').hidden = true;
     tiles.forEach(g => g.hidden = true);
+    climb(null,-1);
     if(bank) signs(null,null,-1);
     notice.textContent = message;
   }
@@ -285,6 +286,76 @@
   // Only a published reading can move the records or unlock the award.
   const race=el('race'), target=2000000;
   let observed=0, manualStop=reduce.matches, videoPaused=false, checking=false, finished=false;
+  // History is a read-only display. Only reading() can accept the current count.
+  // November sources give dates only. Interpolate at day precision from noon UTC.
+  const firstRecord=1000000;
+  const historyPoints=[
+    ['2026-11-27T12:00:00Z',900195],
+    ['2026-11-30T12:00:00Z',1085778],
+    ['2026-12-10T00:22:40Z',1621741],
+    ['2026-12-16T02:48:08Z',1885565],
+    ['2026-12-16T14:03:15Z',1900448],
+    ['2026-12-18T02:39:27Z',1964980],
+    ['2026-12-18T09:50:26Z',1974579],
+    ['2026-12-18T15:16:35Z',1982741],
+    ['2026-12-18T19:44:45Z',1992563],
+    ['2026-12-18T21:40:12Z',1996821]
+  ].map(([date,views])=>({at:Date.parse(date),views}));
+  const [lo,hi]=historyPoints;
+  const firstDay=lo.at+(hi.at-lo.at)*(firstRecord-lo.views)/(hi.views-lo.views);
+  const dayLabel=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'});
+  const progress=el('progress');
+  let journey=[], lastReadout='', checked=0, onAir=0, projecting=false;
+  let playbackTime=null, playbackState=-1;
+  function checkpoint(at,views) {
+    checked=onAir=views;
+    projecting=false;
+    // Keep the first confirmed finish on this page, unless a correction retracts it.
+    if(views>=target && journey.at(-1)?.views===target) return;
+    journey=at<=firstDay || views<=firstRecord?[]:[
+      {at:firstDay,views:firstRecord},
+      ...historyPoints.filter(p=>p.at>firstDay && p.at<at && p.views<Math.min(views,target)),
+      {at,views:Math.min(views,target)}
+    ];
+  }
+  function plot(views,at,phase) {
+    const key=phase+views+'/'+Math.floor(at/86400000);
+    if(key===lastReadout) return;
+    lastReadout=key;
+    const date=dayLabel.format(at);
+    const extra=Math.min(views,target)-firstRecord;
+    progress.value=extra;
+    progress.parentElement.style.setProperty('--fill',100*extra/(target-firstRecord)+'%');
+    const replaying=phase==='Replay';
+    const formatted=number(views);
+    const approx=phase==='Checked'?'':'≈ ';
+    if(el('phase').textContent!==phase) el('phase').textContent=phase;
+    el('odometer').textContent=approx+formatted;
+    if(el('raceDate').textContent!==date) {
+      el('raceDate').textContent=date;
+      el('raceDate').dateTime=new Date(at).toISOString().slice(0,10);
+    }
+    progress.setAttribute('aria-valuetext',phase+', '+date+', '+(approx?'about ':'')+formatted+' views');
+    race.classList.toggle('rewind',replaying);
+  }
+  function climb(t=playbackTime,state=playbackState) {
+    playbackTime=t;
+    playbackState=state;
+    if(!checked) return;
+    if(!bell && !stopped && !manualStop && started && t!=null && state>=1 && state<=3 &&
+       journey.length && t<bank.duration-1) {
+      // The same song position always gives the same date, even after a seek.
+      const at=firstDay+(journey.at(-1).at-firstDay)*t/(bank.duration-1);
+      let i=1;
+      while(i<journey.length-1 && journey[i].at<at) i++;
+      const a=journey[i-1], b=journey[i];
+      const v=a.views+(b.views-a.views)*(at-a.at)/(b.at-a.at);
+      plot(Math.max(firstRecord,Math.min(checked,target-1,Math.floor(v))),at,'Replay');
+    } else {
+      plot(onAir,projecting?Date.now():observed,projecting?'Estimate':'Checked');
+    }
+  }
+
   const hour=3600000;
   // Checked UTC observations of this same upload. New readings join in memory.
   const samples=[
@@ -380,15 +451,16 @@
   }
   function meter() {
     clearTimeout(tick);
-    if(!forecast || document.hidden) return;
+    if(document.hidden) return;
+    if(!forecast) { climb(); return; }
     const {at,views,rate,eta}=forecast;
     const now=Date.now();
     const fresh=now>=at && now-at<2*hour;
     const moving=fresh && !manualStop && !videoPaused;
-    const value=moving?Math.min(target-1,views+Math.floor(rate*(now-at)/hour)):views;
-    el('progress').value=value;
-    el('progress').setAttribute('aria-label',(moving?'Estimated':'Checked')+' YouTube views towards two million');
-    el('progress').setAttribute('aria-valuetext',number(value)+' of 2,000,000'+(moving?' estimated':' verified'));
+    const estimate=Math.min(target-1,views+Math.floor(rate*(now-at)/hour));
+    onAir=moving?estimate:views;
+    projecting=moving;
+    climb();
     if(!fresh) {
       el('forecast').hidden=true;
       race.classList.remove('tracking');
@@ -399,8 +471,10 @@
     }
     race.classList.add('tracking');
     el('forecast').hidden=false;
-    el('estimate').parentElement.hidden=!moving;
-    if(moving) el('estimate').textContent=number(value);
+    const projection=el('estimate').parentElement;
+    projection.hidden=manualStop;
+    projection.style.visibility=videoPaused?'hidden':'';
+    if(moving) el('estimate').textContent=number(estimate);
     if(now>=eta) {
       if(el('arrival').textContent!=='Waiting for a YouTube check') markForecasts(false);
       el('arrival').textContent='Waiting for a YouTube check';
@@ -434,18 +508,16 @@
     el('remaining').textContent=number(hit?row.views:delta);
     el('suffix').textContent=hit?'YouTube views':delta===1?'view to go':'views to go';
     el('edition').textContent=hit?'Double Platinum':'Road to Double Platinum';
-    el('progress').value=Math.min(row.views,target);
-    el('progress').setAttribute('aria-label','YouTube views towards two million');
-    el('progress').removeAttribute('aria-valuetext');
+    checkpoint(at,row.views);
     forecast=hit?null:project(at,row.views);
     markForecasts(forecast && Date.now()<forecast.eta);
-    if(forecast) el('suffix').textContent='left at last check';
+    if(forecast) el('suffix').textContent=delta===1?'view left':'views left';
     if(!forecast) {
       race.classList.remove('tracking');
       el('forecast').hidden=true;
       el('spread').textContent='';
     }
-    el('total').textContent=hit?'Two million on one upload':number(row.views)+' / 2,000,000 views';
+    el('total').textContent=number(row.views)+' views';
     el('stamp').textContent='Checked '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC',hourCycle:'h23'}).format(new Date(at))+' UTC';
     race.classList.toggle('earned',hit);
     if(hit) el('method').textContent='Channel 63 celebrates two million views on Telosapien’s original upload. Each disc marks one million views. This is a ClaudiaVerse fan award.';
@@ -897,7 +969,7 @@
       const source=i?tvSign:audioSign;
       for(const part of source.childNodes) sign.append(part.cloneNode(true));
       const role=document.createElement('small');
-      role.textContent=i?'Inference by':'Audio display';
+      role.textContent=i?'Some inference by':'Audio display';
       slot.append(role,sign);
     }
     if(i===3){
@@ -913,9 +985,50 @@
   const edges=[1,5,14,45,135,240];
   const floors=[120,125,80,60,48], ceilings=[221,203,163,138,128];
   const stems=leftSigns.map(sign=>Array.from(sign.querySelectorAll('.mark i')));
+  // News desk. The sweep follows song time, the radial trace reads the eight
+  // bands, and each half of the desk takes its own channel from the same frame.
+  const news=el('weather'), scope=el('frontScope');
+  const slices=Array.from({length:32},()=>{
+    const stick=document.createElement('i');
+    el('wireBands').append(stick);
+    return stick;
+  });
+  function bulletin(data,t,live) {
+    const active=live && t!=null;
+    news.classList.toggle('receiving',active);
+    if(!active) return;
+    const c=scope.getContext('2d');
+    c.clearRect(0,0,112,112);
+    const sweep=t*Math.PI/2;
+    c.strokeStyle='#67f8ff';
+    c.lineWidth=2;
+    c.beginPath();
+    for(let i=0;i<32;i++) {
+      const x=i/4,j=Math.floor(x);
+      const start=bands[j],step=(bands[j+1]-start)/4;
+      const lo=Math.floor(start+(i%4)*step);
+      const hi=Math.max(lo+1,Math.floor(start+(i%4+1)*step));
+      let peak=0;
+      for(let k=lo;k<hi;k++)peak=Math.max(peak,data.freq[k]);
+      const amp=peak/255;
+      slices[i].style.setProperty('--v',amp.toFixed(3));
+      const theta=i*Math.PI/16-Math.PI/2;
+      const radius=12+38*amp;
+      c.lineTo(56+radius*Math.cos(theta),56+radius*Math.sin(theta));
+    }
+    c.closePath();
+    c.fillStyle='#34e8ff22';
+    c.fill();
+    c.stroke();
+    c.strokeStyle='#fff6d8';
+    c.beginPath();c.moveTo(56,56);c.lineTo(56+54*Math.cos(sweep),56+54*Math.sin(sweep));c.stroke();
+    news.style.setProperty('--port',ramp(data.vu.L).toFixed(3));
+    news.style.setProperty('--starboard',ramp(data.vu.R).toFixed(3));
+  }
   function signs(data,t,state) {
     const quiet=deck.classList.contains('sound-off');
     const live=data && !quiet && !reduce.matches && [1,2,3].includes(state);
+    bulletin(data,t,live);
     header.classList.toggle('quiet',quiet);
     let bass=0;
     for(let j=0;j<5;j++){
@@ -1194,6 +1307,7 @@
     const frame=t==null?-1:Math.floor(t*25);
     const mode=state+'/'+sound.dataset.state;
     if (frame!==lastFrame || force || signState!==mode) {
+      climb(t,state);
       signState=mode;
       lastFrame=frame;
       const data=bank.frame(t);
