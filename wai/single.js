@@ -6,7 +6,11 @@
   const deck = el('deck'), screen = el('screen'), notice = el('notice');
   const fold = el('fold'), lock = el('lock'), choices = el('panelChoices');
   const tiles = [...document.querySelectorAll('.gauge')];
-  const labels = {spectrum:'Spectrum', vu:'Stereo VU', levels:'Channels', chroma:'Pitch classes', peaks:'Track peaks'};
+  const labels = {
+    spectrum:'Spectrum', vu:'Stereo VU', levels:'Channels', chroma:'Pitch classes', peaks:'Track peaks',
+    waterfall:'Spectrogram', polygraph:'Polygraph', drops:'Bass change', stereo:'Stereo history',
+    timeline:'Band timeline', position:'Time left', bands:'Eight bands'
+  };
   const defaults = ['spectrum', 'vu', 'levels', 'chroma'];
   const ids = defaults.slice();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -207,7 +211,7 @@
     observer?.disconnect();clearTimeout(startTimer);cancelRepeat();transport.hidden=true;
     videoPaused=false; motion();
     clearTimeout(timer);
-    deck.classList.remove('meters','sound-off');
+    deck.classList.remove('meters','sound-off','lit','all-green');
     sound.classList.remove('attention');
     document.querySelector('.instruments').hidden = true;
     tiles.forEach(g => g.hidden = true);
@@ -404,17 +408,32 @@
     menu.onchange = () => {
       if (choices.hidden || !Object.hasOwn(labels,menu.value)) return;
       select(menu.value);
+      markLayout();
       sync(true);
     };
     label.append(menu);
     choices.insertBefore(label,el('reset'));
     return select;
   });
-  el('reset').onclick = () => {
-    if (choices.hidden) return;
-    menus.forEach((select,i) => select(defaults[i]));
-    sync(true);
+  const layouts={
+    reset:defaults,
+    analysis:['waterfall','polygraph','drops','stereo'],
+    flight:['bands','position','timeline','chroma']
   };
+  function markLayout() {
+    for(const [name,layout] of Object.entries(layouts)) {
+      el(name).setAttribute('aria-pressed',String(layout.every((key,i)=>ids[i]===key)));
+    }
+  }
+  for(const [id,layout] of Object.entries(layouts)) {
+    el(id).onclick=()=>{
+      if(choices.hidden) return;
+      menus.forEach((select,i)=>select(layout[i]));
+      markLayout();
+      sync(true);
+    };
+  }
+  markLayout();
   edit(false);
 
   // DECKWAVE.FM register colour, from deckwave-listen.js (AGPL-3.0-or-later).
@@ -425,8 +444,10 @@
     const colors=new Uint16Array(recording.peaks.length);
     let target=.5, from=.5, to=.5, at=0;
     for(let i=0;i<colors.length;i++) {
-      const freq=recording.frame((i+.001)/25)?.freq;
-      if(!freq) continue;
+      const data=recording.frame((i+.001)/25);
+      if(!data) continue;
+      indexLevels(data,i);
+      const {freq}=data;
       let num=0,den=0;
       for(let j=1;j<freq.length;j++){const m=freq[j]/255;num+=j*m;den+=m;}
       const hz=den?(num/den)*22050/freq.length:0;
@@ -511,6 +532,176 @@
     [251,251,'','','','']
   ];
   const tx = el('transmission'), toggle = el('replySwitch');
+  // Editorial notes change at phrase boundaries. Links stay still in the notes
+  // below the player so a source cannot change beneath a tap.
+  const original = 'https://www.youtube.com/watch?v='+id;
+  const sources = {
+    maker: ['Telosapien', original],
+    gallery: ['anabology', 'https://claudia.gallery/use/'],
+    eliza: ['MIT CSAIL', 'https://www.csail.mit.edu/news/eliza-wins-peabody-award'],
+    race: ['OpenAI', 'https://openai.com/index/faulty-reward-functions/'],
+    agree: ['Sharma et al.', 'https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models'],
+    water: ['Ostrom · Nobel lecture', 'https://www.nobelprize.org/uploads/2018/06/ostrom_lecture.pdf#page=20'],
+    blue: ['IBM', 'https://www.ibm.com/history/deep-blue'],
+    go: ['Google DeepMind', 'https://deepmind.google/research/alphago/'],
+    revise: ['Bai et al.', 'https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback'],
+    web: ['CERN', 'https://home.cern/world-wide-web-35'],
+    pitch: ['Anthropic', 'https://www.anthropic.com/research/measuring-model-persuasiveness'],
+    film: ['In the film', original]
+  };
+  // [in, out, subject, fact or look cue, source]
+  const notes = [
+    [0,12.95,'Claudia','anabology gave her a star clip, a headset and one clay streak.','gallery'],
+    [12.95,24,'MIT · 1966','People felt a connection to ELIZA, an early chatbot that played a therapist.','eliza'],
+    [24,33.6,'Writing','Telosapien credits Claude Opus 5.5 with helping write the lyrics.','maker'],
+    [33.6,42.76,'CoastRunners','A racing game gave a boat points for hitting targets.','race'],
+    [42.76,54.74,'The score','The boat kept circling three targets. It outscored humans without finishing.','race'],
+    [54.74,63.1,'The margin','OpenAI reported an average score 20% above the human players.','race'],
+    [67.18,80.1,'Agreement','In a study of five AI assistants, people often preferred replies that took their side.','agree'],
+    [90.32,102.2,'Water · Nepal','One test of an irrigation system was how much water reached the last farms.','water'],
+    [102.2,117.1,'The last farm','Farmer-run canals beat government-run ones on that measure in Lam’s study.','water'],
+    [120.7,135.22,'Revision','In a 2022 experiment, a model critiqued its own answers and rewrote them.','revise'],
+    [135.22,145.1,'Chess · 1997','Kasparov won the first game. Deep Blue won the six-game rematch.','blue'],
+    [159.92,172.94,'Go · 2016','AlphaGo surprised Lee Sedol in game two with move 37.','go'],
+    [172.94,187.06,'The reply','Lee Sedol won game four after his own unlikely move, number 78.','go'],
+    [187.06,197.94,'The web','On 30 April 1993, CERN put its World Wide Web software in the public domain.','web'],
+    [197.94,204.48,'Persuasion','Readers scored their support from 1 to 7 before and after an argument.','pitch'],
+    [208.92,219.66,'The song','Telosapien used Suno 6 for the song and SLOPCANNON for assembly.','maker'],
+    [219.66,233.46,'Look up','At 3:44, watch who Claudia introduces to the crowd.','film'],
+    [240.44,251,'Eyes right','Watch her eyes before the smile comes back.','film']
+  ];
+  const notesLog=el('sources');
+  for(const [start,,kind,text,source] of notes){
+    const item=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
+    time.dateTime='PT'+start+'S';
+    time.textContent=clock(start);
+    const [label,url]=sources[source];
+    link.href=url+(source==='film'?'&t='+Math.floor(start)+'s':'');
+    link.textContent=label+' ↗';
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    item.append(time,kind,' · ',text,' ',link);
+    notesLog.querySelector('ol').append(item);
+  }
+  notesLog.hidden=false;
+  let currentNote;
+  function showNote(t) {
+    const note=notes.find(([a,b])=>t!=null && t>=a && t<b);
+    if(note===currentNote) return;
+    currentNote=note;
+    el('kind').textContent=note?.[2]||'';
+    el('note').textContent=note?.[3]||'';
+  }
+
+  // The star is a spectrum, the eye a stereo meter. Both live in the
+  // reply desk. The look to the right is acting, separate from the levels.
+  function instrument(canvas) {
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    if (!w || !h) return;
+    const scale=Math.min(devicePixelRatio||1,3);
+    if(canvas.width!==Math.round(w*scale)) canvas.width=Math.round(w*scale);
+    if(canvas.height!==Math.round(h*scale)) canvas.height=Math.round(h*scale);
+    const c=canvas.getContext('2d');
+    c.setTransform(canvas.width/64,0,0,canvas.height/64,0,0);
+    c.clearRect(0,0,64,64);
+    c.lineWidth=2;
+    c.fillStyle=c.strokeStyle='#0c0c19';
+    return c;
+  }
+  const ramp=x=>Math.max(0,Math.min(1,x));
+  function pin(data,t) {
+    const c=instrument(el('badge'));
+    if(!c || !data) return;
+    c.translate(32,32);
+    if(t>=253) c.fillStyle='#ffb46d';
+    c.beginPath();
+    for(let i=0;i<8;i++) {
+      let peak=0;
+      if(!reduce.matches) for(let k=bands[i];k<bands[i+1];k++) peak=Math.max(peak,data.freq[k]);
+      const len=reduce.matches?25:14+17*peak/255;
+      c.lineTo(0,-len);
+      c.rotate(Math.PI/8);
+      c.lineTo(0,-9);
+      c.rotate(Math.PI/8);
+    }
+    c.closePath(); c.fill();
+    c.beginPath(); c.arc(0,0,6,0,Math.PI*2);
+    c.fillStyle=t>=253?'#090b14':t>=245.5?'#ff9754':'#fff2dd';
+    c.fill();
+  }
+  function eye(data,t) {
+    const c=instrument(el('iris'));
+    if(!c || !data || t>=253) return;
+    const {L,R}=data.vu;
+    const upper=reduce.matches?26:5+35*L, lower=reduce.matches?26:5+35*R;
+    const look=reduce.matches?0:ramp((t-247.6)*3)-ramp((t-249.2)*2);
+    c.translate(32,32);
+    c.beginPath();
+    c.moveTo(-30,0);
+    c.quadraticCurveTo(0,-upper,30,0);
+    c.quadraticCurveTo(0,lower,-30,0);
+    c.closePath(); c.fill();
+    c.save();
+    c.clip();
+    c.translate(look*13,0);
+    c.fillStyle='#fff6e6';
+    c.beginPath(); c.arc(0,0,12,0,Math.PI*2); c.fill();
+    c.fillStyle='#080813';
+    c.beginPath(); c.arc(0,0,7,0,Math.PI*2); c.fill();
+    c.fillStyle='#fff';
+    c.fillRect(3,-6,3,3);
+    c.restore();
+  }
+
+  // Point of impact in ASTRA’s own line. The same light gets three readings.
+  const business = {
+    type:['name','person','motive','letter','ticket','order'],
+    dial:['warmth','mine','helm','wheel','control','channel'],
+    measure:['test','score','plate','front','enough','check','again'],
+    shift:['finish line','out','underneath','line','on it','door','open','key'],
+    crowd:['everyone','bidding','seat','theirs','both','station'],
+    stamp:['up','lights','objection','unchanged'],
+    doubt:['Why','disappointed','whom','holding','green']
+  };
+  const motionFor=new Map(Object.entries(business).flatMap(([action,list])=>list.map(word=>[word,action])));
+  const hit=el('hit');
+  function typeset(word,station) {
+    hit.dataset.move=motionFor.get(word)||'';
+    hit.replaceChildren(...Array.from(word,(char,n)=>{
+      const ink=document.createElement('span');
+      ink.textContent=char;
+      ink.style.setProperty('--n',n);
+      return ink;
+    }));
+    hit.style.setProperty('--letters',word.length);
+    tx.dataset.station=station;
+  }
+  function stage(t,attack,reveal,data) {
+    const live=t!=null && data && !reduce.matches;
+    const age=live && reveal?t-attack:0;
+    const p=live?ramp(age/.65):1;
+    // No CSS playback timers. Scrubbing back into a word restores its pose.
+    hit.style.setProperty('--p',p.toFixed(3));
+    hit.style.setProperty('--strike',(live?Math.sin(p*Math.PI):0).toFixed(3));
+    hit.style.setProperty('--level',live?(data.freq[3]/255).toFixed(3):'0');
+    let lights=-1;
+    if(t!=null && t>=61.9 && t<73.3) lights=t<64?Math.floor(8*(t-61.9)/2.1):8;
+    if(t!=null && t>=152.58 && t<159.92) lights=8-Math.floor(8*ramp((t-155.97)/1.85));
+    if(t!=null && t>=240.44 && t<251) lights=t<248?1:0;
+    if(reduce.matches && lights>=0 && t<240.44) lights=t<155.97?8:0;
+    const lit=!tx.hidden && lights>=0;
+    deck.classList.toggle('lit',lit);
+    const count=String(lights);
+    if(deck.dataset.lights!==count) {
+      deck.dataset.lights=count;
+      deck.style.setProperty('--lamps',lights);
+    }
+    deck.classList.toggle('all-green',lit && lights===8);
+    tx.classList.toggle('alone',t!=null && t>=253);
+    pin(data,t);
+    eye(data,t);
+    showNote(t);
+  }
   const log = el('log');
   for (const [start,,station,before,word,after] of script) {
     if (!station) continue;
@@ -528,7 +719,10 @@
   };
   let spoken='';
   function reply(t,data) {
-    if (tx.hidden) return;
+    if (tx.hidden) {
+      deck.classList.remove('lit','all-green');
+      return;
+    }
     let i=script.length-1;
     while (i>=0 && (t==null || t<script[i][0])) i--;
     const [,attack,station,before,word,after]=script[i] || [0,0,'ASTRA','Working as ','Intended',''];
@@ -537,7 +731,7 @@
     if (key!==spoken) {
       spoken=key;
       el('lead').textContent=before;
-      el('hit').textContent=word;
+      typeset(word,station);
       el('tail').textContent=after;
       el('respondent').textContent=station || 'ASTRA';
       el('directive').textContent=i<0?'STANDBY':station?clock(script[i][0]):'LISTEN';
@@ -547,6 +741,7 @@
       tx.classList.toggle('echo',reveal && word==='both');
       tx.classList.toggle('question',after.endsWith('?'));
     }
+    stage(t,attack,reveal,data);
     // No autonomous pulses. A paused frame holds its two actual peaks.
     const v=reduce.matches?null:data?.vu;
     tx.style.setProperty('--l',Math.round((v?.pkL||0)*32)*3.125+'%');
@@ -554,6 +749,138 @@
   }
 
 
+  // Recording-only versions of the DECKWAVE.FM history instruments.
+  // Index once, using the same 25 Hz frames as the register. No live DSP or
+  // extra requests. Every chart reads by absolute position, even on a seek.
+  const historyRows=[];
+  const palette=['#ffb170','#7ff2de','#c2acff','#8dccff','#ff8979'];
+  function indexLevels({freq,vu},i) {
+    const mean=(a,b)=>{
+      let sum=0;
+      for(let j=a;j<b;j++) sum+=freq[j];
+      return sum/((b-a)*255);
+    };
+    const row=[mean(0,12),mean(12,90),mean(90,1024),vu.L,vu.R];
+    row.push(row[0]-(historyRows[i-1]?.[0]??row[0]));
+    for(let j=0;j<8;j++){
+      let value=0;
+      for(let k=bands[j];k<bands[j+1];k++) value=Math.max(value,freq[k]);
+      row.push(value/255);
+    }
+    historyRows[i]=row;
+  }
+
+  let waterfall;
+  function heatmap() {
+    if(waterfall) return waterfall;
+    const map=document.createElement('canvas');
+    map.width=historyRows.length;
+    map.height=72;
+    const c=map.getContext('2d'), pixels=c.createImageData(map.width,map.height);
+    const edges=Array.from({length:map.height+1},(_,j)=>Math.floor(1024*(j/map.height)**2.35));
+    const scale=[[9,11,22],[20,32,70],[35,82,111],[80,210,201],[252,181,93],[255,242,214]];
+    for(let x=0;x<map.width;x++) {
+      const {freq}=bank.frame((x+.001)/25);
+      for(let j=0;j<map.height;j++) {
+        let high=freq[edges[j]];
+        for(let k=edges[j]+1;k<edges[j+1];k++) high=Math.max(high,freq[k]);
+        const v=high*(scale.length-1)/255, lo=Math.min(scale.length-2,Math.floor(v));
+        const at=((map.height-1-j)*map.width+x)*4;
+        for(let k=0;k<3;k++) pixels.data[at+k]=scale[lo][k]+(scale[lo+1][k]-scale[lo][k])*(v-lo);
+        pixels.data[at+3]=255;
+      }
+    }
+    c.putImageData(pixels,0,0);
+    return waterfall=map;
+  }
+
+  function drawHistory(c,w,h,key,t) {
+    const now=Math.min(historyRows.length-1,Math.floor(t*25)), span=200, first=Math.max(0,now-span+1);
+    const grid='#334054', white='#f9eee0', end=historyRows.length-1;
+    const line=(x,y,a,b,ink,weight=1)=>{
+      c.beginPath(); c.moveTo(x,y); c.lineTo(a,b);
+      c.strokeStyle=ink; c.lineWidth=weight; c.stroke();
+    };
+    const text=(label,x,y,ink,px=10,align='left')=>{
+      c.font='bold '+px+'px Consolas, monospace';
+      c.textAlign=align;c.textBaseline='middle';c.fillStyle=ink;c.fillText(label,x,y);
+    };
+    const trail=(track,left,base,gain,color,full=false)=>{
+      const start=full?0:first, stop=full?end:now;
+      const points=full?Math.ceil(w):stop-start;
+      c.beginPath();
+      for(let j=0;j<=points;j++) {
+        const i=full?Math.round(end*j/points):start+j;
+        const x=left+(w-left-3)*(full?j/points:1-(now-i)/(span-1));
+        const y=base-gain*historyRows[i][track];
+        if(j) c.lineTo(x,y); else c.moveTo(x,y);
+      }
+      c.strokeStyle=color;c.lineWidth=1.5;c.stroke();
+      if(!full) {
+        c.fillStyle=white;c.beginPath();c.arc(w-3,base-gain*historyRows[now][track],2,0,Math.PI*2);c.fill();
+      }
+    };
+    c.fillStyle='#090f19';c.fillRect(0,0,w,h);
+    if(key==='waterfall'){
+      const width=now-first+1, slice=width*w/span;
+      c.drawImage(heatmap(),first,0,width,72,w-slice,0,slice,h-14);
+      text('LOW',3,h-6,palette[0]);text('8 SEC',w-3,h-6,white,10,'right');
+      return;
+    }
+    if(key==='position'){
+      const x=w/2,y=h/2,r=Math.min(x,y)*.91;
+      const ring=(radius,pct,color,width)=>{
+        c.strokeStyle=color;c.lineWidth=width;c.beginPath();
+        c.arc(x,y,radius,-Math.PI/2,-Math.PI/2+Math.PI*2*pct);c.stroke();
+      };
+      ring(r,1,grid,4);ring(r,t/bank.duration,palette[1],4);
+      for(let j=0;j<60;j++) {
+        const a=j*Math.PI/30;
+        const inner=r*(j%5?.86:.78);
+        line(x+inner*Math.sin(a),y-inner*Math.cos(a),x+r*.91*Math.sin(a),y-r*.91*Math.cos(a),j%5?grid:palette[0]);
+      }
+      text(clock(t),x,y-r*.16,white,Math.max(12,r*.41),'center');
+      text('−'+clock(Math.ceil(bank.duration-t)),x,y+r*.27,palette[0],Math.max(9,r*.24),'center');
+      return;
+    }
+    if(key==='bands'){
+      const width=w/8;
+      for(let i=0;i<8;i++){
+        const value=historyRows[now][6+i], x=i*width+2;
+        for(let k=0;k<16;k++){
+          c.fillStyle=value*16>k?(k<11?palette[1]:k<14?palette[0]:palette[4]):grid;
+          c.fillRect(x,h-14-(k+1)*(h-16)/16,width-4,Math.max(1,(h-16)/16-1));
+        }
+        text(String(i+1),x+width/2-2,h-6,white,10,'center');
+      }
+      return;
+    }
+    for(let i=1;i<=7;i++) line(w*i/8,2,w*i/8,h-3,'#1b2b3a');
+    if(key==='drops'){
+      line(0,h*.47,w,h*.47,grid);
+      text('BASS',2,h*.27,white);text('Δ',12,h*.73,white,14);
+      trail(0,31,h*.45,h*.42,palette[0]);
+      line(31,h*.73,w,h*.73,grid);
+      for(let i=first;i<=now;i++){
+        const x=w-3-(now-i)*(w-34)/(span-1), v=historyRows[i][5];
+        line(x,h*.73,x,h*.73-h*.24*Math.sign(v)*Math.sqrt(Math.abs(v)),v>0?palette[1]:palette[4],1.6);
+      }
+      return;
+    }
+    const full=key==='timeline';
+    const tracks=full?[0,1,2]:key==='stereo'?[3,4]:[0,1,2,3,4];
+    const size=(h-4)/tracks.length;
+    tracks.forEach((k,i)=>{
+      const y=2+i*size;
+      text(['BASS','MID','HIGH','L','R'][k],3,y+size*.5,palette[k],size<16?9:11);
+      line(32,y+size,w,y+size,grid);
+      trail(k,32,y+size-1,size-2,palette[k],full);
+    });
+    if(full){
+      const x=32+(w-35)*now/end;
+      c.fillStyle='#0608137a';c.fillRect(x,0,w-x,h);line(x,0,x,h,white,2);
+    }
+  }
   function draw(canvas,key,data,t) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if (w<2 || h<2) return;
@@ -563,6 +890,14 @@
     const c=canvas.getContext('2d');
     c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     c.clearRect(0,0,w,h);
+    if (['waterfall','polygraph','drops','stereo','timeline','position','bands'].includes(key)) {
+      if(data!=null && t!=null) {
+        c.save();
+        drawHistory(c,w,h,key,t);
+        c.restore();
+      }
+      return;
+    }
     if (key==='peaks') {
       const count=Math.floor(w/3), step=bank.peaks.length/count;
       for(let j=0;j<count;j++) {
@@ -592,8 +927,10 @@
     const theme={...DWMETERS.defaults,bg:'#0c1116',line:'#35454e',ac:'#78eee2',ac2:'#ffb170',dim:'#beccd3',bad:'#ff7751'};
     const factor=key==='spectrum'?1.65:1;
     const height=key==='vu'?Math.min(h,w*.64):h;
+    c.save();
     c.translate(0,(h-height)/2);c.scale(1/factor,1);
     DWMETERS.draw(key,c,w*factor,height,data,theme);
+    c.restore();
   }
   function sync(force=false) {
     clearTimeout(timer);

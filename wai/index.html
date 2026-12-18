@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=9domain">
+<link rel="stylesheet" href="single.css?v=10bridge">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=8tune"></script>
+<script defer src="single.js?v=10bridge"></script>
 </head>
 <body>
 <header>
@@ -44,6 +44,7 @@
       <span><span class="desktopName">Channel 63</span><span class="mobileName">Working as Intended</span></span><span class="minor"> / Working as Intended</span>
       <span id="award" hidden><a href="/platinum/#telosapien">Double Platinum ↗</a></span>
       <div class="vents" aria-hidden="true"></div>
+      <span class="alarm" aria-hidden="true">Red alert</span>
       <button id="size" type="button" aria-pressed="false" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg><span>Embiggen</span></button>
     </div>
     <div id="transport" role="group" aria-label="Playback controls" hidden>
@@ -111,9 +112,18 @@
       <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
       <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
       <aside id="transmission" aria-label="Original DECKWAVE.FM commentary">
-        <div class="origin"><span>Console reply</span><span id="respondent">ASTRA</span></div>
-        <div id="answer"><span id="lead"></span><strong id="hit"></strong><span id="tail"></span></div>
-        <div class="return" aria-hidden="true"><span id="directive"></span><i id="port"></i><i id="starboard"></i></div>
+        <div class="origin">
+          <canvas id="badge" aria-hidden="true"></canvas>
+          <div><span>Console reply</span><span id="respondent">ASTRA</span></div>
+        </div>
+        <div class="readout">
+          <div id="answer"><span id="lead"></span><strong id="hit"></strong><span id="tail"></span></div>
+          <div id="fact"><span id="kind"></span><span id="note"></span></div>
+        </div>
+        <div class="return" aria-hidden="true">
+          <div><span id="directive"></span><i id="port"></i><i id="starboard"></i></div>
+          <canvas id="iris"></canvas>
+        </div>
       </aside>
     </div>
     <div class="instruments" hidden>
@@ -128,7 +138,12 @@
           <i id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>
         </button>
       </div>
-      <div id="panelChoices" hidden><button id="reset" type="button">Reset panels</button></div>
+      <div id="panelChoices" hidden>
+        <button id="reset" type="button">Reset panels</button>
+        <button id="analysis" type="button">Sound lab</button>
+        <button id="flight" type="button">Flight deck</button>
+        <p>Choose a layout or set each panel. Sound lab shows the last eight seconds. Flight deck follows the whole song. Readings come from the original recording and follow the YouTube player clock.</p>
+      </div>
     </div>
   </section>
   <p id="notice" role="status"></p>
@@ -148,7 +163,13 @@
   <p id="method" hidden>Channel 63 checks Telosapien’s original YouTube upload hourly. Between checks, the meter estimates views from the recent pace. Only a confirmed million spins each record. <span id="spread"></span></p>
   <details id="log" hidden>
     <summary>Read ASTRA’s replies</summary>
-    <p>Claudia sings. The console talks back. These are original responses from DECKWAVE.FM, separate from Telosapien’s lyrics. The two bars on the right follow the recording’s stereo peaks. The frame follows its tone.</p>
+    <p>Claudia sings. ASTRA answers in original words by DECKWAVE.FM. The star’s eight points follow eight frequency bands. Left and right levels open the two halves of the eye. The two ladders show peak levels. The glance, green lights and lettering are stage directions.</p>
+    <p>Polygraph traces bass, mids, highs and both stereo levels. Bass change compares adjacent readings, 40 milliseconds apart. Eight bands uses the same frequency ranges as the star.</p>
+    <ol></ol>
+  </details>
+  <details id="sources" hidden>
+    <summary>Bridge notes and sources</summary>
+    <p>The small line under ASTRA’s replies pairs the film with research, credits and things to spot. These are our selections. The researchers didn’t test Claudia. Times mark when each note appears.</p>
     <ol></ol>
   </details>
 </main>
