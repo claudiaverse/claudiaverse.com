@@ -825,3 +825,42 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
  #marquee{font-size:clamp(14px,4.3vw,20px)}
 }
 @media(forced-colors:active){.ticket,.stub{border:1px solid}.comet{display:none}}
+
+/* The Telosapien Front. Center the intact Short between two instruments. */
+#weather .airButton{display:inline-flex;gap:7px;align-items:center;vertical-align:middle;color:#071622;font:800 14px/1.2 DM,Arial,sans-serif;letter-spacing:0;background:#95f7ed;border-radius:30px;padding:4px 12px 4px 4px;white-space:nowrap;margin-top:4px}
+.airButton img{width:30px;height:30px;object-fit:cover;border-radius:50%}
+.airButton i{width:0;height:0;border-left:9px solid currentColor;border-block:6px solid transparent}
+#weather summary:is(:hover,:focus-visible) .airButton{background:#ffdd9b}
+#weather[open] .airButton i{border:0;width:13px;height:13px;background:linear-gradient(45deg,transparent 42%,currentColor 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,currentColor 42% 58%,transparent 58%)}
+#weather:not([open]) .airButton .closeCast,#weather[open] .airButton .openCast{display:none}
+#weather .wireLead strong{vertical-align:middle}
+.frontRoom{background:#040811;border-top:1px solid #488196}
+.frontStage{isolation:isolate;position:relative;display:flex;width:min(100%,(100svh - 128px)*16/9);margin:auto;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(90deg,#051622,#122c3e 35%,#071523 65%,#061928)}
+.frontStage video{display:block;width:auto;height:100%;max-width:100%;aspect-ratio:9/16;background:#03080c;align-self:center;object-fit:contain;flex:none}
+.frontSide{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(5px,1.3vw,24px);color:#7dfaf2;container-type:inline-size;background:repeating-linear-gradient(0deg,transparent 0 3px,#7fcaff06 3px 4px),radial-gradient(ellipse at 50% 61%,#06505970,transparent 72%)}
+.frontEast{color:#ffc488;background:repeating-linear-gradient(0deg,transparent 0 3px,#ffe0a705 3px 4px),radial-gradient(ellipse at 50% 61%,#99402836,transparent 73%)}
+.frontSide b{font:italic 900 12cqw/.94 Barlow,Arial,sans-serif;letter-spacing:-.025em;text-transform:uppercase;color:#fff5dc}
+.frontSide .frontTag,.frontSide>span{font:700 3.3cqw/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.frontTag{display:flex;align-items:center;gap:2.5cqw}
+.frontTag i{width:2cqw;height:2cqw;border-radius:50%;background:currentColor}
+.frontSide canvas{width:78%;height:auto;aspect-ratio:1}
+.frontControls{display:flex;align-items:center;justify-content:center;gap:15px;padding:10px 16px;color:var(--gold);border-top:1px solid var(--line);font-weight:700;font-size:14px;flex-wrap:wrap}
+.frontControls small{display:block;color:#d2dce0;font-weight:500}
+.frontControls a{text-decoration:underline;color:var(--ice)}
+.frontControls button{color:#061620;background:var(--ice);border-radius:30px;padding-inline:16px}
+.frontControls button:hover{background:var(--gold)}
+@media(min-width:1100px){#weather .wireLead .airButton{margin-left:12px}}
+@media(max-width:1099px){#weather .airButton{display:flex;width:max-content}}
+@media(max-width:720px){
+ #weather .airButton{gap:5px;font-size:12px;padding:2px 8px 2px 2px}
+ .airButton img{width:24px;height:24px}
+ #weather .wireLead strong{display:block}
+ #weather #wireBands{top:auto;bottom:10px;right:9px;max-width:calc(100% - 175px);overflow:hidden}
+ .frontControls{gap:8px;text-align:center;font-size:13px}
+ .frontControls>span{width:100%}
+}
+@media (max-width:860px) and (orientation:portrait),(max-height:456px){
+ .frontStage{width:min(100%,(100svh - 100px)*9/16);aspect-ratio:9/16}
+ .frontSide{display:none}
+ .frontStage video{width:100%}
+}

@@ -44,6 +44,106 @@
   }
   let visible=false, started=false, requested=false, mutedAttempt=false, startTimer;
   let blocked=false, pendingSeek=null, repeatTimer=null, lastPlayed=0, signState='';
+// The weather desk borrows the programme. Only resume a song it actually paused.
+  const report=el('frontMovie'), weather=el('weather'), summary=weather.querySelector('summary');
+  let fromMusic=false, frontData=null, drawing=0, lastTick=-1;
+  function backToSong(resume) {
+    const go=fromMusic && resume && !document.hidden;
+    fromMusic=false;
+    report.pause();
+    weather.open=false;
+    if(weather.contains(document.activeElement)) summary.focus({preventScroll:true});
+    if(go && player && !stopped) {
+      screen.scrollIntoView({block:'center'});
+      player.playVideo();
+    }
+  }
+  function listenToBell(){
+    cancelRepeat();
+    clearTimeout(startTimer);
+    if(player && !stopped && [1,3].includes(player.getPlayerState())) {
+      fromMusic=fromMusic || player.getPlayerState()===1;
+      player.pauseVideo();
+    }
+    if(!frontData && !report.dataset.tried && window.DWMETERS) {
+      report.dataset.tried='1';
+      fetch('front-03.bin').then(r=>r.ok?r.arrayBuffer():null).then(bytes=>{
+        if(bytes?.byteLength===375*1536){frontData=new Uint8Array(bytes); drawReport(true);}
+      }).catch(()=>{});
+    }
+  }
+  summary.addEventListener('click',event=>{
+    event.preventDefault();
+    if(weather.open){backToSong(true);return;}
+    weather.open=true;
+    listenToBell();
+    report.currentTime=0;
+    report.play().catch(()=>{}); // Controls remain available if the browser requires a second tap.
+    report.scrollIntoView({block:'center'});
+  });
+  el('frontBack').onclick=()=>backToSong(true);
+  weather.addEventListener('keydown',e=>{if(e.key==='Escape' && weather.open)backToSong(true);});
+  report.addEventListener('play',listenToBell);
+  report.addEventListener('ended',()=>{ if(fromMusic) backToSong(true); });
+  window.addEventListener('pagehide',()=>{if(weather.open)backToSong(false);});
+  function drawReport(force=false) {
+    const n=Math.min(374,Math.floor(report.currentTime*25));
+    if(!force && lastTick===n) return;
+    lastTick=n;
+    el('frontTime').textContent=clock(report.currentTime);
+    const l=el('frontRadar'),r=el('frontAudio');
+    if(!l.clientWidth || !window.DWMETERS)return;
+    const a=l.getContext('2d'),b=r.getContext('2d'),tau=Math.PI*2;
+    const address=n*1536;
+    const data=frontData?{freq:frontData.subarray(address,address+512),wave:frontData.subarray(address+512,address+1536)}:{};
+    const f=reduce.matches?0:n;
+    const theme={...DWMETERS.defaults,ac:'#b2fff6',ac2:'#ff913e',bg:'#00000000',line:'#74e5de77'};
+    for(const c of [a,b]) {
+      c.clearRect(0,0,550,550);c.save();
+      c.translate(275,275);
+      c.strokeStyle=c===a?'#66fff0':'#ffc680';
+      c.lineWidth=2;
+      for(let i=0;i<120;i++){
+        const v=i*tau/120,j=i%10?250:235;
+        c.beginPath();c.moveTo(j*Math.cos(v),j*Math.sin(v));c.lineTo(260*Math.cos(v),260*Math.sin(v));c.stroke();
+      }
+      c.fillStyle='#030d1c';c.beginPath();c.arc(0,0,230,0,tau);c.fill();c.stroke();c.clip();
+      c.strokeStyle='#6eecfa38';
+      if(c===a){
+        for(let j=48;j<230;j+=48){c.beginPath();c.arc(0,0,j,0,tau);c.stroke();}
+        const direction=f/29-1.55;
+        for(let j=0;j<55;j++){
+          c.fillStyle='rgba(76,236,228,'+(.38-j*.0069)+')';c.beginPath();c.moveTo(0,0);
+          c.arc(0,0,231,direction-j*.014,direction-(j-1)*.014);c.fill();
+        }
+        if(data.freq&&!reduce.matches){
+          c.beginPath();c.strokeStyle='#9bfff3';c.lineWidth=5;
+          for(let j=0;j<64;j++){
+            const p=tau*j/64,lo=Math.floor(j*j/8),hi=Math.max(lo+1,Math.floor((j+1)**2/8));
+            const v=18+181*Math.max(...data.freq.subarray(lo,hi))/255;
+            c.lineTo(v*Math.cos(p),v*Math.sin(p));
+          }
+          c.closePath();c.stroke();
+        }
+        c.fillStyle='#ffb457';c.beginPath();c.arc(0,0,10,0,tau);c.fill();
+      } else {
+        for(let j=-220;j<224;j+=22){c.beginPath();c.moveTo(j,-230);c.lineTo(j,230);c.moveTo(-230,j);c.lineTo(230,j);c.stroke();}
+        c.save();c.translate(-230,-129);c.scale(2.3,2.35);
+        DWMETERS.draw('scope',c,200,110,reduce.matches?{}:data,theme);c.restore();
+        c.fillStyle='#ffd091';c.font='700 24px monospace';c.textAlign='center';c.fillText('DECKWAVE.FM',0,150);
+      }
+      c.restore();
+    }
+  }
+  function animateReport(){
+    cancelAnimationFrame(drawing);drawReport(true);
+    if(!report.paused&&!report.ended) drawing=requestAnimationFrame(run);
+    function run(){drawReport();if(!report.paused&&!report.ended)drawing=requestAnimationFrame(run);}
+  }
+  for(const name of ['playing','pause','seeked','loadedmetadata'])report.addEventListener(name,animateReport);
+  window.addEventListener('resize',()=>{if(weather.open)drawReport(true);});
+  reduce.addEventListener?.('change',()=>{if(weather.open)drawReport(true);});
+
   function updateTransport() {
     if(!player || stopped) return;
     const silent=player.isMuted() || player.getVolume?.()===0;
@@ -79,6 +179,7 @@
   el('playNow').onclick=()=>jump(0);
   for(const link of replay.querySelectorAll('a')) link.addEventListener('click',cancelRepeat);
   function repeatAfterEnd(){
+    if(weather.open)return;
     if(bell || !started || stopped || repeatTimer!==null || document.hidden) return;
     const seconds=15, until=performance.now()+seconds*1000;
     // A short landscape viewport can fit the video but miss the entire break.
@@ -113,6 +214,7 @@
   }
   window.addEventListener('pagehide',cancelRepeat);
   function mutedStart(target) {
+    if(weather.open)return;
     if(bell || started || stopped || document.hidden || !visible) return;
     if(mutedAttempt) { blocked=true; updateTransport(); return; }
     mutedAttempt=true;
@@ -121,6 +223,7 @@
     target.playVideo();
   }
   function tryStart() {
+    if(weather.open)return;
     if(bell || !player || started || requested || stopped || !visible || document.hidden) return;
     requested=true;
     player.playVideo();
@@ -129,6 +232,7 @@
     },2300);
   }
   function auto() {
+    if(weather.open)return;
     if (document.hidden || !visible || started || stopped) return;
     if (!loaded) mount(false);
     else tryStart();
@@ -168,6 +272,7 @@
   function mount(manual) {
     if(loaded) return;
     loaded = true;
+    if(manual && weather.open) backToSong(false);
     requested = manual;
     const frame = document.createElement('iframe');
     frame.title = bell ? 'By Name (Illustrated) by Astra Bell on YouTube' :
@@ -196,6 +301,10 @@
           sync(true);
         },
         onStateChange({data}={}){
+          if(data===1 && weather.open){
+            if(!started && !bell){player.pauseVideo();return;}
+            backToSong(false);
+          }
           if(bell && data===1 && !stopped){
             el('bellCue').textContent='Illustrated';
             transport.hidden=false;

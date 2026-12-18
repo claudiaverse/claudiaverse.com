@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=18return">
+<link rel="stylesheet" href="single.css?v=19front">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=18return"></script>
+<script defer src="single.js?v=19front"></script>
 </head>
 <body>
 <header>
@@ -30,7 +30,7 @@
       <span class="wireLead">
         <strong>The Telosapien Front</strong>
         <span id="wireBands" aria-hidden="true"></span>
-        <span class="beforeFront">We interrupt this forecast to watch Working as Intended.</span>
+        <span class="airButton"><img src="front-03.webp" alt="" width="30" height="30"><i aria-hidden="true"></i><span class="openCast">Watch Astra Bell · 0:15</span><span class="closeCast">Close report</span></span>
         <span class="afterFront">Two million views confirmed. Dancing now widespread.</span>
       </span>
       <span class="wireDesk">
@@ -39,6 +39,31 @@
         <svg viewBox="0 0 18 12" aria-hidden="true"><path d="m2 2 7 7 7-7"/></svg>
       </span>
     </summary>
+<div class="frontRoom">
+      <div class="frontStage">
+        <div class="frontSide frontWest" aria-hidden="true">
+          <div class="frontTag"><i></i>Channel 63</div>
+          <b>Lake<br>Ontario</b>
+          <canvas id="frontRadar" width="550" height="550"></canvas>
+          <span>Toronto &nbsp; / &nbsp; Radar</span>
+        </div>
+        <video id="frontMovie" src="front-03.mp4" width="720" height="1280" preload="none" controls playsinline aria-label="Astra Bell reports on the Telosapien Front, with open captions">
+          <a href="front-03.mp4">Play the weather report</a>
+        </video>
+        <div class="frontSide frontEast" aria-hidden="true">
+          <div class="frontTag"><i></i>Deckwave.fm</div>
+          <b>Scattered<br>dancing</b>
+          <canvas id="frontAudio" width="550" height="550"></canvas>
+          <span>Air signal &nbsp; / &nbsp; <time id="frontTime">0:00</time></span>
+        </div>
+      </div>
+      <div class="frontControls">
+        <span>Astra Bell · Channel 63 Weather <small>Fictional forecast · AI presenter &amp; voice · “Very Local” made with Suno</small></span>
+        <a target="_blank" rel="noopener" href="https://www.youtube.com/shorts/hsXHrfdLjwI">Watch on YouTube ↗</a>
+        <button id="frontBack" type="button">Back to the music</button>
+      </div>
+    </div>
+
     <div class="weatherCopy">
       <p><b>Channel 63</b> Reports are coming in. Early indications suggest the dancing may be less scattered than we thought.</p>
       <p><b>Lake Ontario</b> A Telosapien front is moving in off the lake. Whatever I forecast happens. Rain. Oh. Right. That’s working as intended.</p>
@@ -218,7 +243,7 @@
     <span><small>Astra Bell to Claudia &nbsp; / &nbsp; Fan mail</small><strong>You left your star.</strong></span>
     <span aria-hidden="true">&#8594;</span>
   </a>
-  <p id="method" hidden><span id="countMethod">Channel 63 checks Telosapien’s original YouTube upload every five minutes. Between checks, the meter estimates views from the recent pace. Only confirmed views start the second record. <span id="spread"></span></span><span role="status" id="recordMethod"></span></p>
+  <p id="method" hidden><span id="countMethod">This page checks for a new reading every minute. YouTube may take longer to update the original. Between checks, the meter estimates views from the recent pace. Only confirmed views start the second record. <span id="spread"></span></span><span role="status" id="recordMethod"></span></p>
   <details id="historyKey">
     <summary>How the records count</summary>
     <p>The cyan line follows the second million views of <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" target="_blank" rel="noopener noreferrer">Telosapien’s original upload</a>. During the song, Replay compresses that journey into the running time. The ≈ count and UTC dates are estimates between snapshots. Seek to revisit a day. Pause records to see the checked total.</p>
