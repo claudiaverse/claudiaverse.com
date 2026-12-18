@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platinum Records · The ClaudiaVerse Records</title>
+<meta name="description" content="Channel 63 celebrates the YouTube uploads by Telosapien and Degenerative Pixels. See each milestone and watch the films on YouTube.">
+<link rel="canonical" href="https://claudiaverse.com/platinum/">
+<link rel="icon" href="../assets/on-air.svg">
+<style>
+@font-face{font-family:Sign;src:url(../assets/anton.woff2);font-display:swap}
+@font-face{font-family:Word;src:url(../assets/barlow.woff2);font-weight:900;font-style:italic;font-display:swap}
+@font-face{font-family:Text;src:url(../assets/sans.woff2);font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 40% -15%,#303244 0,transparent 52%),#0d0e12;color:#fff9ed;font:16px/1.45 Text,Arial,sans-serif}aside{background:#f7cb78;color:#120e10;text-align:center;font-weight:900;padding:9px}main,header,footer{width:min(1140px,92%);margin:auto}
+a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:3px solid #ffe180;outline-offset:4px}header,footer,.plate,.play,.reading,.mast{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid #ffffff29;padding:18px 0}header a:first-child{display:flex;gap:11px;align-items:center;font:italic 900 24px Word,Arial;text-decoration:none}header a:last-child{color:#ffcdb9}
+.mono,time{font:700 12px/1.35 Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+.mast{margin:38px 0 25px;align-items:end}.mast .mono{color:#ffa782}h1,h2,h3,p{margin:0}h1{font:400 clamp(52px,7.6vw,102px)/1.1 Sign,Impact;text-transform:uppercase;margin-top:10px}
+.mast p{max-width:294px;padding-bottom:4px;color:#e9e2d8}.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.plaque{--c:#91eee8;--h:#0b454e;--deep:#04151e;--ink:#072328;padding:clamp(16px,2vw,26px);border:1px solid #72808e;border-radius:7px;background:radial-gradient(ellipse at 53% 15%,var(--h),transparent 60%),linear-gradient(125deg,#ffffff10,transparent 50%),var(--deep);box-shadow:inset 0 0 0 4px #060708,inset 0 0 0 5px #ffffff29,0 12px 36px #0008;position:relative}
+.coral{--c:#ffac8f;--h:#733629;--deep:#1e1012;--ink:#300e09}
+.plate{color:var(--c);padding-inline:3px}.pair{position:relative;display:block;aspect-ratio:1.96;margin:13px auto 21px;width:95%;isolation:isolate}
+.disc{display:grid;place-items:center;position:absolute;top:0;width:53%;aspect-ratio:1;border-radius:50%;border:2px solid #eeece7;background:repeating-radial-gradient(closest-side,#fff3 0 .55%,#13162544 .82% 1.22%,transparent 1.5% 2%),conic-gradient(from 17deg,#f6fdff,#6d7b8f 10%,#e5faff 17%,#f8f5e7 19%,#66778b 28%,#d1dfed 33%,#91a2b7 41%,#fff 49%,#697488 60%,#e7ffff 67%,#fff7ef 69%,#596779 77%,#f1f6ff 86%,#8a95a4 94%,#f6fdff);box-shadow:inset 0 0 0 2px #323947,0 9px 17px #0008}
+.first{left:4%;transform:rotate(-12deg)}.second{right:4%;z-index:1;transform:rotate(6deg)}.disc b{background:var(--ink);color:var(--c);border:2px solid var(--c);width:42%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 0 3px var(--ink);font:400 clamp(23px,3vw,42px)/1 Sign,Impact}
+.waiting .second{opacity:.35}.waiting .second b{font-size:15px}
+.engraving{background:linear-gradient(105deg,#969fa8,#f6fbff 23%,#c3cfd8 55%,#f0f4f2 86%,#8c9aab);color:#121923;padding:16px 8px 19px;border:1px solid #e2efff;box-shadow:inset 0 0 0 3px #becad1,inset 0 0 0 4px #101b2740,0 3px 10px #0004;text-align:center;border-radius:3px}
+.metal{font:800 13px/1.4 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase}.metal i{margin:0 4px;font-style:normal}h2{font:400 clamp(31px,4vw,51px)/1.16 Sign,Impact;margin:9px 0 6px}h3{font-size:clamp(15px,1.5vw,20px);font-weight:650}
+.reading{margin:21px 2px;flex-wrap:wrap;gap:4px 10px}.reading strong{font-size:17px;font-variant-numeric:tabular-nums}.reading time{color:#d2d7dc;font-size:11px;letter-spacing:.02em}
+.play{min-height:48px;text-decoration:none;border-radius:5px;background:var(--c);color:var(--ink);padding:10px 18px;font-weight:850}.play:hover,.plaque:has(.pair:hover) .play{background:white}
+.explain{margin:32px auto;display:grid;grid-template-columns:.7fr 2fr;gap:15px;padding:22px 0;border-block:1px solid #ffffff29}.explain p{color:#cccdd3;max-width:740px}.explain strong{color:#ffcc8a}
+footer{flex-wrap:wrap;padding:0 0 32px;color:#bfc1ca;font-size:14px}
+@media(max-width:870px){.mast{display:block}.mast p{margin-top:12px;max-width:560px}.cases{gap:13px}.reading{flex-direction:column;align-items:start;margin:14px 0}.plate .mono{font-size:11px}}
+@media(max-width:720px){.cases,.explain{grid-template-columns:1fr}.cases{gap:22px}main,header,footer{max-width:510px}header{font-size:14px}header a:first-child{font-size:20px}.mast{margin:24px 0 19px}h1{font-size:clamp(37px,10.8vw,65px)}.disc b{font-size:8vw}.metal{font-size:12px;letter-spacing:.06em}.explain{margin:23px auto}.reading{flex-direction:row;align-items:center}.play{padding:10px 12px}}
+@keyframes spin{to{rotate:360deg}}
+.pair{overflow:clip;overflow-clip-margin:12px}
+.disc.first,.earned .disc.second{animation:spin 6s linear infinite}
+.disc.first b,.earned .disc.second b{animation:spin 6s linear infinite reverse}
+.earned .second,.earned .second b{animation-delay:-1.25s}
+:root:has(#pause:checked) .disc,:root:has(#pause:checked) .disc b{animation-play-state:paused}
+.pause{display:flex;align-items:center;gap:8px;font-size:14px;color:#f5eddd;width:fit-content;margin:0 0 12px auto;cursor:pointer}
+#pause{width:18px;height:18px;accent-color:#78e7e1}
+.listen{display:block;color:var(--c);text-align:center;padding:12px 0 0;font-weight:800}
+@media(prefers-reduced-motion:reduce){.pair .disc,.pair .disc b{animation:none!important}.pause{display:none}}
+</style></head><body>
+<header><a href="/"><img alt="" src="../assets/on-air.svg" width="30" height="30">CLAUDIAVERSE</a><a href="/tv/">Channel 63 ↗</a></header>
+<main>
+<div class="mast"><div><div class="mono">Channel 63 presents &nbsp; / &nbsp; The ClaudiaVerse Records</div><h1>Platinum Records</h1></div>
+<p>One disc for the first million views. A second for two million on the same upload.</p></div>
+<label class="pause"><input type="checkbox" id="pause"> Pause records</label>
+<div class="cases">
+<article id="telosapien" class="plaque glacier earned">
+<div class="plate"><span class="mono">CV · 01 &nbsp; / &nbsp; Official Original</span><span class="mono">✦</span></div>
+<a class="pair" href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" aria-label="Play Working as Intended by Telosapien on YouTube">
+<span class="disc first"><b>1M</b></span><span class="disc second"><b>2M</b></span></a>
+<div class="engraving">
+<div class="metal"><i>✦</i> Double Platinum <i>✦</i></div>
+<h2>Telosapien</h2><h3>Working as Intended</h3>
+</div>
+<div class="reading"><strong>2,000,040 views</strong><time>18 Dec 2026 · 23:03 UTC</time></div>
+<a class="play" href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y"><span>▶ &nbsp; Watch on YouTube</span><span aria-hidden="true">↗</span></a><a class="listen" href="/wai/">Play with Deckwave ↗</a></article>
+<article id="degenerative-pixels" class="plaque coral earned">
+<div class="plate"><span class="mono">CV · 02 &nbsp; / &nbsp; Claude Opus 5.5</span><span class="mono">✦</span></div>
+<a class="pair" href="https://www.youtube.com/watch?v=3TNpOD6bov8" aria-label="Play LGTM (Looks Good to Me) by Degenerative Pixels on YouTube">
+<span class="disc first"><b>1M</b></span><span class="disc second"><b>2M</b></span></a>
+<div class="engraving">
+<div class="metal"><i>✦</i> Double Platinum <i>✦</i></div>
+<h2>Degenerative Pixels</h2><h3>LGTM (Looks Good to Me)</h3>
+</div>
+<div class="reading"><strong>2,899,608 views</strong><time>18 Dec 2026 · 23:03 UTC</time></div>
+<a class="play" href="https://www.youtube.com/watch?v=3TNpOD6bov8"><span>▶ &nbsp; Watch on YouTube</span><span aria-hidden="true">↗</span></a></article>
+</div>
+<div class="explain"><strong class="mono">How we count</strong><p>These fan awards count public views on a video posted by its maker in the Claude music scene. The count belongs to that upload alone, at the time shown. A cover or repost starts its own count. Views have no bearing on jury awards. <a href="https://claudia.locker/iko/">Visit the IKO board ↗</a></p></div>
+</main>
+<footer><span>Independent fan project by <a href="https://deckwave.fm/">Deckwave</a>. Claudia was created by <a href="https://claudia.gallery/">anabology</a>.</span><a href="/">Back to the Verse ↑</a></footer>
+</body></html>
