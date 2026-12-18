@@ -513,10 +513,24 @@ header{padding:14px 0;gap:16px}
 .origin>div{text-align:right}
 .return>div{flex:1}
 #badge,#iris{display:block;width:clamp(38px,4.3vw,62px);aspect-ratio:1;height:auto;flex:none}
+/* A pause in the conversation gives the whole strip to the note. */
+#transmission.listening #answer{display:none}
+#transmission.listening #note{font-size:clamp(14px,1.4vw,20px)}
 #transmission.alone{position:relative}
-#transmission.alone .origin{position:absolute;inset:0;background:#090b14;justify-content:center}
+#transmission.alone .origin{position:absolute;inset:0 auto 0 0;width:16%;background:#090b14;justify-content:center}
 #transmission.alone .origin>div,#transmission.alone .return{display:none}
-#transmission.alone #badge{width:78px}
+#transmission.alone #badge{width:clamp(52px,6vw,78px)}
+#transmission.alone .readout{grid-row:1;grid-column:2;position:relative}
+#transmission.alone #kind{color:var(--apricot)}
+#transmission.alone #note{font-size:clamp(16px,1.43vw,22px)}
+#transmission.alone .readout:after{content:"";position:absolute;left:103%;top:50%;width:21%;height:1px;background:linear-gradient(to right,#ffb46d77,transparent)}
+@media(max-width:710px){
+ #transmission.alone .origin{inset:0 0 auto;width:100%;height:53px}
+ #transmission.alone #badge{width:50px}
+ #transmission.alone .readout{grid-column:1/-1;grid-row:1/3;padding:53px 5px 3px}
+ #transmission.alone #note{font-size:14px}
+ #transmission.alone .readout:after{display:none}
+}
 .readout{min-width:0;align-self:center;text-align:center;padding:5px 0}
 #fact{font:500 clamp(13px,1.1vw,16px)/1.3 DM,Arial,sans-serif;color:#e2e5f0;text-wrap:balance;min-height:2.6em;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #kind{color:var(--sky);font:700 .84em/1.35 var(--mono);letter-spacing:.09em;text-transform:uppercase}
@@ -540,10 +554,9 @@ header{padding:14px 0;gap:16px}
 #hit[data-move=crowd]{text-shadow:calc(-.25em * var(--strike)) 0 var(--sky),calc(.25em * var(--strike)) 0 var(--melon)}
 #hit[data-move=stamp]{transform:scale(calc(1 + var(--strike)*.2)) rotate(calc(var(--strike)*-5deg));outline:calc(.05em * var(--strike)) solid currentColor}
 #hit[data-move=doubt] span:last-child{transform:translateY(calc(-.2em * var(--strike))) rotate(calc(var(--strike)*12deg))}
-#fact:has(#kind:empty){display:none}
-#deck.lit:not(.sound-off) #fact:has(#kind:empty){display:flex}
-#deck.lit:not(.sound-off) #fact:has(#kind:empty)::before{content:"";display:block;width:clamp(150px,24vw,315px);height:10px}
-#deck.lit:not(.sound-off) .vents,#deck.lit:not(.sound-off) #fact::before{background:linear-gradient(to right,#7afaa5 calc(var(--lamps) * 12.5%),#26353e 0);mask:repeating-linear-gradient(to right,#000 0 11.6%,transparent 11.6% 12.5%)}
+#deck.lit:not(.sound-off) #kind{display:flex;gap:.65em;align-items:center}
+#deck.lit:not(.sound-off) #kind:after{content:"";width:clamp(60px,8vw,110px);height:.65em}
+#deck.lit:not(.sound-off) .vents,#deck.lit:not(.sound-off) #kind:after{background:linear-gradient(to right,#7afaa5 calc(var(--lamps) * 12.5%),#26353e 0);mask:repeating-linear-gradient(to right,#000 0 11.6%,transparent 11.6% 12.5%)}
 #deck.all-green:not(.sound-off) .gauge{--tab:#7afaa5}
 #deck.all-green:not(.sound-off) .lamp{background:#7afaa5;box-shadow:0 0 10px #7afaa5}
 #deck.all-green:not(.sound-off) #screen{--register:#7afaa5}

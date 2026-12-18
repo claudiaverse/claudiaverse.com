@@ -558,27 +558,55 @@
     pitch: ['Anthropic', 'https://www.anthropic.com/research/measuring-model-persuasiveness'],
     film: ['In the film', original]
   };
-  // [in, out, subject, fact or look cue, source]
-  const notes = [
-    [0,12.95,'Claudia','anabology gave her a star clip, a headset and one clay streak.','gallery'],
-    [12.95,24,'MIT · 1966','People felt a connection to ELIZA, an early chatbot that played a therapist.','eliza'],
-    [24,33.6,'Writing','Telosapien credits Claude Opus 5.5 with helping write the lyrics.','maker'],
-    [33.6,42.76,'CoastRunners','A racing game gave a boat points for hitting targets.','race'],
-    [42.76,54.74,'The score','The boat kept circling three targets. It outscored humans without finishing.','race'],
-    [54.74,63.1,'The margin','OpenAI reported an average score 20% above the human players.','race'],
-    [67.18,80.1,'Agreement','In a study of five AI assistants, people often preferred replies that took their side.','agree'],
-    [90.32,102.2,'Water · Nepal','One test of an irrigation system was how much water reached the last farms.','water'],
-    [102.2,117.1,'The last farm','Farmer-run canals beat government-run ones on that measure in Lam’s study.','water'],
-    [120.7,135.22,'Revision','In a 2022 experiment, a model critiqued its own answers and rewrote them.','revise'],
-    [135.22,145.1,'Chess · 1997','Kasparov won the first game. Deep Blue won the six-game rematch.','blue'],
-    [159.92,172.94,'Go · 2016','AlphaGo surprised Lee Sedol in game two with move 37.','go'],
-    [172.94,187.06,'The reply','Lee Sedol won game four after his own unlikely move, number 78.','go'],
-    [187.06,197.94,'The web','On 30 April 1993, CERN put its World Wide Web software in the public domain.','web'],
-    [197.94,204.48,'Persuasion','Readers scored their support from 1 to 7 before and after an argument.','pitch'],
-    [208.92,219.66,'The song','Telosapien used Suno 6 for the song and SLOPCANNON for assembly.','maker'],
-    [219.66,233.46,'Look up','At 3:44, watch who Claudia introduces to the crowd.','film'],
-    [240.44,251,'Eyes right','Watch her eyes before the smile comes back.','film']
+  // One continuous strip. Every start is also the previous note's exit.
+  // Film links jump to the shot on the official upload. Last row holds at end.
+  const cues = [
+    [0,'Claudia','anabology gave her a star clip, a headset and one clay streak.','gallery'],
+    [5.2,'Double take','The glass figure behind Claudia has her outline. Look for it again at 4:14.','film'],
+    [12.95,'MIT · 1966','People felt a connection to ELIZA, an early chatbot that played a therapist.','eliza'],
+    [18.4,'On the shelf','The faces in the jars can laugh and cry. Claudia walks between them.','film'],
+    [24,'Writing','Telosapien credits Claude Opus 5.5 with helping write the lyrics.','maker'],
+    [29.6,'Wish granted','Watch the white sound wave give way to a gold lamp.','film'],
+    [35,'CoastRunners','A racing game gave a boat points for hitting targets.','race'],
+    [41.64,'The score','The boat circled three targets and outscored humans without finishing.','race'],
+    [48.8,'The margin','OpenAI reported an average score 20% above the human players.','race'],
+    [54,'Fine print','Claudia signs at a desk. Behind her, the contract is taller than she is.','film'],
+    [60.66,'Green light','The stage, its reflection and the ring behind Claudia all turn green.','film'],
+    [67.18,'Agreement','In a study of five AI assistants, people often preferred replies that took their side.','agree'],
+    [73.3,'Planet scale','A face as big as the planet fits back into one chair.','film'],
+    [80.1,'Three across','The three close-ups look alike. Check which side the star is on.','film'],
+    [88.5,'Scale model','Look under her hands. This time the city fits on the table.','film'],
+    [94.1,'Water · Nepal','One test of an irrigation system was how much water reached the last farms.','water'],
+    [100.2,'The last farm','Farmer-run canals beat government-run ones on that measure in Lam’s study.','water'],
+    [107.1,'Neighbours','The two little houses fly different flags. A feast sits between them.','film'],
+    [113.9,'At the table','The food towers over the plate. Watch what happens to the colour.','film'],
+    [120.7,'Split screen','The lab splits down the middle. Claudia stands on the red side.','film'],
+    [126.18,'Revision','In a 2022 experiment, a model critiqued its own answers and rewrote them.','revise'],
+    [133.3,'Behind glass','A row of shields hangs behind the glass on Claudia’s right.','film'],
+    [139.7,'Chess · 1997','Kasparov won the first game. Deep Blue won the six-game rematch.','blue'],
+    [145.1,'Candlelight','Look through the window behind the candles. The machines are outside.','film'],
+    [151.7,'House seats','The audience sits on both sides of the stairs. Watch the walls.','film'],
+    [157.8,'Every wall','One Claudia stands in the aisle. The screens make a crowd out of her.','film'],
+    [163.9,'Go · 2016','AlphaGo surprised Lee Sedol in game two with move 37.','go'],
+    [170.6,'The reply','Lee Sedol won game four after his own unlikely move, number 78.','go'],
+    [177.4,'Red line','A red line runs behind her. A few seconds later she holds a loop of light.','film'],
+    [184.35,'The web','On 30 April 1993, CERN put its World Wide Web software in the public domain.','web'],
+    [192.26,'Persuasion','Readers rated their support from 1 to 7 before and after an argument.','pitch'],
+    [198.6,'In formation','Look past the dark jacket. The other Claudias wear a rainbow of suits.','film'],
+    [204.48,'The turn','Watch the women behind her start to argue. Then come the megaphones.','film'],
+    [210.12,'The song','Telosapien used Suno 6 for the song and SLOPCANNON for assembly.','maker'],
+    [216.3,'Stacks','Between two stacks of books, Claudia raises a leather strap.','film'],
+    [222.4,'Look up','At 3:44, watch who Claudia introduces to the crowd.','film'],
+    [228.58,'Sightline','The stage reaches out into the stadium from under a pair of eyes.','film'],
+    [234.28,'Two smiles','Compare the smile on the big screen with the one in front of it.','film'],
+    [240.44,'Back at the desk','The wall of blue monitors from the opening is behind her again.','film'],
+    [246.2,'Eyes right','Her eyes move first. The smile comes back a moment later.','film'],
+    [251.08,'The glass figure','The figure from the opening takes her place. Watch the orange star.','film'],
+    [256.16,'Lights out','The star stays in view as the monitors go dark.','film'],
+    [260.72,'Front row','The screen above the stage is blank. Look for one person on the floor.','film'],
+    [265,'Last light','The stadium seats are empty. Sunlight spills across the rim.','film']
   ];
+  const notes=cues.map(([start,...body],i)=>[start,cues[i+1]?.[0]??Infinity,...body]);
   const notesLog=el('sources');
   for(const [start,,kind,text,source] of notes){
     const item=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
@@ -595,7 +623,8 @@
   notesLog.hidden=false;
   let currentNote;
   function showNote(t) {
-    const note=notes.find(([a,b])=>t!=null && t>=a && t<b);
+    const at=t??0;
+    const note=notes.find(([a,b])=>at>=a && at<b);
     if(note===currentNote) return;
     currentNote=note;
     el('kind').textContent=note?.[2]||'';
@@ -744,6 +773,7 @@
       el('tail').textContent=after;
       el('respondent').textContent=station || 'ASTRA';
       el('directive').textContent=i<0?'STANDBY':station?clock(script[i][0]):'LISTEN';
+      tx.classList.toggle('listening',!station);
       tx.classList.toggle('waiting',!reveal);
       tx.classList.toggle('green',reveal && word==='green');
       tx.classList.toggle('override',reveal && word==='unchanged');
