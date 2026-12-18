@@ -6,11 +6,13 @@
   const deck = el('deck'), screen = el('screen'), notice = el('notice');
   const fold = el('fold'), lock = el('lock'), choices = el('panelChoices');
   const tiles = [...document.querySelectorAll('.gauge')];
-  const labels = {
-    spectrum:'Spectrum', vu:'Stereo VU', levels:'Channels', chroma:'Pitch classes', peaks:'Track peaks',
-    waterfall:'Spectrogram', polygraph:'Polygraph', drops:'Bass change', stereo:'Stereo history',
-    timeline:'Band timeline', position:'Time left', bands:'Eight bands'
-  };
+  // Each physical panel has three choices. Presets use these same instruments.
+  const panelOptions = [
+    {spectrum:'Spectrum', waterfall:'Spectrogram', bands:'Eight bands'},
+    {vu:'Stereo VU', polygraph:'Polygraph', position:'Time left'},
+    {levels:'Channels', drops:'Bass change', timeline:'Band timeline'},
+    {chroma:'Pitch classes', stereo:'Stereo history', peaks:'Track peaks'}
+  ];
   const defaults = ['spectrum', 'vu', 'levels', 'chroma'];
   const ids = defaults.slice();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -406,6 +408,7 @@
   };
   fold.onclick = () => show(deck.classList.contains('fold'));
   const menus = tiles.map((tile,i) => {
+    const labels = panelOptions[i];
     const label = document.createElement('label'), menu = document.createElement('select');
     label.textContent = 'Panel '+(i+1);
     for (const [key,title] of Object.entries(labels)) menu.add(new Option(title,key));
