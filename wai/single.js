@@ -54,7 +54,7 @@
   }
   el('stopRepeat').onclick=cancelRepeat;
   el('playNow').onclick=()=>jump(0);
-  el('tuneIn').addEventListener('click',cancelRepeat);
+  for(const link of replay.querySelectorAll('a')) link.addEventListener('click',cancelRepeat);
   function repeatAfterEnd(){
     if(!started || stopped || repeatTimer!==null || document.hidden) return;
     const seconds=15, until=performance.now()+seconds*1000;

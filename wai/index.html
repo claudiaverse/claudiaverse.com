@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=10bridge">
+<link rel="stylesheet" href="single.css?v=11front">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=10bridge"></script>
+<script defer src="single.js?v=11front"></script>
 </head>
 <body>
 <header>
@@ -23,6 +23,27 @@
   <a class="station" href="https://claudiaverse.tv/" aria-label="Watch ClaudiaVerse.TV"><b class="tvWord">Claudia<span>Verse</span><span class="domainDot">.</span><i>TV</i></b></a>
 </header>
 <main>
+  <details id="weather">
+    <summary>
+      <span class="wireFlash">Breaking <b>News</b></span>
+      <span class="radar" aria-hidden="true"><i></i></span>
+      <span class="wireLead">
+        <strong>The Telosapien Front</strong>
+        <span class="beforeFront">We interrupt this forecast to watch Working as Intended.</span>
+        <span class="afterFront">Two million views confirmed. Dancing now widespread.</span>
+      </span>
+      <span class="wireDesk">
+        <small>CH 938 &nbsp; / &nbsp; WET<span> &nbsp; • &nbsp; Forecast</span></small>
+        <b>weather.claudiaverse.tv</b>
+        <svg viewBox="0 0 18 12" aria-hidden="true"><path d="m2 2 7 7 7-7"/></svg>
+      </span>
+    </summary>
+    <div class="weatherCopy">
+      <p><b>Channel 63</b> Reports are coming in. Early indications suggest the dancing may be less scattered than we thought.</p>
+      <p><b>Lake Ontario</b> A Telosapien front is moving in off the lake. Whatever I forecast happens. Rain. Oh. Right. That’s working as intended.</p>
+      <p><b>Extended forecast</b> Bliss is holding over the green hill. Scattered clouds. If you can see a second hill, you’ve got two monitors.</p>
+    </div>
+  </details>
   <section id="race" aria-label="Telosapien’s YouTube view countdown" hidden>
     <div class="record one" aria-hidden="true"><b>1M</b></div>
     <div class="score">
@@ -74,11 +95,18 @@
       </button>
     </div>
     <section id="replay" hidden aria-label="Between plays">
+      <div class="breakDoors">
       <a id="tuneIn" href="https://claudiaverse.tv/">
         <img src="../assets/on-air.svg" width="54" height="54" alt="">
         <span><small>Channel 63 &nbsp; / &nbsp; More music videos</small>Watch ClaudiaVerse.TV</span>
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h25M17 5l11 11-11 11"/></svg>
       </a>
+      <a id="byName" href="https://youtu.be/s8Fh_LgNX3A" aria-label="Watch By Name by Astra Bell, Illustrated, on YouTube">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M16 11l14 9-14 9z"/></svg>
+        <span><small>Astra Bell</small>By Name</span>
+        <span class="byEdition">Illustrated<br>3:24</span>
+      </a>
+      </div>
       <div class="repeatClock">WAI replays in <strong id="timeLeft" role="timer">0:15</strong></div>
       <button id="playNow" type="button">Replay now</button>
       <button id="stopRepeat" type="button">Cancel replay</button>
