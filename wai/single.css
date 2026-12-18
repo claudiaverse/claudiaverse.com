@@ -16,15 +16,20 @@ button svg{width:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-line
 header,main,footer{width:min(94%,1310px);margin:auto}
 header,footer,.caption,.bar,.strip,.rail,.station,.actions,.brand{display:flex;align-items:center}
 header{padding:clamp(17px,3.3vh,40px) 0;gap:24px}
-.brand{font:italic 900 clamp(23px,2.45vw,34px)/1 Barlow,Arial,sans-serif;letter-spacing:-.03em}
+.brand,.station{font:italic 900 clamp(23px,2.45vw,34px)/1 Barlow,Arial,sans-serif;letter-spacing:-.03em;min-height:44px}
 .brand span,.caption p a{color:var(--ice)}
 .mark{display:flex;align-items:center;height:1em;gap:.082em;margin-right:.35em}
 .mark i{background:currentColor;width:.11em;border-radius:3px;height:48%;transform:skew(-9deg)}
 .mark i:nth-child(2){height:88%;background:var(--gold)}
 .mark i:nth-child(3){height:61%}.mark i:nth-child(4){height:100%}.mark i:last-child{height:34%;background:var(--gold)}
 .line{height:1px;flex:1;background:#adbaba42}
-.station{gap:8px;font-weight:700;font-size:15px;white-space:nowrap}
-.station span{color:var(--gold)}
+.station{white-space:nowrap;color:#fff6d8;margin-left:auto;padding-right:.07em}
+.tvWord{font:inherit;text-transform:uppercase;letter-spacing:-.045em}
+.tvWord span{color:#ff754b}
+.tvWord .domainDot{display:inline-block;overflow:hidden;width:.21em;height:.21em;border-radius:50%;margin:0 .095em 0 .035em;background:#34e8ff;color:transparent;vertical-align:baseline}
+@media(forced-colors:active){.tvWord .domainDot{background:LinkText;forced-color-adjust:none}}
+.tvWord i{display:inline-block;padding:.015em .16em .075em .08em;font:inherit;font-size:.82em;letter-spacing:-.015em;background:#34e8ff;color:#0b081b;transform:skew(-7deg);border-radius:.1em}
+.station:hover .tvWord,.station:focus-visible .tvWord{text-decoration:underline;text-underline-offset:.14em}
 #deck{--metal:#141b22;border:1px solid #53606b;background:linear-gradient(155deg,#2b363e 0,var(--metal) 24%,#10161b 78%,#1a2129);padding:0 12px 5px;border-radius:17px;box-shadow:0 20px 55px #0006,inset 0 1px #d6dfe540,inset 0 -3px #0006}
 .strip,.rail,.bar{gap:12px;min-height:49px;padding:4px 8px}
 .strip,.gauge div,#time,#status{font:700 12px/1.4 var(--mono);letter-spacing:.105em;text-transform:uppercase}
@@ -88,7 +93,7 @@ footer a{text-decoration:underline;text-underline-offset:3px}footer span{margin-
  .gauge{padding:8px}
 }
 @media(max-width:710px){
- header{gap:8px}.station{gap:5px;font-size:13px}.station img{width:21px}
+ header{gap:8px}
  #deck{border-radius:11px;padding:0 6px 4px}.strip,.rail,.bar{gap:7px;padding:4px;min-height:46px}
  .strip{font-size:10px}.strip button{padding:3px;font-size:13px}
  .vents{max-width:70px}.minor{display:none}
@@ -102,12 +107,12 @@ footer a{text-decoration:underline;text-underline-offset:3px}footer span{margin-
  footer{font-size:12px;gap:10px 13px}footer span{width:100%}
 }
 @media(max-width:390px){
- header .line,.station img,.vents{display:none}
+ .vents{display:none}
  header,.strip{justify-content:space-between}.strip button{margin-left:auto}
  #award a{font-size:9px}.station{margin-left:auto}
  .actions a,.actions button{font-size:12px;padding:6px 8px;gap:5px}
 }
-@media(max-width:350px){.station span,.lamp{display:none}.strip{letter-spacing:0}.brand{font-size:21px}}
+@media(max-width:350px){.lamp{display:none}.strip{letter-spacing:0}}
 .wide main{width:100%;max-width:none}
 .wide #deck{padding:0;border-radius:0;border-inline:none;background:#070b10}
 .large .strip{padding-inline:2vw}
@@ -268,6 +273,11 @@ progress::-moz-progress-bar{background:var(--ice)}
 body{background:#030409}
 header,main,footer{width:min(96%,1420px)}
 header{padding:14px 0;gap:16px}
+@media(max-width:480px){
+ header{gap:8px;padding:7px 0;justify-content:space-between}
+ header .line{display:none}
+ .brand,.station{font-size:min(6.6vw,25px)}
+}
 .line,.vents{height:12px;flex:1;max-width:none;border-radius:20px 0 0 20px;background:linear-gradient(90deg,var(--sky) 0 7%,transparent 7% 7.5%,var(--lilac) 7.5% 26%,transparent 26% 26.5%,var(--apricot) 26.5% 93%,transparent 93% 93.5%,var(--melon) 93.5%)}
 .line{height:8px;border-radius:0 20px 20px 0}
 #race{padding-bottom:6px;gap:clamp(12px,3vw,42px);row-gap:2px}
