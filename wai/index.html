@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=5">
+<link rel="stylesheet" href="single.css?v=6">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=4"></script>
+<script defer src="single.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -43,15 +43,21 @@
       <button id="size" type="button" aria-pressed="false" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg><span>Embiggen</span></button>
     </div>
     <div id="transport" role="group" aria-label="Playback controls" hidden>
-      <button id="sound" type="button" aria-label="Turn sound on">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/>
-          <path class="silent" d="m16 9 6 6m0-6-6 6"/>
-          <path class="audible" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
-        </svg>
-        <span id="audioState" aria-hidden="true">Muted</span>
-        <strong>Turn sound on</strong>
-      </button>
+      <div class="soundBar">
+        <a class="deckLink" href="https://deckwave.fm/" target="_blank" rel="noopener noreferrer" aria-label="DECKWAVE.FM (opens in a new tab)">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>DECKWAVE.FM
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+        <button id="sound" type="button" aria-label="Turn sound on">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/>
+            <path class="silent" d="m16 9 6 6m0-6-6 6"/>
+            <path class="audible" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+          </svg>
+          <span id="audioState" aria-hidden="true">Muted</span>
+          <strong>Turn sound on</strong>
+        </button>
+      </div>
       <button id="restart" type="button" aria-label="Restart video from the beginning">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>Restart
       </button>

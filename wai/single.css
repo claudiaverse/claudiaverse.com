@@ -183,20 +183,27 @@ progress::-moz-progress-bar{background:var(--ice)}
 #transport button:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #07151dcc}
 #transport button:disabled{opacity:.6;cursor:default}
 #transport svg{width:18px;height:18px;flex:none;stroke-linejoin:round;stroke-width:1.5}
-#transport #sound{background:#142d30;color:var(--ice);border-color:#467375;gap:12px}
-#transport #sound.attention{background:linear-gradient(115deg,#ffda8c,#ffac50);color:#1b140b;border-color:#ffe6b1;box-shadow:0 0 15px #ffb64623,inset 0 -2px #b5752d88}
+.soundBar{display:flex;gap:5px;min-height:50px;container-type:inline-size}
+.deckLink{display:flex;align-items:center;justify-content:center;flex:1;background:var(--register);color:#080813;border-radius:26px 7px 7px 26px;font:italic 900 clamp(17px,6.65cqw,30px)/1 Barlow,Arial,sans-serif;letter-spacing:-.025em;white-space:nowrap}
+.deckLink .mark i{background:currentColor}
+#transport .deckLink svg{width:.6em;height:.6em;stroke:currentColor;stroke-width:2;fill:none;margin-left:.4em}
+.deckLink:hover{color:black;filter:brightness(1.1)}
+#transport #sound{background:#14272e;color:#defbf9;border-color:#487175;gap:6px;border-radius:7px 26px 26px 7px;padding:6px clamp(10px,4cqw,19px)}
+#transport #sound svg{width:20px;height:20px;stroke-width:2}
+#transport #sound.attention{flex:1;gap:12px;border-radius:26px;background:linear-gradient(105deg,#ffdc88,#ff955a);color:#1b1008;border-color:#ffdfa4;box-shadow:0 0 0 2px #ff8048ae,0 0 16px #ff753952}
+#transport #sound.attention svg{width:25px;height:25px}
 #transport #sound:hover{filter:brightness(1.12)}
 #transport #sound:focus-visible{outline-color:white}
-#transport #sound svg{width:25px;height:25px;stroke-width:2}
-#sound strong{font-size:clamp(17px,1.6vw,21px);font-weight:900;letter-spacing:-.02em}
+#sound.attention strong{font-size:clamp(17px,5.75cqw,22px);font-weight:900;letter-spacing:-.02em}
+.sound-off .deckLink,#sound:not(.attention) #audioState{display:none}
 #audioState{font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;border-right:1px solid currentColor;padding-right:12px}
 #sound.attention .audible,#sound:not(.attention) .silent{display:none}
 .large #transport{padding-inline:2vw}
 .large #screen{width:min(100%,max(300px,calc((100dvh - 128px)*16/9)))}
 @media(max-width:780px){
  #transport{grid-template-columns:1fr 1fr 1.15fr;gap:6px;padding-bottom:10px}
- #transport #sound{grid-column:1/-1;min-height:54px}
- #sound strong{font-size:20px}
+ .soundBar{grid-column:1/-1;min-height:54px}
+ #transport #sound:not(.attention){font-size:15px}
  #transport button{min-height:46px;font-size:clamp(12px,3.35vw,15px);gap:6px;padding:6px 2px}
  #transport svg{width:15px;height:15px}
  .large #screen{width:min(100%,max(280px,calc((100dvh - 185px)*16/9)))}
@@ -205,9 +212,8 @@ progress::-moz-progress-bar{background:var(--ice)}
 }
 @media(max-width:370px){
  #transport button{font-size:11.5px;gap:4px}
- #transport #sound{gap:9px}
+ #transport #sound.attention{gap:9px}
  #transport svg{width:13px;height:13px}
- #sound strong{font-size:18px}
 }
 
 #replay{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;color:var(--gold);font-size:14px}
@@ -325,6 +331,23 @@ header{padding:14px 0;gap:16px}
  .bar #lock{order:-1}
 }
 @media(max-width:350px){.return i{width:22px}.origin{gap:2px;padding-inline:5px}}
+
+/* Standby keeps the picture, replies and controls legible. Never filter the iframe. */
+.sound-off #screen{--register:#465360}
+.sound-off .gauge,.sound-off .origin,.sound-off .return,.sound-off .vents{filter:saturate(.18) brightness(.78)}
+.sound-off .gauge canvas,.sound-off #trace,.sound-off #signal,.sound-off .return i{opacity:.38}
+.sound-off #answer,.sound-off #trace{filter:saturate(.25)}
+.sound-off .bar{--register:#a2b0b9;--lilac:#a2b0b9}
+.sound-off #status{color:var(--apricot)}
+@media(prefers-reduced-motion:no-preference){
+ .gauge,.origin,.return,.vents,#answer,#trace{transition:filter .22s ease-out}
+ .gauge canvas,#trace,#signal,.return i{transition:opacity .22s ease-out}
+ #transport #sound.attention{animation:soundCall 1.7s ease-in-out infinite}
+}
+@keyframes soundCall{
+ 0%,100%{box-shadow:0 0 0 0 #ff834966,0 0 7px #ff83493b}
+ 50%{box-shadow:0 0 0 3px #ff8349,0 0 22px #ff83499c,inset 0 0 20px #fff4ca8c}
+}
 
 .fanmail{display:flex;align-items:center;gap:16px;padding:16px clamp(14px,3vw,32px);margin:20px auto;background:#fff7e5;color:#112f3a;border-radius:6px;text-decoration:none;width:min(100%,760px)}
 .fanmail:hover{background:#ffedcb;color:#112f3a}

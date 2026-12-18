@@ -25,6 +25,8 @@
     const action=waiting?'Play with sound':silent?'Turn sound on':'Mute';
     if(sound.dataset.state!==state) {
       sound.dataset.state=state;
+      // Keep the player clock running. Quiet only the instrument presentation.
+      deck.classList.toggle('sound-off',waiting || silent);
       sound.classList.toggle('attention',waiting || silent);
       sound.setAttribute('aria-label',action);
       el('audioState').textContent=state;
@@ -173,7 +175,8 @@
     observer?.disconnect();clearTimeout(startTimer);cancelRepeat();transport.hidden=true;
     videoPaused=false; motion();
     clearTimeout(timer);
-    deck.classList.remove('meters');
+    deck.classList.remove('meters','sound-off');
+    sound.classList.remove('attention');
     document.querySelector('.instruments').hidden = true;
     tiles.forEach(g => g.hidden = true);
     notice.textContent = message;
@@ -501,7 +504,7 @@
         return unavailable('DECKWAVE.FM readings are unavailable for this version.');
       }
       state=player.getPlayerState();
-      label=({0:'Ended',1:'Synced',2:'Paused',3:'Buffering'})[state]||'Ready';
+      label=({0:'Ended',1:deck.classList.contains('sound-off')?'Muted':'Synced',2:'Paused',3:'Buffering'})[state]||'Ready';
       if ([1,2,3].includes(state)) {
         const now=player.getCurrentTime();
         if(Number.isFinite(now)) t=Math.max(0,Math.min(now,bank.duration-.001));
