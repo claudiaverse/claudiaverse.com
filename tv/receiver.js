@@ -20,6 +20,7 @@ let list=[],run=0,idx=-1,onAir=-1,previousStart=0,player,frame,ready=false,token
 const rows=[];
 let bank,active,filter='all',skipTimer,failures=0;
 const mainChannel=()=>active.n===63;
+const premium=c=>c.n===133&&c.hint==='@wickedai';
 const stamp=()=>Math.floor(Date.now()/1000);
 function slot(t=stamp()){
  const elapsed=((t-anchor/1000)%run+run)%run;
@@ -107,6 +108,7 @@ function attach(){
  }});
 }
 function start(i,at=0,skipped=0){
+ if(premium(active))el('feature133').querySelector('.club-play').textContent='View guide ↓';
  el('bell-direct').hidden=false;
  clear();failures=skipped;idx=(i+list.length)%list.length;
  const x=list[idx];
@@ -128,6 +130,7 @@ function start(i,at=0,skipped=0){
  attach();
 }
 function stop(){
+ el('feature133').querySelector('.club-play').textContent='▶ Tune in';
  clear();idx=-1;el('screen').hidden=el('off').hidden=el('return').hidden=true;el('cover').hidden=false;
  el('bell-direct').hidden=mainChannel();paintIdle();intro();showNow();el('start').focus({preventScroll:true});
 }
@@ -141,6 +144,7 @@ const intermissions={
 const breakRows=[];
 let inGap=false,inBreak=false,enabled=true,breakTimer,voiceBus,context,opening,advance=null;
 function afterFilm(i){
+ if(premium(active))return '';
  if(mainChannel())return ({2:'id',5:'coffee',9:'shirt',14:'id',17:'id'})[i+1]||'';
  if(i===0)return 'id';
  if((i+1)%3!==0)return '';
@@ -265,6 +269,7 @@ function setupSpots(){
   if(hash!=='#breaks'&&hash!=='#channels')return;
   history.replaceState(null,'',location.pathname+location.search);
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  if(hash==='#breaks'&&premium(active))return;
   el(hash==='#breaks'?'spotMenu':'browse').click();
  }
  window.addEventListener('hashchange',followShortcut);
@@ -290,11 +295,17 @@ const node=(tag,str,cls)=>{
 const count=(n,noun)=>n+' '+noun+(n===1?'':'s');
 const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 function intro(){
+ if(premium(active))return notice('Premium · No station breaks. YouTube may still show ads.');
  notice(mainChannel()?'Start the set from the top, or drop in on the Toronto schedule.':'Pick a film or start the channel. The programme repeats after the last film.');
 }
 function selectChannel(c,play=false,i=0){
  if(play&&!switching)return manual(()=>selectChannel(c,true,i));
  clear();active=c;idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
+ const featured=premium(c);
+ document.querySelector('.spotsBar').hidden=featured;
+ document.body.classList.toggle('on133',featured);
+ el('feature133').setAttribute('aria-pressed',String(featured));
+ el('feature133').querySelector('.club-play').textContent='▶ Tune in';
  list=c.shows;rows.length=0;breakRows.length=0;inGap=false;
  const g=el('guide');g.replaceChildren();let group;
  for(const [j,x] of list.entries()){
@@ -323,7 +334,7 @@ function selectChannel(c,play=false,i=0){
  el('cover').querySelector('img').hidden=!mainChannel();
  const s=el('slate');s.hidden=mainChannel();s.style.setProperty('--hue',c.n*37%360);
  s.querySelector('small').textContent='CH '+c.n+'   /   '+c.kind.toUpperCase()+'   /   '+count(list.length,'FILM');
- s.querySelector('strong').textContent=c.name;s.querySelector('p').textContent=c.hint;
+ s.querySelector('strong').textContent=c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':c.hint;
  el('bell-direct').hidden=mainChannel();
  el('presets').scrollLeft=0;
  for(const b of el('presets').querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',String(+b.dataset.n===c.n));
@@ -350,7 +361,8 @@ function draw(){
  const container=el('cards');container.replaceChildren();container.scrollTop=0;
  for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
  const groups=bank.filter(c=>filter==='all'||c.kind===filter);
- const matched=groups.filter(c=>!term||normalize(c.name+' '+c.hint).includes(term)||term===String(c.n)||term==='ch'+c.n);
+ const matched=groups.filter(c=>!term||normalize(c.name+' '+c.hint+(premium(c)?' Half Million Club 500K Premium':'')).includes(term)||term===String(c.n)||term==='ch'+c.n);
+ matched.sort((a,b)=>Number(premium(b))-Number(premium(a)));
  const found=new Map();
  function open(c,i){
   el('directory').close();selectChannel(c,true,i);el('channel').focus({preventScroll:true});reveal();
@@ -366,7 +378,8 @@ function draw(){
   const b=node('button','','tile '+c.kind);
   const a=node('div','','tileTop');
   a.append(node('b','CH '+c.n),node('span',count(c.shows.length,'film')+'   ▶'));
-  b.append(a,node('strong',c.name),node('small',c.hint));
+  if(premium(c))b.classList.add('club-tile');
+  b.append(a,node('strong',c.name),node('small',premium(c)?'Premium · Half Million Club':c.hint));
   if(c===active)b.setAttribute('aria-current','true');
   b.onclick=()=>open(c,0);container.append(b);
  }
@@ -381,7 +394,7 @@ function draw(){
  if(!matched.length&&!found.size)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
 async function init(){
- const [res,channels]=await Promise.all([fetch('schedule.json'),fetch('channels.json')]);
+ const [res,channels]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=club1')]);
  if(!channels.ok)throw Error('Channels unavailable');
  const lineup=await channels.json();
  if(!res.ok)throw Error('Schedule unavailable');
@@ -390,7 +403,16 @@ async function init(){
  bank=[{n:63,kind:'feature',name:'Channel 63',hint:'The house set · Toronto time',shows:data},...lineup];
  if(!bank.every(c=>c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');
  el('total').textContent=String(bank.length);
- for(const c of [bank[0],bank.find(c=>c.n===70),bank.find(c=>c.hint==='@astrablueai'),bank.find(c=>c.n===77),bank.find(c=>c.name==='WickedAI')].filter(Boolean)){
+ const star=bank.find(premium);
+ if(star){
+  document.querySelector('.club').hidden=false;
+  el('feature133').onclick=()=>{
+   if(active!==star||idx<0){selectChannel(star,true);return}
+   const guide=el('guide');
+   guide.focus({preventScroll:true});guide.scrollIntoView({block:'nearest'});
+  };
+ }
+ for(const c of [bank[0],bank.find(c=>c.n===70),bank.find(c=>c.hint==='@astrablueai'),bank.find(c=>c.n===77)].filter(Boolean)){
   const b=node('button');b.dataset.n=c.n;
   b.append(node('b',c.n),document.createTextNode(c.n===63?'House':c.name));
   b.onclick=()=>selectChannel(c,true);el('presets').append(b);
