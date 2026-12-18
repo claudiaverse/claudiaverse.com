@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Working as Intended — Telosapien · Deckwave FM</title>
-<meta name="description" content="Play Telosapien’s official original video with Deckwave meters that follow the music, presented by Channel 63.">
+<title>Working as Intended — Telosapien · DECKWAVE.FM</title>
+<meta name="description" content="Play Telosapien’s official original video with DECKWAVE.FM meters that follow the music, presented by Channel 63.">
 <meta property="og:title" content="Working as Intended — Telosapien">
-<meta property="og:description" content="The official original video surrounded by Deckwave instruments. A Channel 63 single.">
+<meta property="og:description" content="The official original video surrounded by DECKWAVE.FM instruments. A Channel 63 single.">
 <meta property="og:url" content="https://claudiaverse.com/wai/">
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=3">
+<link rel="stylesheet" href="single.css?v=4">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=3"></script>
+<script defer src="single.js?v=4"></script>
 </head>
 <body>
 <header>
-  <a class="brand" href="https://deckwave.fm/" aria-label="Deckwave FM"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>DECKWAVE<span>.FM</span></a>
+  <a class="brand" href="https://deckwave.fm/" aria-label="DECKWAVE.FM"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>DECKWAVE<span>.FM</span></a>
   <div class="line"></div>
   <a class="station" href="/tv/"><img src="../assets/on-air.svg" width="26" height="26" alt="">ClaudiaVerse TV <span aria-hidden="true">↗</span></a>
 </header>
@@ -34,10 +34,10 @@
     <div class="record two" aria-hidden="true"><b>2M</b></div>
     <button id="spin" type="button">Pause records</button>
   </section>
-  <section id="deck" aria-label="Deckwave video player">
+  <section id="deck" aria-label="DECKWAVE.FM video player">
     <div class="strip">
       <span class="lamp"></span>
-      <span>Channel 63</span><span class="minor"> / Video single</span>
+      <span><span class="desktopName">Channel 63</span><span class="mobileName">Working as Intended</span></span><span class="minor"> / Working as Intended</span>
       <span id="award" hidden><a href="/platinum/#telosapien">Double Platinum ↗</a></span>
       <div class="vents" aria-hidden="true"></div>
       <button id="size" type="button" aria-pressed="false" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg><span>Embiggen</span></button>
@@ -90,13 +90,18 @@
       <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
       <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
       <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
+      <aside id="transmission" aria-label="Original DECKWAVE.FM commentary">
+        <div class="origin"><span>Console reply</span><span id="respondent">ASTRA</span></div>
+        <div id="answer"><span id="lead"></span><strong id="hit"></strong><span id="tail"></span></div>
+        <div class="return" aria-hidden="true"><span id="directive"></span><i id="port"></i><i id="starboard"></i></div>
+      </aside>
     </div>
     <div class="instruments" hidden>
       <div class="rail"><span id="status">Preview</span><canvas id="trace" aria-label="Track peaks and playback position"></canvas><span id="time"></span>
         <button id="fold" type="button" aria-expanded="true" aria-controls="rack">Hide panels</button>
       </div>
       <div class="bar">
-        <span class="hint">Choose your four instruments</span>
+        <button id="replySwitch" type="button" aria-controls="transmission" aria-pressed="true">Console replies</button>
         <button id="lock" type="button" aria-expanded="false" aria-controls="panelChoices">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="4" y="10.5" width="16" height="11" rx="2"/><path d="M12 15v3"/></svg>
           <span>Unlock DECKWAVE.FM panels</span>
@@ -116,6 +121,11 @@
     </div>
   </div>
   <p id="method" hidden>Channel 63 counts views of Telosapien’s original upload. One record per million. We check YouTube hourly and refresh the count here automatically.</p>
+  <details id="log" hidden>
+    <summary>Read ASTRA’s replies</summary>
+    <p>Claudia sings. The console talks back. These are original responses from DECKWAVE.FM, separate from Telosapien’s lyrics. The two bars on the right follow the recording’s stereo peaks. The frame follows its tone.</p>
+    <ol></ol>
+  </details>
 </main>
-<footer><span>Claudia created by <a href="https://claudia.gallery/">anabology</a>.</span><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/wai">Player source</a><a href="../assets/deckwave/NOTICE.txt">Credits</a><a href="../assets/deckwave/LICENSE.txt">AGPL</a></footer>
+<footer><span>Claudia created by <a href="https://claudia.gallery/">anabology</a>.</span><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/wai">Player source</a><span>Console inspired by Michael Okuda’s LCARS.</span><a href="../assets/deckwave/NOTICE.txt">Credits</a><a href="../assets/deckwave/LICENSE.txt">AGPL</a></footer>
 </body></html>

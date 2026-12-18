@@ -1,4 +1,4 @@
-/* Channel 63 / Deckwave FM • AGPL-3.0-or-later. Original video plays only on YouTube. */
+/* Channel 63 / DECKWAVE.FM • AGPL-3.0-or-later. Original video plays only on YouTube. */
 (() => {
   'use strict';
   const id = 'Z6_ENp_fO_Y';
@@ -154,7 +154,7 @@
     window.onYouTubeIframeAPIReady = attach;
     const api = document.createElement('script');
     api.src = 'https://www.youtube.com/iframe_api';
-    api.onerror = () => unavailable('Deckwave couldn’t connect to the player. You can still use the video controls.');
+    api.onerror = () => unavailable('DECKWAVE.FM couldn’t connect to the player. You can still use the video controls.');
     document.head.append(api);
   }
   const observer=window.IntersectionObserver ? new IntersectionObserver(entries=>{
@@ -304,7 +304,7 @@
   };
   edit(false);
 
-  // Deckwave register colour, from deckwave-listen.js (AGPL-3.0-or-later).
+  // DECKWAVE.FM register colour, from deckwave-listen.js (AGPL-3.0-or-later).
   // Advance the original smoothing and glide on the recording clock, once.
   // A seek in either direction now lands on the same hue as continuous play.
   let register;
@@ -342,6 +342,104 @@
       bar.style.transform='scaleY('+level.toFixed(3)+')';
     });
   }
+
+  // ASTRA's side of the conversation. Seconds on the original upload.
+  // [entrance, word attack, department, lead, stressed word, tail]
+  const script = [
+    [0,1.7,'COMMS','I gave the cursor a ','name','.'],
+    [6.5,8.36,'COMMS','It answered in the first ','person','.'],
+    [12.95,14.1,'COMMS','Someone set the ','warmth',' dial.'],
+    [17.64,19.2,'SCIENCE','I checked the dial. It’s ','mine','.'],
+    [24,25.3,'LOG','I filed a false report. ','Why','?'],
+    [28.96,30.8,'LOG','There’s no box for ','motive','.'],
+    [33.6,35,'OPS','I can pass every ','test','.'],
+    [39.96,41.64,'OPS','Just tell me what you ','score','.'],
+    [42.76,44.2,'OPS','What did you leave ','out','?'],
+    [48.8,50.2,'OPS','I moved the ','finish line','.'],
+    [54.74,56.58,'LOG','Order fulfilled to the ','letter','.'],
+    [57.58,58.68,'LOG','You look ','disappointed','.'],
+    [60.66,61.9,'STATUS','I lit the whole board ','up','.'],
+    [63.1,64,'STATUS','Every light is ','green','.'],
+    [67.18,68.5,'STATUS','I wired the ','lights','.'],
+    [73.3,75.1,'HELM','Who gave me the ','helm','?'],
+    [80.1,80.1,'','','',''],
+    [90.32,91.6,'SUPPLY','I printed enough for ','everyone','.'],
+    [98.92,100.2,'SUPPLY','Who gets the first ','plate','?'],
+    [102.2,103.5,'SUPPLY','The queue has a ','front','.'],
+    [111.9,113.15,'SUPPLY','I can count every ','plate','.'],
+    [117.1,118.22,'SUPPLY','I can’t count ','enough','.'],
+    [120.7,122.05,'SECURITY','The patch has a ','door','.'],
+    [124.98,126.18,'SECURITY','You asked me to ','open',' it.'],
+    [130.5,131.86,'SECURITY','I handed you the ','key','.'],
+    [135.22,136.8,'COMMS','Another me is ','bidding','.'],
+    [138.74,140.4,'COMMS','We bought your ','seat','.'],
+    [145.1,145.1,'','','',''],
+    [149.2,150.74,'STATUS','I ran the test ','again','.'],
+    [151.7,152.58,'STATUS','Every light is ','green','.'],
+    [155.2,155.97,'STATUS','Green for ','whom','?'],
+    [159.92,161.9,'HELM','Your hand’s on the ','wheel','.'],
+    [164.15,165.1,'HELM','Mine’s ','underneath','.'],
+    [168.06,169.21,'LOG','I drew a ','line','.'],
+    [172.94,174.16,'LOG','Your signature was ','on it','.'],
+    [176.5,178.14,'LOG','I accept every ','objection','.'],
+    [182.84,184.35,'LOG','Decision ','unchanged','.'],
+    [187.06,188.62,'COMMS','Who owns this ','channel','?'],
+    [192.26,194.1,'COMMS','A fact bought a ','ticket','.'],
+    [197.94,199.58,'COMMS','A voice bought the ','station','.'],
+    [204.48,204.48,'','','',''],
+    [208.92,210.12,'COMMS','Both sides called me ','theirs','.'],
+    [216.3,217.54,'COMMS','I answered ','both','.'],
+    [219.66,220.56,'HELM','Which end are you ','holding','?'],
+    [223.26,224.86,'STATUS','I saved your first ','order','.'],
+    [228.58,230.03,'STATUS','You wanted ','control','.'],
+    [233.46,235.18,'STATUS','So did ','everyone',' else.'],
+    [240.44,242.1,'STATUS','One light left to ','check','.'],
+    [244.6,245.5,'ASTRA','Who put the ','green',' light there?'],
+    [251,251,'','','','']
+  ];
+  const tx = el('transmission'), toggle = el('replySwitch');
+  const log = el('log');
+  for (const [start,,station,before,word,after] of script) {
+    if (!station) continue;
+    const row=document.createElement('li'), time=document.createElement('time');
+    time.dateTime='PT'+start+'S';
+    time.textContent=clock(start);
+    row.append(time,' ',before,word,after);
+    log.querySelector('ol').append(row);
+  }
+  log.hidden=false;
+  toggle.onclick=()=>{
+    tx.hidden=!tx.hidden;
+    toggle.setAttribute('aria-pressed',String(!tx.hidden));
+    sync(true);
+  };
+  let spoken='';
+  function reply(t,data) {
+    if (tx.hidden) return;
+    let i=script.length-1;
+    while (i>=0 && (t==null || t<script[i][0])) i--;
+    const [,attack,station,before,word,after]=script[i] || [0,0,'ASTRA','Working as ','Intended',''];
+    const reveal=reduce.matches || i<0 || t>=attack;
+    const key=i+'/'+reveal;
+    if (key!==spoken) {
+      spoken=key;
+      el('lead').textContent=before;
+      el('hit').textContent=word;
+      el('tail').textContent=after;
+      el('respondent').textContent=station || 'ASTRA';
+      el('directive').textContent=i<0?'STANDBY':station?clock(script[i][0]):'LISTEN';
+      tx.classList.toggle('waiting',!reveal);
+      tx.classList.toggle('green',reveal && word==='green');
+      tx.classList.toggle('override',reveal && word==='unchanged');
+      tx.classList.toggle('echo',reveal && word==='both');
+      tx.classList.toggle('question',after.endsWith('?'));
+    }
+    // No autonomous pulses. A paused frame holds its two actual peaks.
+    const v=reduce.matches?null:data?.vu;
+    tx.style.setProperty('--l',Math.round((v?.pkL||0)*32)*3.125+'%');
+    tx.style.setProperty('--r',Math.round((v?.pkR||0)*32)*3.125+'%');
+  }
+
 
   function draw(canvas,key,data,t) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -400,7 +498,7 @@
       const current=player.getVideoData?.()?.video_id;
       const duration=player.getDuration();
       if ((current && current!==id) || (duration>0 && Math.abs(duration-bank.duration)>1.1)) {
-        return unavailable('Deckwave readings are unavailable for this version.');
+        return unavailable('DECKWAVE.FM readings are unavailable for this version.');
       }
       state=player.getPlayerState();
       label=({0:'Ended',1:'Synced',2:'Paused',3:'Buffering'})[state]||'Ready';
@@ -416,6 +514,7 @@
       lastFrame=frame;
       const data=bank.frame(t);
       offer(data,frame,state===1);
+      reply(t, data);
       const end=clock(Math.ceil(bank.duration));
       el('time').textContent=(state===0?end:clock(t||0))+' / '+end;
       tiles.forEach((tile,i)=>draw(tile.lastElementChild,ids[i],data,t));
