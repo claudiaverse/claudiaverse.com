@@ -1113,7 +1113,8 @@
   const rightSigns=[tvSign,sockets[1].querySelector('.station')];
   const edges=[1,5,14,45,135,240];
   const floors=[120,125,80,60,48], ceilings=[221,203,163,138,128];
-  const stems=leftSigns.map(sign=>Array.from(sign.querySelectorAll('.mark i')));
+  const deckLink=deck.querySelector('.deckLink');
+  const stems=[...leftSigns,deckLink].map(sign=>Array.from(sign.querySelectorAll('.mark i')));
   // News desk. The sweep follows song time, the radial trace reads the eight
   // bands, and each half of the desk takes its own channel from the same frame.
   const news=el('weather'), scope=el('frontScope');
@@ -1170,7 +1171,9 @@
       const height=live?(13+level*87).toFixed(1)+'%':'';
       stems[0][j].style.height=height;
       if(!sockets[0].hidden) stems[1][j].style.height=height;
+      stems[2][j].style.height=height;
     }
+    deckLink.style.setProperty('--bass',bass.toFixed(3));
     const power=live?ramp((data.vu.L+data.vu.R-1.10)*2.05):0;
     for(let i=0;i<2;i++){
       if(!i || !sockets[0].hidden) {
