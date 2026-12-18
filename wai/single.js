@@ -493,9 +493,115 @@
     manualStop=!(manualStop||videoPaused);
     videoPaused=false;
     motion();
+    if(received) sync(true);
   };
   reduce.addEventListener('change',()=>{ manualStop=reduce.matches; motion(); });
   function number(value){return value.toLocaleString('en-US');}
+  // A confirmed second record earns a front-row ticket. The counter and
+  // plaque remain independent. No amount of replay progress can issue one.
+  const audience=el('audience'), marquee=el('marquee');
+  const ticket=race.querySelector('.ticket');
+  const call=race.querySelector('.comet');
+  let received=false, waitingForSound=false, liveCue=null;
+  function admit(hit) {
+    const on=hit && !bell;
+    if(on===received) return;
+    received=on;
+    liveCue=null;
+    waitingForSound=on;
+    race.classList.toggle('admit',on);
+    ticket.querySelector('.house').hidden=ticket.querySelector('.stub').hidden=!on;
+    if(!on) ovation(null,-1,null);
+    sync(true);
+  }
+
+  // Banks of house lights rise in the same eight bands as Claudia's star.
+  // The two sides follow their own stereo levels. Idle seats are just ink.
+  function houseLights(row,age) {
+    const c=audience.getContext('2d');
+    const w=audience.width, h=audience.height;
+    c.clearRect(0,0,w,h);
+    for(let side=0;side<2;side++) {
+      c.save();
+      if(side) { c.translate(w,0); c.scale(-1,1); }
+      for(let i=0;i<8;i++) {
+        const energy=row?ramp(row[i+6]*row[side+3]*2.1):0;
+        const wave=row?ramp(1-Math.abs(age-(side?7-i:i)*.075)/.45):0;
+        const x=i*22+7;
+        for(let j=0;j<7;j++) {
+          const hot=j<Math.round(energy*7);
+          c.fillStyle=hot?(wave>.25?'#fff7dd':j<3?'#7cf3ec':j<5?'#ffbe81':'#ff8766'):'#29374b';
+          c.fillRect(x,h-17-13*j+(7-i)*.7,18,8);
+        }
+      }
+      c.restore();
+    }
+  }
+
+  // The original's low end enters at 2.36 s. For a mid-song confirmation
+  // find a local bass attack for the catch. Nothing is added to the audio.
+  function catchTime(t) {
+    let best=0, at=t+2.36;
+    const start=Math.ceil(t*25);
+    for(let i=start+43;i<=start+70 && i<historyRows.length;i++) {
+      if(historyRows[i][5]>best) { best=historyRows[i][5]; at=i/25; }
+    }
+    return at;
+  }
+  function ovation(t,state,data) {
+    const now=state===0 && started?bank.duration:t;
+    const playing=received && started && !stopped && now!=null && !deck.classList.contains('sound-off');
+    const row=playing && data && !reduce.matches && !manualStop?historyRows[Math.floor(now*25)]:null;
+    if(now!=null && now<.4 && state===1) liveCue=null;
+    if(waitingForSound && row && state===1) {
+      waitingForSound=false;
+      if(now>1 && now<248) liveCue={from:now,at:catchTime(now)};
+    }
+    const from=liveCue && now>=liveCue.from?liveCue.from:0;
+    const arrival=from?liveCue.at:2.36;
+    const age=now-arrival;
+    const early=!!row && now<251 && age<3.1;
+    const ticketTime=playing && now>=140.4 && now<145.1;
+    tx.classList.toggle('admitted',ticketTime);
+    // The lamp gets the downbeat to itself. Then let the room show where it is.
+    const home=playing && now>=266.32;
+    const reveal=home?(reduce.matches?1:ramp((now-266.48)/.38)):0;
+    const message=home?'I saved you a seat.':ticketTime?'Seat 63 is yours.':'Two million views';
+    if(marquee.textContent!==message) marquee.textContent=message;
+    if(received) houseLights(now<251?row:null,age);
+    race.classList.toggle('reserved',ticketTime||home);
+    const flight=early && age<.44;
+    if(!flight && !call.hidden) call.removeAttribute('style');
+    if(call.hidden===flight) call.hidden=!flight;
+    if(flight) {
+      const p=ramp((now-from)/(arrival-from));
+      call.style.left=(100*p).toFixed(2)+'%';
+      call.style.opacity=(ramp(p*6)*ramp(1-age/.44)).toFixed(3);
+      call.style.setProperty('--turn',(p*270).toFixed(1)+'deg');
+    }
+    const returnWave=!!row && now>=140.4 && now<143.4;
+    const salute=early || returnWave;
+    if(salute || deck.classList.contains('salute')) {
+      // The second disc answers first. Answer across the top, then come back along the floor.
+      const elapsed=returnWave?now-140.4:age;
+      tiles.forEach((tile,i)=>{
+        const delay=[.29,0,.58,.87][i];
+        const beat=salute?ramp((elapsed-delay)/.21)*ramp((delay+2.15-elapsed)/1.34):0;
+        const light=beat && row?beat*ramp(row[3+i%2]*1.1+row[i+6]*.38):0;
+        if(salute) tile.style.setProperty('--cheer',light.toFixed(3));
+        else tile.style.removeProperty('--cheer');
+      });
+    }
+    deck.classList.toggle('salute',salute);
+    const bloom=early && age>=0 && age<2.5;
+    if(bloom) race.style.setProperty('--bloom',(ramp(age/.16)*ramp((2.5-age)/2.1)*row[0]).toFixed(3));
+    else if(race.classList.contains('catch')) race.style.removeProperty('--bloom');
+    race.classList.toggle('catch',bloom);
+    deck.classList.toggle('seated',home);
+    if(home) deck.style.setProperty('--seat',reveal.toFixed(3));
+    else deck.style.removeProperty('--seat');
+  }
+
   function reading(row) {
     const at=Date.parse(row.utc);
     if (row.id!==id || row.channel!=='UCuGsK1xCq4F_tItoW8-CkZQ' ||
@@ -520,9 +626,11 @@
     el('total').textContent=number(row.views)+' views';
     el('stamp').textContent='Checked '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC',hourCycle:'h23'}).format(new Date(at))+' UTC';
     race.classList.toggle('earned',hit);
-    if(hit) el('method').textContent='Channel 63 celebrates two million views on Telosapien’s original upload. Each disc marks one million views. This is a ClaudiaVerse fan award.';
+    el('countMethod').hidden=hit;
+    el('recordMethod').textContent=hit?'Channel 63 celebrates two million views on Telosapien’s original upload. Each disc marks one million views. This is a ClaudiaVerse fan award.':'';
     motion();
     race.hidden=el('method').hidden=false;
+    admit(hit);
   }
   async function refresh() {
     if(document.hidden || checking || finished) return;
@@ -972,7 +1080,28 @@
       role.textContent=i?'Some inference by':'Audio display';
       slot.append(role,sign);
     }
+    if(i===2){
+      const stub=document.createElement('span');
+      stub.className='stubEnd';
+      stub.innerHTML='<em>ASTRA &nbsp; / &nbsp; 2M</em><b>I saved you<br>a seat.</b>';
+      slot.append(stub);
+    }
     if(i===3){
+      // Leave the centre unpainted for the real last lamp.
+      slot.insertAdjacentHTML('beforeend',`
+        <svg class="frontRow" viewBox="0 0 200 114" fill="none" aria-hidden="true">
+          <g stroke="#42546a" stroke-width="2.2">
+            <path id="chair" d="M10 70V42Q10 34 18 34H30Q38 34 38 42V70M5 59V73Q5 79 11 79H37Q43 79 43 73V59M12 79V86M36 79V86M10 69H38"/>
+            <use href="#chair" x="152"/>
+          </g>
+          <path d="M74 76V36Q74 25 85 25H115Q126 25 126 36V76M66 53V79Q66 87 74 87H126Q134 87 134 79V53M79 87V95M121 87V95M74 75H126" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+          <g font-size="14" font-weight="bold" text-anchor="middle" font-family="Consolas,monospace">
+            <text x="100" y="15" fill="currentColor" letter-spacing="2">FRONT ROW</text>
+            <text x="100" y="111" fill="currentColor">63</text>
+            <text x="24" y="105" fill="#92a2b5">62</text>
+            <text x="176" y="105" fill="#92a2b5">64</text>
+          </g>
+        </svg>`);
       const lamp=document.createElement('i');
       lamp.className='lastLamp';
       slot.append(lamp);
@@ -1029,6 +1158,7 @@
     const quiet=deck.classList.contains('sound-off');
     const live=data && !quiet && !reduce.matches && [1,2,3].includes(state);
     bulletin(data,t,live);
+    if(received) ovation(t,state,data);
     header.classList.toggle('quiet',quiet);
     let bass=0;
     for(let j=0;j<5;j++){

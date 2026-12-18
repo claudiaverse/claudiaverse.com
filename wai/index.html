@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=16groove">
+<link rel="stylesheet" href="single.css?v=17encore">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=16groove"></script>
+<script defer src="single.js?v=17encore"></script>
 </head>
 <body>
 <header>
@@ -48,7 +48,14 @@
   <section id="race" aria-label="Telosapien’s YouTube view countdown" hidden>
     <div class="record one" aria-hidden="true"><b>1M</b></div>
     <div class="score">
-      <div class="kicker">Telosapien <span> / </span> <span id="edition">Road to Double Platinum</span></div>
+      <div class="ticket">
+        <div class="kicker">Telosapien <span> / </span> <span id="edition">Road to Double Platinum</span></div>
+        <div class="house" hidden>
+          <canvas id="audience" width="960" height="104" aria-hidden="true"></canvas>
+          <strong id="marquee">Two million views</strong>
+        </div>
+        <span class="stub" hidden>Front row<b>Seat 63</b></span>
+      </div>
       <div id="climb">
         <span id="phase">Checked</span>
         <strong id="odometer"></strong>
@@ -57,6 +64,7 @@
       <div class="groove">
         <progress id="progress" aria-label="Views from the first million to the second" max="1000000"></progress>
         <i aria-hidden="true"></i>
+        <span class="comet" aria-hidden="true" hidden></span>
       </div>
       <div class="ticks" aria-hidden="true"><span>1.25M</span><span>1.50M</span><span>1.75M</span></div>
       <div class="readings">
@@ -210,7 +218,7 @@
     <span><small>Astra Bell to Claudia &nbsp; / &nbsp; Fan mail</small><strong>You left your star.</strong></span>
     <span aria-hidden="true">&#8594;</span>
   </a>
-  <p id="method" hidden>Channel 63 checks Telosapien’s original YouTube upload every five minutes. Between checks, the meter estimates views from the recent pace. Only confirmed views start the second record. <span id="spread"></span></p>
+  <p id="method" hidden><span id="countMethod">Channel 63 checks Telosapien’s original YouTube upload every five minutes. Between checks, the meter estimates views from the recent pace. Only confirmed views start the second record. <span id="spread"></span></span><span role="status" id="recordMethod"></span></p>
   <details id="historyKey">
     <summary>How the records count</summary>
     <p>The cyan line follows the second million views of <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" target="_blank" rel="noopener noreferrer">Telosapien’s original upload</a>. During the song, Replay compresses that journey into the running time. The ≈ count and UTC dates are estimates between snapshots. Seek to revisit a day. Pause records to see the checked total.</p>

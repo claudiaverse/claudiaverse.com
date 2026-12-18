@@ -725,3 +725,93 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
  #forecastLog summary{padding-right:40px}
  #forecastLog .historyHead,#bulletins li{margin:0}
 }
+
+/* The ticket lives in the old title row. Its stub turns up in the empty
+   socket at the end. Neither touches the video or the replay scale. */
+.ticket{display:contents}
+#race.admit .ticket{
+  grid-area:1/1/2/-1;display:grid;grid-template-columns:22% 1fr 22%;align-items:center;
+  margin:8px 0 6px;min-height:clamp(50px,5.2vw,72px);color:#110e1b;
+  border-radius:24px 5px 5px 7px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(110deg,#ffe4b3,#ffae76 26%,#fb9f70 70%,#ffdc98);
+  mask:radial-gradient(circle at 78% 0,transparent 5px,black 6px) top/100% 51% no-repeat,
+       radial-gradient(circle at 78% 100%,transparent 5px,black 6px) bottom/100% 51% no-repeat
+}
+#race.admit .kicker,.stub{
+  grid-column:auto;display:grid;gap:3px;line-height:1.1;color:#241221;
+  font:bold clamp(10px,1.16vw,14px)/1.1 var(--mono);letter-spacing:.045em;text-transform:uppercase;
+  text-align:center
+}
+#race.admit .kicker span:first-child{display:none}
+#race.admit #edition,.stub b{font:400 clamp(14px,1.76vw,22px)/1.08 var(--face);letter-spacing:.02em}
+#race.admit #marquee{max-width:61%;text-wrap:balance}
+.stub{align-self:stretch;align-content:center;border-left:2px dashed #432c35a1}
+.house{
+  position:relative;background:#0b0d1d;align-self:stretch;display:grid;place-items:center;
+  margin:3px 4px 3px 0;isolation:isolate;overflow:hidden
+}
+#audience{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#marquee{
+  color:#fff1d5;text-transform:uppercase;text-align:center;letter-spacing:.02em;
+  font:400 clamp(19px,2.4vw,32px)/1.1 var(--face);text-shadow:0 2px 10px #ff97565e
+}
+#race.reserved .ticket{background:linear-gradient(115deg,#ffe3b3 21%,#70fba1 76%)}
+#race.reserved #marquee{color:#88ffb0}
+#transmission.admitted #hit[data-move=crowd]{
+  line-height:1.12;background:linear-gradient(105deg,#ffe4b3,#8bffb7);
+  color:#080b14;padding:0 .35em;margin-left:.12em;text-shadow:none;
+  mask:radial-gradient(circle at 0 50%,transparent .1em,black .12em) left/51% 100% no-repeat,
+       radial-gradient(circle at 100% 50%,transparent .1em,black .12em) right/51% 100% no-repeat
+}
+#race.admit .record{outline:1px solid var(--accent);outline-offset:2px}
+#race.admit .record.two{box-shadow:0 0 20px #ffb55266}
+#race.admit.catch .record.two{box-shadow:0 0 calc(22px + 35px * var(--bloom)) #ffad4499,0 0 0 calc(2px + 8px * var(--bloom)) #ffcf8b66}
+#race.admit .two b{background:var(--gold);color:#22162a;box-shadow:0 0 0 3px #090b15}
+#race.admit .kicker{padding:5px 3px}
+.comet{
+  position:absolute;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+  width:clamp(26px,3.4vw,44px);aspect-ratio:1;filter:drop-shadow(0 0 5px #ff8c31)
+}
+.comet::before,.comet::after{content:"";position:absolute;inset:0}
+.comet::before{
+  background:linear-gradient(50deg,#ff9d5d,#fff1b3 60%,#fff);
+  clip-path:polygon(50% 0,56% 35%,85% 15%,65% 44%,100% 50%,65% 56%,85% 85%,56% 65%,50% 100%,44% 65%,15% 85%,35% 56%,0 50%,35% 44%,15% 15%,44% 35%);
+  transform:rotate(var(--turn))
+}
+.comet::after{inset:40%;background:#1c1023;border-radius:50%}
+#deck.salute:not(.lit):not(.sound-off) .gauge:not(.retire){
+  --applause:color-mix(in srgb,var(--tab),#fff5b8 calc(var(--cheer)*100%));
+  border-color:var(--applause);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,transparent,var(--applause) calc(95% * var(--cheer))),
+   inset 0 0 34px rgb(255 193 96 / calc(.36 * var(--cheer)))
+}
+#deck.salute:not(.lit):not(.sound-off) .gauge:not(.retire)>div{
+  background:linear-gradient(100deg,var(--applause),var(--tab));
+}
+#deck.salute:not(.lit):not(.sound-off) .gauge:not(.retire)>div:after{
+  content:"✦";position:absolute;left:6px;font-size:1em;opacity:var(--cheer)
+}
+#deck.salute:not(.lit):not(.sound-off) .gauge:nth-child(odd)>div:after{left:auto;right:6px}
+#deck:not(.seated) .stubEnd,#deck:not(.seated) .frontRow{display:none}
+.stubEnd,.frontRow{opacity:var(--seat,0)}
+.stubEnd{
+  width:84%;position:relative;display:grid;place-items:center;gap:4cqh;color:#ffca8a;
+  font:400 min(14cqw,23cqh)/1.14 var(--face);text-align:center;text-transform:uppercase
+}
+.stubEnd b{font:inherit;color:#fff6db}
+.stubEnd em{font:700 min(6.6cqw,10cqh)/1 var(--mono);letter-spacing:.08em;font-style:normal}
+.frontRow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(86cqw,147cqh);color:#8bf8b5}
+.seated .socket:has(.frontRow):after{--edge:#74ec98}
+.seated .lastLamp{height:min(7cqw,12cqh);width:auto}
+@media(max-width:720px){
+ #race.admit .ticket{grid-template-columns:24% 1fr 22%;margin:5px 0;border-top-left-radius:14px}
+ #race.admit .kicker,.stub{font-size:clamp(8px,2.33vw,12px);letter-spacing:0}
+ #race.admit #edition,.stub b{font-size:clamp(12px,3.6vw,20px)}
+ #marquee{font-size:clamp(13px,4vw,25px);letter-spacing:0}
+
+}
+@media(max-width:480px){
+ #race.admit #edition{max-width:8ch;justify-self:center}
+ #marquee{font-size:clamp(14px,4.3vw,20px)}
+}
+@media(forced-colors:active){.ticket,.stub{border:1px solid}.comet{display:none}}
