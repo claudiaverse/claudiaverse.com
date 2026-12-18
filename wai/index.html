@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css">
+<link rel="stylesheet" href="single.css?v=2">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js"></script>
+<script defer src="single.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -40,6 +40,7 @@
       <span>Channel 63</span><span class="minor"> / Video single</span>
       <span id="award" hidden><a href="/platinum/#telosapien">Double Platinum ↗</a></span>
       <div class="vents" aria-hidden="true"></div>
+      <button id="sound" type="button" hidden>Turn sound on</button>
       <button id="size" type="button" aria-pressed="false" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg><span>Embiggen</span></button>
     </div>
     <div id="rack">
@@ -75,8 +76,12 @@
         <button id="fold" type="button" aria-expanded="true" aria-controls="rack">Hide panels</button>
       </div>
       <div class="bar">
-        <span class="hint">Measured from the recording</span>
-        <button id="lock" type="button" aria-expanded="false" aria-controls="panelChoices">Unlock DECKWAVE.FM panels</button>
+        <span class="hint">Choose your four instruments</span>
+        <button id="lock" type="button" aria-expanded="false" aria-controls="panelChoices">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="4" y="10.5" width="16" height="11" rx="2"/><path d="M12 15v3"/></svg>
+          <span>Unlock DECKWAVE.FM panels</span>
+          <i id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>
+        </button>
       </div>
       <div id="panelChoices" hidden><button id="reset" type="button">Reset panels</button></div>
     </div>

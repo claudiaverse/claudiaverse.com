@@ -13,21 +13,60 @@
   let bank, player, timer, loaded = false, stopped = false, lastFrame = -2;
   const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2,'0');
 
-  // The sleeve is a first-party link until the visitor explicitly chooses to play.
+  // Start one official player when the picture is in view. Never restart a user pause.
+  const sound=el('sound');
+  let visible=false, started=false, requested=false, mutedAttempt=false, startTimer;
+  function promptSound(label) {
+    sound.hidden=!label;
+    if(label && sound.textContent!==label) sound.textContent=label;
+  }
+  function mutedStart(target) {
+    if(started || stopped || document.hidden || !visible) return;
+    if(mutedAttempt) { promptSound('Play video'); return; }
+    mutedAttempt=true;
+    target.mute();
+    promptSound('Turn sound on');
+    target.playVideo();
+  }
+  function tryStart() {
+    if(!player || started || requested || stopped || !visible || document.hidden) return;
+    requested=true;
+    player.playVideo();
+    startTimer=setTimeout(()=>{
+      if (!started && !mutedAttempt && [-1,5].includes(player.getPlayerState())) mutedStart(player);
+    },2300);
+  }
+  function auto() {
+    if (document.hidden || !visible || started || stopped) return;
+    if (!loaded) mount(false);
+    else tryStart();
+  }
+  sound.onclick=()=>{
+    if(!player) return;
+    player.unMute();
+    if(player.getVolume?.()===0) player.setVolume(60);
+    if(player.getPlayerState()!==1) player.playVideo();
+    promptSound('');
+  };
   el('sleeve').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
+    mount(true);
+  });
+  function mount(manual) {
+    if(loaded) return;
     loaded = true;
+    requested = manual;
     const frame = document.createElement('iframe');
     frame.title = 'Working as Intended (Official Original) by Telosapien on YouTube';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + new URLSearchParams({
-      enablejsapi:1, origin:location.origin, rel:0, playsinline:1, autoplay:1
+      enablejsapi:1, origin:location.origin, rel:0, playsinline:1, autoplay:manual?1:0
     });
     screen.replaceChildren(frame);
-    frame.focus({preventScroll:true});
+    if(manual) frame.focus({preventScroll:true});
     sync(true);
     const delayed = setTimeout(() => {
       if (!player && !stopped) unavailable('If the player is blocked, use Watch on YouTube below.');
@@ -38,14 +77,22 @@
         onReady({target}) {
           clearTimeout(delayed);
           player = target;
+          tryStart();
           if (!stopped) notice.textContent = '';
           sync(true);
         },
         onStateChange({data}={}){
-          if(data===1 || data===2 || data===0) { videoPaused=data!==1; motion(); }
+          if(data===1 || (started && (data===2 || data===0))) {
+            started=true;
+            clearTimeout(startTimer);
+            observer?.disconnect();
+            promptSound(data===1 && player?.isMuted?.()?'Turn sound on':'');
+            videoPaused=data!==1;
+            motion();
+          }
           sync(true);
         },
-        onAutoplayBlocked(){ notice.textContent = 'Press play inside the video to start.'; },
+        onAutoplayBlocked({target}){ mutedStart(target); },
         onError(){ unavailable('This video couldn’t play here. Try Watch on YouTube below.'); }
       }});
     }
@@ -55,9 +102,20 @@
     api.src = 'https://www.youtube.com/iframe_api';
     api.onerror = () => unavailable('Deckwave couldn’t connect to the player. You can still use the video controls.');
     document.head.append(api);
+  }
+  const observer=window.IntersectionObserver ? new IntersectionObserver(entries=>{
+    visible=entries.at(-1).intersectionRatio>.5;
+    if(!visible && !started) requested=false;
+    auto();
+  },{threshold:[0,.5,.51,1]}) : null;
+  observer?.observe(screen);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden && !started) requested=false;
+    auto();
   });
   function unavailable(message) {
     stopped = true;
+    observer?.disconnect();clearTimeout(startTimer);promptSound('');
     videoPaused=false; motion();
     clearTimeout(timer);
     deck.classList.remove('meters');
@@ -151,7 +209,7 @@
   function edit(open) {
     choices.hidden = !open;
     lock.setAttribute('aria-expanded',String(open));
-    lock.textContent = (open?'Lock':'Unlock')+' DECKWAVE.FM panels';
+    lock.querySelector('span').textContent = (open?'Lock':'Unlock')+' DECKWAVE.FM panels';
     for (const item of choices.querySelectorAll('select,button')) item.disabled = !open;
   }
   function show(on) {
@@ -161,7 +219,10 @@
     fold.setAttribute('aria-expanded',String(on));
     sync(true);
   }
-  lock.onclick = () => edit(choices.hidden);
+  lock.onclick = () => {
+    edit(choices.hidden);
+    if (!choices.hidden) choices.scrollIntoView({block:'nearest'});
+  };
   fold.onclick = () => show(deck.classList.contains('fold'));
   const menus = tiles.map((tile,i) => {
     const label = document.createElement('label'), menu = document.createElement('select');
@@ -187,6 +248,45 @@
     sync(true);
   };
   edit(false);
+
+  // Deckwave register colour, from deckwave-listen.js (AGPL-3.0-or-later).
+  // Advance the original smoothing and glide on the recording clock, once.
+  // A seek in either direction now lands on the same hue as continuous play.
+  let register;
+  function indexRegister(recording) {
+    const colors=new Uint16Array(recording.peaks.length);
+    let target=.5, from=.5, to=.5, at=0;
+    for(let i=0;i<colors.length;i++) {
+      const freq=recording.frame((i+.001)/25)?.freq;
+      if(!freq) continue;
+      let num=0,den=0;
+      for(let j=1;j<freq.length;j++){const m=freq[j]/255;num+=j*m;den+=m;}
+      const hz=den?(num/den)*22050/freq.length:0;
+      const value=Math.min(1,(Math.log2(Math.max(180,hz))-Math.log2(180))/(Math.log2(9000)-Math.log2(180)));
+      const now=i*40;
+      target=target*.985+value*(1-.985);
+      if(Math.abs(target-to)>.055 && now-at>2500){from=to;to=target;at=now;}
+      const p=Math.min(1,(now-at)/1800);
+      const s=from+(to-from)*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);
+      colors[i]=Math.round(s<.33?285+s/.33*40:s<.66?(325+(s-.33)/.33*70)%360:35+(s-.66)/.34*155);
+    }
+    return colors;
+  }
+  // The small bank on the lock takes the same eight frequency ranges as the
+  // ship receiver. It gives up its colour to the instrument choices on unlock.
+  const bands=[1,4,7,13,23,46,93,185,371];
+  const bars=Array.from(el('signal').children);
+  function offer(data,frame,playing) {
+    const live=data && !reduce.matches;
+    const color=live?'hsl('+register[frame]+' 79% 72%)':'var(--ice)';
+    deck.style.setProperty('--register',color);
+    bars.forEach((bar,j)=>{
+      let peak=0;
+      if(live && playing) for(let k=bands[j];k<bands[j+1];k++) peak=Math.max(peak,data.freq[k]);
+      const level=reduce.matches?[.24,.46,.61,.84,.65,.48,.34,.19][j]:.13+.87*peak/255;
+      bar.style.transform='scaleY('+level.toFixed(3)+')';
+    });
+  }
 
   function draw(canvas,key,data,t) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -231,7 +331,12 @@
   }
   function sync(force=false) {
     clearTimeout(timer);
-    if (!bank || stopped || document.hidden) return;
+    if (stopped || document.hidden) return;
+    if (player && player.getPlayerState()===1) promptSound(player.isMuted?.()?'Turn sound on':'');
+    if (!bank) {
+      if(player) timer=setTimeout(sync,350);
+      return;
+    }
     let t=null, state=-1, label='Ready';
     if (!loaded) {
       t=63;
@@ -248,13 +353,14 @@
         const now=player.getCurrentTime();
         if(Number.isFinite(now)) t=Math.max(0,Math.min(now,bank.duration-.001));
       }
-      if(state===1 && notice.textContent.startsWith('Press play')) notice.textContent='';
+
     } else label='Connecting';
     if(el('status').textContent!==label) el('status').textContent=label;
     const frame=t==null?-1:Math.floor(t*25);
     if (!deck.classList.contains('fold') && (frame!==lastFrame || force)) {
       lastFrame=frame;
       const data=bank.frame(t);
+      offer(data,frame,state===1);
       const end=clock(Math.ceil(bank.duration));
       el('time').textContent=(state===0?end:clock(t||0))+' / '+end;
       tiles.forEach((tile,i)=>draw(tile.lastElementChild,ids[i],data,t));
@@ -268,6 +374,7 @@
     .then(record=>{
       bank=DWMETERS.decode(record,id);
       if(!bank || stopped) return;
+      register=indexRegister(bank);
       document.querySelector('.instruments').hidden=false;
       deck.classList.add('meters');
       tiles.forEach(g=>g.hidden=false);
