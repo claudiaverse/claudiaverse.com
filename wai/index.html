@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=15bell">
+<link rel="stylesheet" href="single.css?v=15bell-log1">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=15bell"></script>
+<script defer src="single.js?v=15bell-log1"></script>
 </head>
 <body>
 <header>
@@ -48,6 +48,12 @@
     <div class="record one" aria-hidden="true"><b>1M</b></div>
     <div class="score">
       <div class="kicker">Telosapien <span> / </span> <span id="edition">Road to Double Platinum</span></div>
+      <details id="forecastLog" hidden>
+        <summary><span id="priorETA"></span><span class="historyLabel">Forecast </span>History</summary>
+        <div class="historyHead">Toronto time · Dec 18</div>
+        <div class="historyHead"><span>Checked</span><span>2M forecast</span></div>
+        <ol id="bulletins" aria-label="Toronto forecasts in order of the YouTube checks"></ol>
+      </details>
       <div id="forecast" hidden>
         <div class="projection"><strong id="estimate"></strong> estimated views</div>
         <div class="outlook"><strong id="arrival"></strong> <span id="pace"></span></div>

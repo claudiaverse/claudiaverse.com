@@ -652,3 +652,22 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
 #bellLine a{display:flex;align-items:center;min-height:44px;padding:6px clamp(9px,2vw,24px);white-space:nowrap;border-radius:28px;background:var(--ice);color:var(--ink);font:800 clamp(13px,1.45vw,18px)/1.2 DM,Arial,sans-serif}
 #bellLine a:is(:hover,:focus-visible){background:white}
 #rack + #transport{margin:14px 0 0}
+
+/* A receipt for each public ETA. The clock and the count stay separate. */
+#forecastLog{max-width:100%;margin:3px auto 0;color:#c6ccd1;font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+#forecastLog summary{cursor:pointer;padding:4px 2px;color:var(--ice);text-underline-offset:3px}
+#forecastLog summary:hover{color:#fff}
+#forecastLog summary:focus-visible{outline:2px solid var(--ice);outline-offset:1px}
+#priorETA,#forecastLog s{color:#c6ccd1}
+#forecastLog s{text-decoration-color:#ff927b;text-decoration-thickness:1px}
+#bulletins{margin:0 auto 6px;padding:0;list-style:none}
+#forecastLog .historyHead,#bulletins li{display:flex;justify-content:space-between;gap:6px;margin:0 auto;max-width:280px;padding:4px 8px;border-bottom:1px solid var(--line)}
+#forecastLog .historyHead{color:var(--gold)}
+#bulletins li>time+time{color:var(--ice);font-weight:bold}
+@media(max-width:379px){#forecastLog .historyLabel{display:none}}
+@media(max-width:720px){
+ #forecastLog{font-size:11px;width:100%}
+ #forecastLog summary{line-height:1.55}
+ #forecastLog .historyHead,#bulletins li{padding:4px 0}
+ #forecastLog .historyHead{font-size:10px;justify-content:space-around;flex-wrap:wrap}
+}

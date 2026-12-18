@@ -293,6 +293,62 @@
     ['18:03:07',1988784],['18:22:36',1989443]
   ].map(([utc,views])=>({at:Date.parse('2026-12-18T'+utc+'Z'),views}));
   const toronto=new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit'});
+  // Keep each published forecast tied to the source check that produced it.
+  // A refresh may add rows, but may never revise or remove one already shown.
+  const archive=[];
+  function appendForecasts(row,at) {
+    const log=el('forecastLog'), entries=row.forecasts;
+    if(!log || !Array.isArray(entries) || entries.length<archive.length) return;
+    const pending=[];
+    let last=0;
+    for(const [i,item] of entries.entries()) {
+      const check=Date.parse(item?.utc), eta=Date.parse(item?.eta);
+      if(!Number.isFinite(check) || check<=last || check>at ||
+         !Number.isFinite(eta) || eta<check-60000 || eta>check+24*hour) return;
+      last=check;
+      if(i<archive.length) {
+        if(archive[i].check!==check || archive[i].eta!==eta) return;
+      } else pending.push({check,eta});
+    }
+    for(const entry of pending) {
+      const li=document.createElement('li');
+      for(const stamp of [entry.check,entry.eta]) {
+        const time=document.createElement('time');
+        time.dateTime=new Date(stamp).toISOString();
+        time.textContent=toronto.format(stamp);
+        li.append(time);
+      }
+      el('bulletins').append(li);
+      archive.push({...entry,li});
+    }
+    log.hidden=!archive.length;
+  }
+  function markForecasts(active) {
+    if(!archive.length) return;
+    const current=active && archive.at(-1).check===observed ? archive.at(-1) : null;
+    let previous;
+    // Repeated checks can confirm the same minute. Strike only superseded calls.
+    let end=archive.length;
+    while(current && end && archive[end-1].eta===current.eta) end--;
+    for(const entry of archive.slice(0,end)) {
+      const time=entry.li.lastElementChild;
+      if(time.tagName==='TIME') {
+        const old=document.createElement('s');
+        time.replaceWith(old);
+        old.append(time);
+        entry.li.setAttribute('aria-label','Checked at '+toronto.format(entry.check)+
+          ', superseded forecast '+toronto.format(entry.eta));
+      }
+      if(!current || entry.eta!==current.eta) previous=entry;
+    }
+    const prior=el('priorETA');
+    prior.replaceChildren();
+    if(previous) {
+      const strike=document.createElement('s');
+      strike.textContent=toronto.format(previous.eta);
+      prior.append('Earlier ',strike,' · ');
+    }
+  }
   let forecast, tick;
   function project(at,views) {
     const last=samples.at(-1);
@@ -338,6 +394,7 @@
       race.classList.remove('tracking');
       el('spread').textContent='';
       forecast=null;
+      markForecasts(false);
       return;
     }
     race.classList.add('tracking');
@@ -345,6 +402,7 @@
     el('estimate').parentElement.hidden=!moving;
     if(moving) el('estimate').textContent=number(value);
     if(now>=eta) {
+      if(el('arrival').textContent!=='Waiting for a YouTube check') markForecasts(false);
       el('arrival').textContent='Waiting for a YouTube check';
       el('pace').textContent=el('spread').textContent='';
     }
@@ -370,6 +428,7 @@
         !Number.isSafeInteger(row.views) || row.views<1000000 || !Number.isFinite(at) ||
         at<=observed || at>Date.now()+600000) return;
     observed=at;
+    appendForecasts(row,at);
     const hit=row.views>=target;
     const delta=target-row.views;
     el('remaining').textContent=number(hit?row.views:delta);
@@ -379,6 +438,7 @@
     el('progress').setAttribute('aria-label','YouTube views towards two million');
     el('progress').removeAttribute('aria-valuetext');
     forecast=hit?null:project(at,row.views);
+    markForecasts(forecast && Date.now()<forecast.eta);
     if(forecast) el('suffix').textContent='left at last check';
     if(!forecast) {
       race.classList.remove('tracking');
