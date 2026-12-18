@@ -422,10 +422,10 @@ header{padding:14px 0;gap:16px}
  .strip:has(#sound:not([hidden])) .desktopName{display:inline}
 }
 @media(min-width:1051px){
- .meters:not(.fold) #rack{grid-template-rows:repeat(2,minmax(0,1fr)) auto}
+ .meters:not(.fold) #bellLine[hidden] + #rack{grid-template-rows:repeat(2,minmax(0,1fr)) auto}
 }
 @media(max-width:1050px){
- .meters:not(.fold) #rack{grid-template-rows:auto auto clamp(115px,16vw,159px)}
+ .meters:not(.fold) #bellLine[hidden] + #rack{grid-template-rows:auto auto clamp(115px,16vw,159px)}
  .meters:not(.fold):not(.large) #rack{margin-inline:var(--band)}
  .meters:not(.fold):not(.large) #transmission{grid-row:2;grid-template-columns:114px 1fr 110px;gap:5px}
  .origin,.return{padding:5px 10px;font-size:10px;letter-spacing:0}
@@ -440,7 +440,7 @@ header{padding:14px 0;gap:16px}
  #rack .gauge{min-height:0}
  .record{width:clamp(49px,16vw,88px)}
  #remaining{font-size:27px}
- .meters:not(.fold) #rack{grid-template-rows:auto auto repeat(2,clamp(108px,29vw,154px))}
+ .meters:not(.fold) #bellLine[hidden] + #rack{grid-template-rows:auto auto repeat(2,clamp(108px,29vw,154px))}
  .meters:not(.fold):not(.large) #rack{row-gap:9px;column-gap:6px;padding-top:6px}
  .meters:not(.fold):not(.large) #transmission{grid-template-columns:1fr auto;gap:0;min-height:78px;border-radius:2px 2px 18px 18px}
  .origin,.return{font-size:10px;min-height:21px;gap:6px;flex-direction:row;align-items:center;padding:2px 8px}
@@ -643,3 +643,12 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
 .socket .station .tvWord i{transform:skew(-7deg)}
 .socket .lastLamp{position:absolute;left:50%;top:50%;width:clamp(6px,6cqw,13px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#7afaa5;box-shadow:0 0 1.7em .24em #59fa9299;opacity:var(--last,0)}
 .socket .station{padding-right:0}
+
+/* Channel 63 guest cue. Leave the entire native player unobstructed. */
+#bellLine{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+#bellLine b{display:block;font:400 clamp(19px,2.4vw,32px)/1.2 var(--face);text-transform:uppercase;color:var(--apricot)}
+#bellLine b span{color:var(--ice)}
+#bellCue{font:700 clamp(12px,1.4vw,16px)/1.4 DM,Arial,sans-serif;color:#f7ede4}
+#bellLine a{display:flex;align-items:center;min-height:44px;padding:6px clamp(9px,2vw,24px);white-space:nowrap;border-radius:28px;background:var(--ice);color:var(--ink);font:800 clamp(13px,1.45vw,18px)/1.2 DM,Arial,sans-serif}
+#bellLine a:is(:hover,:focus-visible){background:white}
+#rack + #transport{margin:14px 0 0}

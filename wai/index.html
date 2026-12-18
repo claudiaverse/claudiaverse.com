@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=13notes">
+<link rel="stylesheet" href="single.css?v=15bell">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=14trios"></script>
+<script defer src="single.js?v=15bell"></script>
 </head>
 <body>
 <header>
@@ -101,7 +101,7 @@
         <span><small>Channel 63 &nbsp; / &nbsp; More music videos</small>Watch ClaudiaVerse.TV</span>
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h25M17 5l11 11-11 11"/></svg>
       </a>
-      <a id="byName" href="https://youtu.be/s8Fh_LgNX3A" aria-label="Watch By Name by Astra Bell, Illustrated, on YouTube">
+      <a id="byName" href="?play=by-name#deck" aria-label="Load By Name by Astra Bell, Illustrated, here on Channel 63">
         <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M16 11l14 9-14 9z"/></svg>
         <span><small>Astra Bell</small>By Name</span>
         <span class="byEdition">Illustrated<br>3:24</span>
@@ -112,6 +112,10 @@
       <button id="stopRepeat" type="button">Cancel replay</button>
       <div id="timeRail" aria-hidden="true"></div>
     </section>
+    <div id="bellLine" hidden>
+      <div><b>Astra Bell <span>·</span> By Name</b><span id="bellCue" role="status">Press Play on the video</span></div>
+      <a href="./#deck" aria-label="Back to Working as Intended">← Back to WAI</a>
+    </div>
     <div id="rack">
       <div id="screen">
         <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" id="sleeve" aria-label="Play Working as Intended by Telosapien on YouTube">
@@ -176,7 +180,7 @@
   </section>
   <p id="notice" role="status"></p>
   <div class="caption">
-    <div><h1>Working as Intended</h1><p><a href="https://www.youtube.com/channel/UCuGsK1xCq4F_tItoW8-CkZQ">Telosapien</a> <span>·</span> Official Original</p></div>
+    <div><h1>Working as Intended</h1><p><a href="https://www.youtube.com/channel/UCuGsK1xCq4F_tItoW8-CkZQ">Telosapien</a> <span>·</span> <b id="videoEdition">Official Original</b></p></div>
     <div class="actions">
       <a class="covers" href="/tv/?ch=924" aria-label="Covers on Channel 924, Working as Intended"><b>CH 924</b> Covers &#8594;</a>
       <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" class="youtube"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="0" y="1" width="24" height="16" rx="5" fill="#ff5645"/><path d="M10 5.5 16 9 10 12.5Z" fill="white"/></svg>Watch on YouTube</a>

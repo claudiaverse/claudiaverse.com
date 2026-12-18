@@ -2,6 +2,10 @@
 (() => {
   'use strict';
   const id = 'Z6_ENp_fO_Y';
+  // The countdown always belongs to Telosapien. Only the picture and its
+  // instruments change when someone chooses the station break's guest.
+  const bell = new URLSearchParams(location.search).get('play') === 'by-name';
+  const playId = bell ? 's8Fh_LgNX3A' : id;
   const el = name => document.getElementById(name);
   const deck = el('deck'), screen = el('screen'), notice = el('notice');
   const fold = el('fold'), lock = el('lock'), choices = el('panelChoices');
@@ -21,6 +25,23 @@
 
   // Start one official player when the picture is in view. Never restart a user pause.
   const sound=el('sound'), transport=el('transport'), replay=el('replay');
+  if (bell) {
+    document.title = 'By Name · Astra Bell — Channel 63';
+    el('bellLine').hidden=false;
+    el('rack').after(transport);
+    deck.querySelector('.mobileName').textContent='Channel 63';
+    deck.querySelector('.minor').textContent='/ Illustrated';
+    el('award').querySelector('a').textContent='WAI · Double Platinum ↗';
+    const caption=document.querySelector('.caption');
+    caption.querySelector('h1').textContent='By Name';
+    const artist=caption.querySelector('p a');
+    artist.href='../bell/';
+    artist.textContent='Astra Bell';
+    el('videoEdition').textContent='Illustrated';
+    caption.querySelector('.youtube').href='https://www.youtube.com/watch?v='+playId;
+    caption.querySelector('.covers').hidden=true;
+    document.querySelector('.fanmail').hidden=true;
+  }
   let visible=false, started=false, requested=false, mutedAttempt=false, startTimer;
   let blocked=false, pendingSeek=null, repeatTimer=null, lastPlayed=0, signState='';
   function updateTransport() {
@@ -58,7 +79,7 @@
   el('playNow').onclick=()=>jump(0);
   for(const link of replay.querySelectorAll('a')) link.addEventListener('click',cancelRepeat);
   function repeatAfterEnd(){
-    if(!started || stopped || repeatTimer!==null || document.hidden) return;
+    if(bell || !started || stopped || repeatTimer!==null || document.hidden) return;
     const seconds=15, until=performance.now()+seconds*1000;
     // A short landscape viewport can fit the video but miss the entire break.
     // Only follow the player if it was actually being watched in this viewport.
@@ -92,7 +113,7 @@
   }
   window.addEventListener('pagehide',cancelRepeat);
   function mutedStart(target) {
-    if(started || stopped || document.hidden || !visible) return;
+    if(bell || started || stopped || document.hidden || !visible) return;
     if(mutedAttempt) { blocked=true; updateTransport(); return; }
     mutedAttempt=true;
     target.mute();
@@ -100,7 +121,7 @@
     target.playVideo();
   }
   function tryStart() {
-    if(!player || started || requested || stopped || !visible || document.hidden) return;
+    if(bell || !player || started || requested || stopped || !visible || document.hidden) return;
     requested=true;
     player.playVideo();
     startTimer=setTimeout(()=>{
@@ -149,12 +170,13 @@
     loaded = true;
     requested = manual;
     const frame = document.createElement('iframe');
-    frame.title = 'Working as Intended (Official Original) by Telosapien on YouTube';
+    frame.title = bell ? 'By Name (Illustrated) by Astra Bell on YouTube' :
+      'Working as Intended (Official Original) by Telosapien on YouTube';
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + new URLSearchParams({
-      enablejsapi:1, origin:location.origin, rel:0, playsinline:1, autoplay:manual?1:0
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + playId + '?' + new URLSearchParams({
+      enablejsapi:1, origin:location.origin, rel:0, playsinline:1, autoplay:manual && !bell?1:0
     });
     screen.replaceChildren(frame);
     if(manual) frame.focus({preventScroll:true});
@@ -168,12 +190,16 @@
         onReady({target}) {
           clearTimeout(delayed);
           player = target;
-          if(!stopped) transport.hidden=false;
+          if(!stopped && !bell) transport.hidden=false;
           tryStart();
           if (!stopped) notice.textContent = '';
           sync(true);
         },
         onStateChange({data}={}){
+          if(bell && data===1 && !stopped){
+            el('bellCue').textContent='Illustrated';
+            transport.hidden=false;
+          }
           if(data===1 || (started && (data===2 || data===0))) {
             started=true;
             clearTimeout(startTimer);
@@ -192,7 +218,7 @@
           unavailable('This video couldn’t play here.');
           // A buffering seek or a reset to zero on error is not a played position.
           const next=document.createElement('a');
-          next.href='https://www.youtube.com/watch?v='+id+(lastPlayed?'&t='+lastPlayed+'s':'');
+          next.href='https://www.youtube.com/watch?v='+playId+(lastPlayed?'&t='+lastPlayed+'s':'');
           next.textContent=lastPlayed?'Continue on YouTube at '+clock(lastPlayed)+' ↗':'Watch on YouTube ↗';
           notice.append(' ',next);
         }
@@ -210,13 +236,17 @@
     if(!visible && !started) requested=false;
     auto();
   },{threshold:[0,.5,.51,1]}) : null;
-  observer?.observe(screen);
+  // Let viewers start Bell with YouTube's own Play button. Loading the
+  // guest never calls playVideo, even on tab restore or autoplay fallback.
+  if(bell) mount(false);
+  else observer?.observe(screen);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden && !started) requested=false;
     if(document.hidden) cancelRepeat();
     auto();
   });
   function unavailable(message) {
+    if(bell) el('bellCue').textContent='Illustrated';
     stopped = true;
     observer?.disconnect();clearTimeout(startTimer);cancelRepeat();transport.hidden=true;
     videoPaused=false; motion();
@@ -245,7 +275,7 @@
     share.hidden = false;
     share.onclick = async () => {
       try {
-        await navigator.clipboard.writeText(document.querySelector('[rel=canonical]').href);
+        await navigator.clipboard.writeText(bell ? el('byName').href : document.querySelector('[rel=canonical]').href);
         share.querySelector('span').textContent = 'Copied!';
         setTimeout(() => share.querySelector('span').textContent = 'Copy link',2000);
       } catch { notice.textContent = 'Copy the page address from your browser to share this single.'; }
@@ -623,7 +653,7 @@
     item.append(time,kind,' · ',text,' ',link);
     notesLog.querySelector('ol').append(item);
   }
-  notesLog.hidden=false;
+  notesLog.hidden=bell;
   let currentNote;
   function showNote(t) {
     const at=t??0;
@@ -752,7 +782,8 @@
     row.append(time,' ',before,word,after);
     log.querySelector('ol').append(row);
   }
-  log.hidden=false;
+  log.hidden=bell;
+  if (bell) tx.hidden=toggle.hidden=true;
   toggle.onclick=()=>{
     tx.hidden=!tx.hidden;
     toggle.setAttribute('aria-pressed',String(!tx.hidden));
@@ -1087,7 +1118,7 @@
     } else if (player) {
       const current=player.getVideoData?.()?.video_id;
       const duration=player.getDuration();
-      if ((current && current!==id) || (duration>0 && Math.abs(duration-bank.duration)>1.1)) {
+      if ((current && current!==playId) || (duration>0 && Math.abs(duration-bank.duration)>1.1)) {
         return unavailable('DECKWAVE.FM readings are unavailable for this version.');
       }
       state=player.getPlayerState();
@@ -1095,7 +1126,7 @@
       if ([1,2,3].includes(state)) {
         const now=player.getCurrentTime();
         if(Number.isFinite(now)) t=Math.max(0,Math.min(now,bank.duration-.001));
-        if(current===id && state===1 && t!=null) lastPlayed=Math.floor(t);
+        if(current===playId && state===1 && t!=null) lastPlayed=Math.floor(t);
       }
 
     } else label='Connecting';
@@ -1107,7 +1138,7 @@
       lastFrame=frame;
       const data=bank.frame(t);
       const ended=state===0 && started;
-      signOff(t,ended);
+      if(!bell) signOff(t,ended);
       signs(data,t,state);
       if(!deck.classList.contains('fold')){
         offer(data,frame,state===1);
@@ -1123,10 +1154,10 @@
     if(player) timer=setTimeout(sync,state===1?40:250);
   }
   if (!window.DWMETERS || !window.ResizeObserver) return;
-  fetch('../assets/deckwave/meters-'+id+'.json',{credentials:'omit'})
+  fetch('../assets/deckwave/meters-'+playId+'.json',{credentials:'omit'})
     .then(r=>r.ok?r.json():null)
     .then(record=>{
-      bank=DWMETERS.decode(record,id);
+      bank=DWMETERS.decode(record,playId);
       if(!bank || stopped) return;
       register=indexRegister(bank);
       document.querySelector('.instruments').hidden=false;
