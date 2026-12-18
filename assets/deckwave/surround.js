@@ -7,7 +7,10 @@
    's8Fh_LgNX3A','XWq-simOvvs','LHZanKHaiRA','7yARE37CoGk','khEoMchxiGI','YZGLA_F_UGw',
    'MG__120uBL8','_p9hQcXDBoI','2n2b_j8cyCY','Z6_ENp_fO_Y','W-HTU4Inzbg','JoWrVO47-Xs'
  ]);
- const supported = id => measured.has(id)||id==='1a11i-TsDiU';
+ // Vendula Subert's own credited performances. A station joke keyed to
+ // the film and its player clock, never an audio or security classifier.
+ const piano = new Set(['1oEPRGE4S7w','ITGpO9ZisXE','3I7EX4MoADI','c4xcABrCkhg']);
+ const supported = id => piano.has(id)||measured.has(id)||id==='1a11i-TsDiU';
  const tint = {bg:'#0c1016',ac:'#69e8eb',ac2:'#ffbc6b',bad:'#ff7956',line:'#35424c',dim:'#a5adae'};
  const sets = new Map();
  let expanded = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -177,6 +180,18 @@
    // Setup happens before the iframe is attached. Never move or reload a playing iframe.
    screen.parentNode.insertBefore(wrap,screen);wrap.prepend(screen);wrap.append(rail,controls);
    const modal=wrap.closest('#panel');
+   const human=piano.has(id) ? cell('piano') : null;
+   let reply;
+   if(human){
+     const keys=cell('keys');
+     keys.setAttribute('aria-hidden','true');
+     for(let i=0;i<7;i++)keys.append(document.createElement('i'));
+     reply=cell('reply','Vendula Subert','strong');
+     const call=cell('call');
+     call.append(cell('attempt','Human-sound prompt injection attempt','span'),reply);
+     human.append(keys,call);
+     wrap.before(human);
+   }
    function layout(){
      if(!expanded)edit(false);
      wrap.classList.toggle('dw-folded',!expanded);
@@ -230,11 +245,17 @@
    function cancel(){cancelAnimationFrame(job);clearTimeout(slow);job=slow=0}
    function sync(force=false){
      cancel();
-     if(closed||(!bank&&!transport)||!clock||document.hidden||(!expanded&&!modal?.classList.contains("sound-off")))return;
+     if(closed||(!bank&&!transport)||!clock||document.hidden||(!expanded&&!human&&!modal?.classList.contains("sound-off")))return;
      let p;playing=false;
      try{p=clock()}catch{}
      if(p?.id&&p.id!==id){destroy();return}
      if(transport){
+       if(human){
+         const accepted=p?.time>=3 && [1,2,3].includes(p.state);
+         const answer=accepted?'Accepted \u00b7 One woman, all voices & piano':'Vendula Subert';
+         if(reply.textContent!==answer)reply.textContent=answer;
+         human.classList.toggle('dw-accepted',accepted);
+       }
        idle('Player clock');
        if(p&&p.duration>0&&Number.isFinite(p.time)){
          const ratio=Math.min(1,Math.max(0,p.time/p.duration));
@@ -244,7 +265,7 @@
            vu:[p.muted?'Off':Number.isFinite(p.volume)?p.volume+'%':'—',p.muted?0:p.volume/100],
            chroma:[p.rate?p.rate+'×':'—',p.rate/2]
          };
-         for(const slot of slots){
+         if(expanded)for(const slot of slots){
            const k=selected[slot];caption(slot,labels[k]);instrument(plots[slot],...values[k]);
          }
        }
@@ -274,6 +295,7 @@
    }).catch(destroy);
    function destroy(){
      if(closed){if(!screen.childElementCount&&wrap.contains(screen))wrap.replaceWith(screen);return}
+     human?.remove();
      closed=true;pulse?.(null);cancel();clearTimeout(deadline);observer.disconnect();
      document.removeEventListener('visibilitychange',visible);
      document.removeEventListener('deckwavecue',visible);

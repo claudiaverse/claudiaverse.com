@@ -504,7 +504,8 @@ function selectChannel(c,play=false,i=0){
  el('cover').querySelector('img').hidden=!mainChannel();
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
- s.querySelector('strong').textContent=c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':c.hint;
+ if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
+ s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':c.hint;
  el('bell-direct').hidden=mainChannel();
  el('single-link').hidden=c.n!==924;
  for(const b of el('presets').children){

@@ -325,3 +325,11 @@ header{padding:14px 0;gap:16px}
  .bar #lock{order:-1}
 }
 @media(max-width:350px){.return i{width:22px}.origin{gap:2px;padding-inline:5px}}
+
+.fanmail{display:flex;align-items:center;gap:16px;padding:16px clamp(14px,3vw,32px);margin:20px auto;background:#fff7e5;color:#112f3a;border-radius:6px;text-decoration:none;width:min(100%,760px)}
+.fanmail:hover{background:#ffedcb;color:#112f3a}
+.fanmail span:first-child{color:#dd602e;font-size:clamp(30px,5vw,46px);transform:rotate(-15deg)}
+.fanmail small{display:block;letter-spacing:.075em;text-transform:uppercase;font:700 clamp(10px,1.6vw,12px) var(--mono);color:#126660}
+.fanmail strong{display:block;margin-top:3px;font:normal clamp(22px,4vw,34px)/1.15 Georgia,serif;letter-spacing:-.03em}
+.fanmail span:last-child{margin-left:auto;font-size:25px}
+.wide .fanmail{max-width:94%}

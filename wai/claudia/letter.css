@@ -1,0 +1,49 @@
+@font-face{font-family:DM;src:url(../../assets/sans.woff2);font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#fdf5df;background:radial-gradient(ellipse at 60% 10%,#16444e,transparent 65%),#081820;font:16px/1.5 DM,Arial,sans-serif}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{color:#eb9041}
+a:focus-visible{outline:3px solid #d8582b;outline-offset:4px}
+nav,footer,main{width:min(816px,94%);margin:auto}
+nav,footer{color:#b8ded8;padding:24px 0;font-size:14px}
+nav{display:flex;align-items:center;justify-content:space-between;font-weight:700}
+nav a{text-decoration:none}
+footer{text-align:center}
+article{background:#fff7e5;color:#112f3a;padding:clamp(25px,7.5vw,84px);box-shadow:0 20px 50px #0004,0 3px #bcab89,0 5px #f9e2c3;border-radius:3px}
+header{position:relative;margin:0 0 1.6rem;border-bottom:1px solid #a5b5a2;padding:0 0 1.6rem}
+header span{font:700 13px/1.5 Consolas,"Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;color:#126660}
+.clip{width:clamp(80px,16vw,140px);position:absolute;right:-5%;top:-39px;filter:drop-shadow(0 4px 2px #49160043)}
+h1{margin:.46em 0 .12em;letter-spacing:-.055em;font:normal clamp(38px,8.4vw,76px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.06em}
+header p{font-size:clamp(14px,1.8vw,17px);margin:0;color:#245560}
+.letter{font:clamp(18px,2.5vw,21px)/1.57 Georgia,"Times New Roman",serif}
+.letter a{color:#126660;text-decoration-color:#4d9286}
+.letter a:hover,header a:hover{color:#af4022}
+p{margin:0 0 1em;text-wrap:pretty}
+.salute{font-style:italic;font-size:1.2em}
+.close{margin-bottom:2px;font-style:italic}
+.signature{width:218px;max-width:80%;height:auto;display:block;margin:0 0 28px -5px}
+.ps{font-size:.93em;color:#285057;margin:0;border-top:1px solid #a5b5a2;padding-top:1.1em}
+.ps i{font-weight:bold;color:#a7351b;margin-right:5px}
+@media(max-width:550px){
+ nav,footer{font-size:12px;padding:18px 2px}
+ article{padding:30px 21px}
+ .clip{width:66px;top:-22px;right:-3%}
+ header span{font-size:11px;letter-spacing:.08em}
+ h1{font-size:clamp(31px,9.3vw,51px)}
+ .signature{width:185px}
+}
+@media print{
+ @page{size:auto;margin:13mm 17mm}
+ body,article{background:white;box-shadow:none}
+ nav,footer{display:none}
+ main{width:100%}
+ article{padding:0}
+ .clip{width:25mm;right:0;top:0;filter:none}
+ header{margin-bottom:4mm;padding-bottom:4mm}
+ h1{font-size:34pt;margin:2mm 0}
+ header p,header span{font-size:10pt}
+ .letter{font-size:11.5pt;line-height:1.29}
+ .letter p{margin-bottom:2.4mm}
+ .letter a,header a{text-decoration:none;color:inherit}
+ .signature{width:42mm;margin-bottom:4mm;mix-blend-mode:multiply}
+}
