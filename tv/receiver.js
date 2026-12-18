@@ -371,7 +371,8 @@ const signatures={
  73:['#bbf475','#18b392','scan'],74:['#ffe26b','#ff6854','dots'],
  75:['#63eee5','#416bfa','grid'],76:['#a7caff','#815efe','slash'],
  77:['#ffc49a','#ee5845','film'],78:['#c7abff','#679de8','rings'],
- 106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash']
+ 106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash'],
+ 924:['#ffce80','#eb5a42','rings']
 };
 function theme(host,c){
  const h=c.n*137.508%360;
@@ -464,7 +465,7 @@ function selectChannel(c,play=false,i=0){
  clear();active=c;idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
  const featured=premium(c);
  if(el('findDial').value){el('findDial').value='';filterDial()}
- document.querySelector('.club').hidden=!star||(c.kind==='creator'&&!featured);
+ document.querySelector('.club').hidden=!star||c.n===924||(c.kind==='creator'&&!featured);
  document.querySelector('.spotsBar').hidden=featured;
  document.body.classList.toggle('on133',featured);
  el('feature133').setAttribute('aria-pressed',String(featured));
@@ -505,6 +506,7 @@ function selectChannel(c,play=false,i=0){
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
  s.querySelector('strong').textContent=c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':c.hint;
  el('bell-direct').hidden=mainChannel();
+ el('single-link').hidden=c.n!==924;
  for(const b of el('presets').children){
   const chosen=+b.dataset.n===c.n;
   b.setAttribute('aria-pressed',String(chosen));b.tabIndex=chosen?0:-1;
@@ -577,6 +579,15 @@ async function init(){
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69]);
  const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(c=>({...c,shows:c.shows.filter(eligible)})).filter(c=>c.shows.length);
+ // WAI spells 924 on a telephone. Curate whole performances from the dial
+ // without duplicating catalogue rows, shorts or similarly named originals.
+ const showsById=new Map(lineup.flatMap(c=>c.shows.map(x=>[x.id,x])));
+ const wai=['1oEPRGE4S7w','fl4ibeHnCPI','1LxhIJyIIgM','1IqUmnq3mJ4','Z6_ENp_fO_Y']
+   .map(id=>showsById.get(id)).filter(Boolean);
+ if(wai.some(x=>x.id!=='Z6_ENp_fO_Y') && !lineup.some(c=>c.n===924)){
+  lineup.push({n:924,kind:'category',name:'Working as Intended',
+   hint:'WAI covers and the original by Telosapien',shows:wai});
+ }
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(eligible);
  if(!data.length||!data.every(x=>tv.valid(x.id)&&Number.isInteger(x.seconds)&&x.seconds>0))throw Error('invalid schedule');

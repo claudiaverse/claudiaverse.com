@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=2">
+<link rel="stylesheet" href="single.css?v=3">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=2"></script>
+<script defer src="single.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -40,9 +40,29 @@
       <span>Channel 63</span><span class="minor"> / Video single</span>
       <span id="award" hidden><a href="/platinum/#telosapien">Double Platinum ↗</a></span>
       <div class="vents" aria-hidden="true"></div>
-      <button id="sound" type="button" hidden>Turn sound on</button>
       <button id="size" type="button" aria-pressed="false" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg><span>Embiggen</span></button>
     </div>
+    <div id="transport" role="group" aria-label="Playback controls" hidden>
+      <button id="sound" type="button" aria-label="Turn sound on">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/>
+          <path class="silent" d="m16 9 6 6m0-6-6 6"/>
+          <path class="audible" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+        </svg>
+        <span id="audioState" aria-hidden="true">Muted</span>
+        <strong>Turn sound on</strong>
+      </button>
+      <button id="restart" type="button" aria-label="Restart video from the beginning">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>Restart
+      </button>
+      <button id="back" type="button" aria-label="Skip back 10 seconds">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 2 12l10 7zm10 0-10 7 10 7z" fill="currentColor"/></svg>Back 10s
+      </button>
+      <button id="ahead" type="button" aria-label="Skip forward 10 seconds">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 10 7-10 7zm10 0 10 7-10 7z" fill="currentColor"/></svg>Forward 10s
+      </button>
+    </div>
+    <div id="replay" hidden><span role="status">Replaying in 5 seconds</span><button id="stopRepeat" type="button">Cancel replay</button></div>
     <div id="rack">
       <div id="screen">
         <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" id="sleeve" aria-label="Play Working as Intended by Telosapien on YouTube">
@@ -90,6 +110,7 @@
   <div class="caption">
     <div><h1>Working as Intended</h1><p><a href="https://www.youtube.com/channel/UCuGsK1xCq4F_tItoW8-CkZQ">Telosapien</a> <span>·</span> Official Original</p></div>
     <div class="actions">
+      <a class="covers" href="/tv/?ch=924" aria-label="Covers on Channel 924, Working as Intended"><b>CH 924</b> Covers &#8594;</a>
       <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" class="youtube"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="0" y="1" width="24" height="16" rx="5" fill="#ff5645"/><path d="M10 5.5 16 9 10 12.5Z" fill="white"/></svg>Watch on YouTube</a>
       <button id="share" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 12 4-4M6 9l-2 2a4 4 0 0 0 5 6l3-3M14 11l2-2a4 4 0 0 0-5-6L8 6"/></svg><span aria-live="polite">Copy link</span></button>
     </div>

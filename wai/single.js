@@ -14,18 +14,49 @@
   const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2,'0');
 
   // Start one official player when the picture is in view. Never restart a user pause.
-  const sound=el('sound');
+  const sound=el('sound'), transport=el('transport'), replay=el('replay');
   let visible=false, started=false, requested=false, mutedAttempt=false, startTimer;
-  function promptSound(label) {
-    sound.hidden=!label;
-    if(label && sound.textContent!==label) sound.textContent=label;
+  let blocked=false, pendingSeek=null, repeatTimer=null;
+  function updateTransport() {
+    if(!player || stopped) return;
+    const silent=player.isMuted() || player.getVolume?.()===0;
+    const waiting=blocked && !started;
+    const state=waiting?'Ready':silent?'Muted':'Sound on';
+    const action=waiting?'Play with sound':silent?'Turn sound on':'Mute';
+    if(sound.dataset.state!==state) {
+      sound.dataset.state=state;
+      sound.classList.toggle('attention',waiting || silent);
+      sound.setAttribute('aria-label',action);
+      el('audioState').textContent=state;
+      sound.querySelector('strong').textContent=action;
+    }
+    const disabled=!(player.getDuration()>0);
+    for(const button of [el('back'),el('ahead')]) {
+      if(button.disabled!==disabled) button.disabled=disabled;
+    }
   }
+  function cancelRepeat(){
+    clearTimeout(repeatTimer);
+    repeatTimer=null;
+    replay.hidden=true;
+  }
+  el('stopRepeat').onclick=()=>{cancelRepeat(); el('restart').focus({preventScroll:true});};
+  function repeatAfterEnd(){
+    if(!started || stopped || repeatTimer!==null || document.hidden) return;
+    replay.hidden=false;
+    repeatTimer=setTimeout(()=>{
+      cancelRepeat();
+      if(!document.hidden && !stopped && player.getPlayerState()===0 &&
+         player.getVideoData()?.video_id===id) jump(0);
+    },5000);
+  }
+  window.addEventListener('pagehide',cancelRepeat);
   function mutedStart(target) {
     if(started || stopped || document.hidden || !visible) return;
-    if(mutedAttempt) { promptSound('Play video'); return; }
+    if(mutedAttempt) { blocked=true; updateTransport(); return; }
     mutedAttempt=true;
     target.mute();
-    promptSound('Turn sound on');
+    updateTransport();
     target.playVideo();
   }
   function tryStart() {
@@ -42,12 +73,32 @@
     else tryStart();
   }
   sound.onclick=()=>{
-    if(!player) return;
-    player.unMute();
-    if(player.getVolume?.()===0) player.setVolume(60);
-    if(player.getPlayerState()!==1) player.playVideo();
-    promptSound('');
+    if(!player || stopped) return;
+    if(player.isMuted() || player.getVolume?.()===0 || (blocked && !started)) {
+      player.unMute();
+      if(player.getVolume?.()===0) player.setVolume(60);
+      if(!started && player.getPlayerState()!==1) player.playVideo();
+    } else player.mute();
+    updateTransport();
   };
+  function jump(delta) {
+    if(!player || stopped) return;
+    cancelRepeat();
+    const duration=player.getDuration(), now=player.getCurrentTime();
+    if(delta && (!(duration>0) || !Number.isFinite(now))) return;
+    // Accumulate fast taps while the iframe is still reporting its old position.
+    const at=performance.now();
+    const base=pendingSeek && at-pendingSeek.at<800 &&
+      Math.abs(now-pendingSeek.from)<1 ? pendingSeek.to : now;
+    const to=delta?Math.min(duration,Math.max(0,base+delta)):0;
+    pendingSeek={at,from:now,to};
+    player.seekTo(to,true);
+    if(!delta) player.playVideo();
+    sync(true);
+  }
+  el('restart').onclick=()=>jump(0);
+  el('back').onclick=()=>jump(-10);
+  el('ahead').onclick=()=>jump(10);
   el('sleeve').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
@@ -77,6 +128,7 @@
         onReady({target}) {
           clearTimeout(delayed);
           player = target;
+          if(!stopped) transport.hidden=false;
           tryStart();
           if (!stopped) notice.textContent = '';
           sync(true);
@@ -86,11 +138,13 @@
             started=true;
             clearTimeout(startTimer);
             observer?.disconnect();
-            promptSound(data===1 && player?.isMuted?.()?'Turn sound on':'');
+            blocked=false;
             videoPaused=data!==1;
             motion();
           }
           sync(true);
+          if(data===0) repeatAfterEnd();
+          else cancelRepeat();
         },
         onAutoplayBlocked({target}){ mutedStart(target); },
         onError(){ unavailable('This video couldn’t play here. Try Watch on YouTube below.'); }
@@ -111,11 +165,12 @@
   observer?.observe(screen);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden && !started) requested=false;
+    if(document.hidden) cancelRepeat();
     auto();
   });
   function unavailable(message) {
     stopped = true;
-    observer?.disconnect();clearTimeout(startTimer);promptSound('');
+    observer?.disconnect();clearTimeout(startTimer);cancelRepeat();transport.hidden=true;
     videoPaused=false; motion();
     clearTimeout(timer);
     deck.classList.remove('meters');
@@ -332,7 +387,7 @@
   function sync(force=false) {
     clearTimeout(timer);
     if (stopped || document.hidden) return;
-    if (player && player.getPlayerState()===1) promptSound(player.isMuted?.()?'Turn sound on':'');
+    updateTransport();
     if (!bank) {
       if(player) timer=setTimeout(sync,350);
       return;
@@ -383,5 +438,5 @@
       observer.observe(el('rack'));
       document.addEventListener('visibilitychange',()=>sync(true));
       reduce.addEventListener('change',()=>show(!reduce.matches));
-    }).catch(()=>unavailable('The meters are unavailable. The video still plays on YouTube.'));
+    }).catch(()=>{ if(!stopped) notice.textContent='The meters are unavailable. The video controls still work.'; });
 })();
