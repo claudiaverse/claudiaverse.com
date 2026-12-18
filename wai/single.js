@@ -205,12 +205,80 @@
     };
   }
 
-  // A single published observation supplies the numbers and both turntables.
+  // Only a published reading can move the records or unlock the award.
   const race=el('race'), target=2000000;
   let observed=0, manualStop=reduce.matches, videoPaused=false, checking=false, finished=false;
+  const hour=3600000;
+  // Checked UTC observations of this same upload. New readings join in memory.
+  const samples=[
+    ['12:00:57',1977619],['13:00:57',1979086],['15:16:35',1982741],
+    ['16:15:59',1985055],['16:45:59',1986109],['17:13:32',1986857],
+    ['18:03:07',1988784],['18:22:36',1989443]
+  ].map(([utc,views])=>({at:Date.parse('2026-12-18T'+utc+'Z'),views}));
+  const toronto=new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit'});
+  let forecast, tick;
+  function project(at,views) {
+    const last=samples.at(-1);
+    if(at<last.at || (at===last.at && views!==last.views)) return;
+    if(at>last.at) {
+      if(views<=last.views) samples.length=0;
+      samples.push({at,views});
+    }
+    const earlier=samples.filter(s=>at-s.at>=hour*.75 && at-s.at<=9*hour && views>s.views);
+    if(earlier.length<2) return;
+    const closest=h=>earlier.reduce((a,b)=>Math.abs(at-b.at-h*hour)<Math.abs(at-a.at-h*hour)?b:a);
+    const starts=[closest(3),closest(1),closest(6)];
+    if(starts.every(s=>s===starts[0])) starts[2]=earlier[0];
+    const windows=starts.map(start=>{
+      const rate=(views-start.views)*hour/(at-start.at);
+      return {rate,minutes:Math.round((at-start.at)/60000),eta:at+(target-views)*hour/rate};
+    });
+    const {rate,minutes,eta}=windows[0];
+    if(eta-at>24*hour) return;
+    const times=windows.map(w=>w.eta);
+    const date=new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',month:'short',day:'numeric'});
+    const when=ms=>(date.format(ms)===date.format(at)?'':date.format(ms)+' ')+toronto.format(ms);
+    const span=(minutes>=60?Math.floor(minutes/60)+'h ':'')+(minutes%60?minutes%60+'m':'');
+    el('pace').textContent=number(Math.round(rate))+'/hr over '+span.trim();
+    el('arrival').textContent='2M around '+when(eta)+' Toronto';
+    const early=when(Math.min(...times)), late=when(Math.max(...times));
+    el('spread').textContent=early===late?'':'Recent rates put the estimate between '+early+' and '+late+' Toronto time.';
+    return {at,views,rate,eta};
+  }
+  function meter() {
+    clearTimeout(tick);
+    if(!forecast || document.hidden) return;
+    const {at,views,rate,eta}=forecast;
+    const now=Date.now();
+    const fresh=now>=at && now-at<2*hour;
+    const moving=fresh && !manualStop && !videoPaused;
+    const value=moving?Math.min(target-1,views+Math.floor(rate*(now-at)/hour)):views;
+    el('progress').value=value;
+    el('progress').setAttribute('aria-label',(moving?'Estimated':'Checked')+' YouTube views towards two million');
+    el('progress').setAttribute('aria-valuetext',number(value)+' of 2,000,000'+(moving?' estimated':' verified'));
+    if(!fresh) {
+      el('forecast').hidden=true;
+      race.classList.remove('tracking');
+      el('spread').textContent='';
+      forecast=null;
+      return;
+    }
+    race.classList.add('tracking');
+    el('forecast').hidden=false;
+    el('estimate').parentElement.hidden=!moving;
+    if(moving) el('estimate').textContent=number(value);
+    if(now>=eta) {
+      el('arrival').textContent='Waiting for a YouTube check';
+      el('pace').textContent=el('spread').textContent='';
+    }
+    // The display clock never fetches a count. Catch up from the timestamp on resume.
+    const nextChange=now<eta?Math.min(eta,at+2*hour):at+2*hour;
+    tick=setTimeout(meter,moving && now<eta?1000:Math.ceil(nextChange-now));
+  }
   function motion() {
     race.classList.toggle('still',manualStop||videoPaused);
     el('spin').textContent=manualStop||videoPaused?'Spin records':'Pause records';
+    meter();
   }
   el('spin').onclick=()=>{
     manualStop=!(manualStop||videoPaused);
@@ -231,6 +299,15 @@
     el('suffix').textContent=hit?'YouTube views':delta===1?'view to go':'views to go';
     el('edition').textContent=hit?'Double Platinum':'Road to Double Platinum';
     el('progress').value=Math.min(row.views,target);
+    el('progress').setAttribute('aria-label','YouTube views towards two million');
+    el('progress').removeAttribute('aria-valuetext');
+    forecast=hit?null:project(at,row.views);
+    if(forecast) el('suffix').textContent='left at last check';
+    if(!forecast) {
+      race.classList.remove('tracking');
+      el('forecast').hidden=true;
+      el('spread').textContent='';
+    }
     el('total').textContent=hit?'Two million on one upload':number(row.views)+' / 2,000,000 views';
     el('stamp').textContent='Checked '+new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC',hourCycle:'h23'}).format(new Date(at))+' UTC';
     race.classList.toggle('earned',hit);
@@ -261,6 +338,7 @@
     finally { checking=false; }
   }
   const poll=setInterval(refresh,60000);
+  document.addEventListener('visibilitychange',meter);
   document.addEventListener('visibilitychange',refresh);
   refresh();
 

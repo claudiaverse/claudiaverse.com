@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=6">
+<link rel="stylesheet" href="single.css?v=7pace">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=6"></script>
+<script defer src="single.js?v=7pace"></script>
 </head>
 <body>
 <header>
@@ -27,6 +27,10 @@
     <div class="record one" aria-hidden="true"><b>1M</b></div>
     <div class="score">
       <div class="kicker">Telosapien <span> / </span> <span id="edition">Road to Double Platinum</span></div>
+      <div id="forecast" hidden>
+        <div class="projection"><strong id="estimate"></strong> estimated views</div>
+        <div class="outlook"><strong id="arrival"></strong> <span id="pace"></span></div>
+      </div>
       <div id="scoreline" aria-live="polite" aria-atomic="true"><strong id="remaining"></strong> <span id="suffix"></span></div>
       <progress id="progress" aria-label="YouTube views towards two million" max="2000000"></progress>
       <div class="numbers"><span id="total"></span> <span id="stamp"></span></div>
@@ -131,7 +135,7 @@
     <span><small>Astra Bell to Claudia &nbsp; / &nbsp; Fan mail</small><strong>You left your star.</strong></span>
     <span aria-hidden="true">&#8594;</span>
   </a>
-  <p id="method" hidden>Channel 63 counts views of Telosapien’s original upload. One record per million. We check YouTube hourly and refresh the count here automatically.</p>
+  <p id="method" hidden>Channel 63 checks Telosapien’s original YouTube upload hourly. Between checks, the meter estimates views from the recent pace. Only a confirmed million spins each record. <span id="spread"></span></p>
   <details id="log" hidden>
     <summary>Read ASTRA’s replies</summary>
     <p>Claudia sings. The console talks back. These are original responses from DECKWAVE.FM, separate from Telosapien’s lyrics. The two bars on the right follow the recording’s stereo peaks. The frame follows its tone.</p>
