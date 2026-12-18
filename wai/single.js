@@ -37,20 +37,52 @@
       if(button.disabled!==disabled) button.disabled=disabled;
     }
   }
+  let returnView=null;
   function cancelRepeat(){
     clearTimeout(repeatTimer);
     repeatTimer=null;
+    if(replay.contains(document.activeElement)) el('restart').focus({preventScroll:true});
+    const view=returnView;
+    returnView=null;
+    const restore=view && Math.abs(scrollY-view.y)<2 && innerWidth===view.width;
     replay.hidden=true;
+    if(restore) window.scrollBy(0,screen.getBoundingClientRect().top-view.top);
   }
-  el('stopRepeat').onclick=()=>{cancelRepeat(); el('restart').focus({preventScroll:true});};
+  el('stopRepeat').onclick=cancelRepeat;
+  el('playNow').onclick=()=>jump(0);
+  el('tuneIn').addEventListener('click',cancelRepeat);
   function repeatAfterEnd(){
     if(!started || stopped || repeatTimer!==null || document.hidden) return;
+    const seconds=15, until=performance.now()+seconds*1000;
+    // A short landscape viewport can fit the video but miss the entire break.
+    // Only follow the player if it was actually being watched in this viewport.
+    const before=screen.getBoundingClientRect();
+    const seen=Math.min(innerHeight,before.bottom)-Math.max(0,before.top);
     replay.hidden=false;
-    repeatTimer=setTimeout(()=>{
-      cancelRepeat();
-      if(!document.hidden && !stopped && player.getPlayerState()===0 &&
-         player.getVideoData()?.video_id===id) jump(0);
-    },5000);
+    if(seen>Math.min(innerHeight,before.height)/2){
+      const start=scrollY;
+      requestAnimationFrame(()=>{
+        if(replay.hidden || Math.abs(scrollY-start)>2) return;
+        const panel=replay.getBoundingClientRect();
+        if(panel.top>=0 && panel.bottom<=innerHeight) return;
+        replay.scrollIntoView({block:'nearest'});
+        returnView={top:before.top,y:scrollY,width:innerWidth};
+      });
+    }
+    function tick(){
+      const ms=until-performance.now();
+      if(ms<=0){
+        cancelRepeat();
+        if(!document.hidden && !stopped && player.getPlayerState()===0 &&
+           player.getVideoData()?.video_id===id) jump(0);
+        return;
+      }
+      const left=Math.ceil(ms/1000);
+      el('timeLeft').textContent=clock(left);
+      el('timeRail').style.transform='scaleX('+(left/seconds)+')';
+      repeatTimer=setTimeout(tick,Math.ceil(ms-(left-1)*1000));
+    }
+    tick();
   }
   window.addEventListener('pagehide',cancelRepeat);
   function mutedStart(target) {

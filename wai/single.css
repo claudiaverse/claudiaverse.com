@@ -232,8 +232,32 @@ progress::-moz-progress-bar{background:var(--ice)}
  #transport svg{width:13px;height:13px}
 }
 
-#replay{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;color:var(--gold);font-size:14px}
-#replay button{font-size:13px;padding-inline:10px}
+#replay{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:10px 14px;margin:0 0 13px;padding:10px 14px 0 10px;background:#141522;border:1px solid #464761;border-radius:18px;overflow:hidden}
+#tuneIn{display:flex;align-items:center;gap:clamp(10px,1.4vw,22px);min-height:86px;padding:12px 4%;border-radius:12px 44px 44px 12px;background:var(--ice);color:#05091a;font:clamp(25px,3.1vw,44px)/1.16 var(--face);text-transform:uppercase}
+#tuneIn small{display:block;font:900 clamp(10px,.86vw,13px)/1.2 DM,Arial,sans-serif;letter-spacing:.12em;margin-bottom:6px}
+#tuneIn svg{width:clamp(24px,3vw,42px);margin-left:auto;stroke:currentColor;stroke-width:3;fill:none}
+#tuneIn:hover,#tuneIn:focus-visible{background:#ffda98}
+.repeatClock{display:grid;justify-items:center;color:var(--lilac);font-size:14px;font-weight:750}
+#timeLeft{color:#fff;font:700 32px/1.15 var(--mono)}
+#replay button{min-height:46px;border-radius:28px;border-color:var(--lilac);background:transparent;color:var(--lilac)}
+#replay #playNow{background:var(--lilac);color:var(--ink)}
+#replay button:hover{border-color:white;color:white}
+#replay #playNow:hover{background:white}
+#timeRail{grid-column:1/-1;height:5px;background:var(--apricot);transform-origin:left}
+@media(max-width:930px){
+ #replay{grid-template-columns:1fr 1fr 1fr;gap:9px 6px;padding:8px 8px 0}
+ #tuneIn{grid-column:1/-1;justify-content:center;font-size:clamp(21px,5.7vw,36px)}
+ #tuneIn img{width:38px;height:38px}
+ #tuneIn svg{margin-left:0}
+ .repeatClock{font-size:12px}
+ #timeLeft{font-size:24px}
+ #replay button{font-size:clamp(12px,3.3vw,14px);padding:4px}
+}
+@media(max-width:460px){
+ #tuneIn{min-height:72px;padding:10px 8px}
+ #tuneIn img{display:none}
+ #tuneIn small{letter-spacing:.06em}
+}
 .actions{flex-wrap:wrap}
 .actions .covers{background:var(--gold);color:#0a151d;padding:10px 15px;border-radius:24px;min-height:46px}
 .covers b{font:700 13px var(--mono);letter-spacing:.04em;border-right:1px solid #1116;padding-right:9px}

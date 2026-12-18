@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=7pace">
+<link rel="stylesheet" href="single.css?v=8tune">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=7pace"></script>
+<script defer src="single.js?v=8tune"></script>
 </head>
 <body>
 <header>
@@ -72,7 +72,17 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 10 7-10 7zm10 0 10 7-10 7z" fill="currentColor"/></svg>Forward 10s
       </button>
     </div>
-    <div id="replay" hidden><span role="status">Replaying in 5 seconds</span><button id="stopRepeat" type="button">Cancel replay</button></div>
+    <section id="replay" hidden aria-label="Between plays">
+      <a id="tuneIn" href="https://claudiaverse.tv/">
+        <img src="../assets/on-air.svg" width="54" height="54" alt="">
+        <span><small>Channel 63 &nbsp; / &nbsp; More music videos</small>Watch ClaudiaVerse.TV</span>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h25M17 5l11 11-11 11"/></svg>
+      </a>
+      <div class="repeatClock">WAI replays in <strong id="timeLeft" role="timer">0:15</strong></div>
+      <button id="playNow" type="button">Replay now</button>
+      <button id="stopRepeat" type="button">Cancel replay</button>
+      <div id="timeRail" aria-hidden="true"></div>
+    </section>
     <div id="rack">
       <div id="screen">
         <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" id="sleeve" aria-label="Play Working as Intended by Telosapien on YouTube">
