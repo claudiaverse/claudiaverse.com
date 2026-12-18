@@ -380,11 +380,13 @@ footer a{text-decoration:underline;text-underline-offset:3px}footer span{margin-
 @media(max-width:720px){
  .wireDesk{border-width:4px;border-radius:0 0 0 12px}
  .wireFlash{border-radius:0 16px 3px 0}
- .wireLead{display:grid;align-content:center;position:relative}
- #wireBands{position:absolute;right:4px;top:5px;height:19px}
+ .wireLead{display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:center;align-items:center;gap:3px 9px}
+ .wireLead strong,.wireLead .afterFront,.wireLead:after{grid-column:1/-1}
+ .wireLead .airButton{grid-area:2/1}
+ #wireBands{grid-area:2/2;height:19px;min-width:0;justify-self:start;max-width:100%;margin:4px 0 0;overflow:hidden}
 }
 @media(max-width:410px){
- #wireBands{gap:1.5px;right:1px}
+ #wireBands{gap:1.5px}
  #wireBands i{width:2.5px}
 }
 @media(max-width:345px){#wireBands i:nth-child(4n+3){display:none}}
@@ -855,7 +857,6 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
  #weather .airButton{gap:5px;font-size:12px;padding:2px 8px 2px 2px}
  .airButton img{width:24px;height:24px}
  #weather .wireLead strong{display:block}
- #weather #wireBands{top:auto;bottom:10px;right:9px;max-width:calc(100% - 175px);overflow:hidden}
  .frontControls{gap:8px;text-align:center;font-size:13px}
  .frontControls>span{width:100%}
 }
