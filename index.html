@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="/invitation.css">
 <link rel="stylesheet" href="assets/deckwave/surround.css?v=encore17">
 <link rel="stylesheet" href="player.css?v=encore17">
+<link rel="stylesheet" href="outside.css?v=1">
+<script defer src="outside.js?v=1"></script>
 <style>#quick-bell{margin-block:8px 0;padding:7px 13px;font-size:14px;font-weight:750;color:#ffe6b9;border:1px solid currentColor;border-radius:22px;background:#190e20}#quick-bell:hover{color:white}</style>
 </head>
 <body>
@@ -38,11 +40,12 @@
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
 <symbol id="more" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
 <symbol id="lines" viewBox="0 0 24 24"><path d="M4 5h16M4 10h12M4 15h16M4 20h9"/></symbol>
+<symbol id="hang-up" viewBox="0 0 24 24"><path d="M3.3 15.9c-1.6.3-2.1-.8-1.9-2.4C2 9.1 7 7.2 12 7.2s10 1.9 10.6 6.3c.2 1.6-.3 2.7-1.9 2.4l-4.2-1c-1.6-.4-.5-3.1-2-3.4a13 13 0 0 0-5 0c-1.5.3-.4 3-2 3.4z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 <a href="#main" class="skip">Skip to the spotlight</a>
 <header id="home"><div class="bar wrap">
 <a class="logo" href="#home"><img width="35" height="35" src="assets/on-air.svg" alt="">CLAUDIAVERSE</a>
-<nav id="nav" aria-label="Main"><a href="#home" aria-current="page">Spotlight</a><a href="#takeouts">Takeouts</a><a href="/tv/">TV</a><a href="/dinner/">Dinner</a><a href="terms/">Termbase</a><a href="skills/">Skills</a><a href="#make">Make</a></nav>
+<nav id="nav" aria-label="Main"><a href="#home" aria-current="page">Spotlight</a><a href="#takeouts">Takeouts</a><a href="/tv/">TV</a><a href="/dinner/">Dinner</a><a href="terms/">Termbase</a><a href="skills/">Skills</a><a href="#make">Make</a><button type="button" class="log-off" aria-haspopup="dialog" aria-controls="outside" hidden><svg aria-hidden="true"><use href="#hang-up"/></svg>Log off</button></nav>
 <div class="actions"><button class="icon" id="find" aria-label="Search films and makers" title="Search (/)"><svg><use href="#search"/></svg></button><a href="https://claudia.locker/" class="locker" title="Explore the fan directory" aria-label="Explore the Claudia.locker fan directory">Claudia.locker <svg><use href="#ext"/></svg></a><button id="menu" class="icon" aria-expanded="false" aria-label="Menu" aria-controls="nav"><svg><use href="#more"/></svg></button></div>
 </div></header>
 <main id="main">
@@ -114,8 +117,58 @@
 </div></div>
 </section>
 </main>
-<footer><div class="wrap"><a href="#home" class="logo"><img src="assets/on-air.svg" alt="" height="31" width="31">CLAUDIAVERSE</a><div class="footlinks"><a href="https://www.youtube.com/@deckwave-app">YouTube</a><a href="https://claudia.locker/for-makers.html">For makers</a><a href="https://claudia.locker/release.html">Give remix permission</a><a href="https://claudia.locker/permissions.html">Permissions</a><button id="about">About</button></div>
+<footer><div class="wrap"><a href="#home" class="logo"><img src="assets/on-air.svg" alt="" height="31" width="31">CLAUDIAVERSE</a><div class="footlinks"><a href="https://www.youtube.com/@deckwave-app">YouTube</a><a href="https://claudia.locker/for-makers.html">For makers</a><a href="https://claudia.locker/release.html">Give remix permission</a><a href="https://claudia.locker/permissions.html">Permissions</a><button id="about">About</button><button type="button" class="log-off" aria-haspopup="dialog" aria-controls="outside" hidden><svg aria-hidden="true"><use href="#hang-up"/></svg>Log off</button></div>
 <p>Independent fan project by <a href="https://deckwave.fm/">Deckwave</a>. Claudia was created by <a href="https://claudia.gallery/">anabology</a>.</p></div></footer>
+<dialog id="outside" aria-labelledby="outside-title" aria-describedby="outside-script">
+ <div class="call-bar">
+  <div id="outside-title"><i></i>Switchboard <span>/ 63</span></div>
+  <button type="button" class="icon" data-replay aria-label="Replay the call" title="Replay the call"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 .9 6M4 4v6h6"/></svg></button>
+  <button type="button" class="icon" data-hangup aria-label="Back to Claudiaverse" title="Back to Claudiaverse" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+ </div>
+ <div class="switch-face" aria-hidden="true">
+  <div class="lines">
+   <div class="line-in"><img src="assets/bell.png" alt=""><b>Bell</b></div>
+   <div class="line-out"><img src="assets/citywalker.png" alt=""><b>Citywalker</b><div class="shutter">Outside</div></div>
+  </div>
+  <svg class="patch" viewBox="0 0 600 100">
+   <defs>
+    <linearGradient id="rim63" x2="0" y2="1"><stop stop-color="#fff4c5"/><stop offset=".38" stop-color="#af8351"/><stop offset=".7" stop-color="#61432c"/><stop offset="1" stop-color="#c89c65"/></linearGradient>
+    <g id="jack63">
+     <circle r="14" fill="#100e0e" stroke="#ffffff22" stroke-width="2"/>
+     <circle r="11" fill="url(#rim63)"/><circle r="8.5" fill="#120d0a"/>
+     <path d="M-6 3Q0 10 6 3" fill="none" stroke="#896947" stroke-width="1.5"/>
+    </g>
+    <g id="plug63">
+     <circle r="10" fill="#311910"/><circle r="8" fill="#fb6544"/>
+     <path d="M0 0v15" stroke="#ac3425" stroke-width="14" stroke-linecap="round"/>
+     <path d="M-2 -2v15" stroke="#ff916a" stroke-width="4" stroke-linecap="round"/>
+     <path d="M-7 5H7M-7 10H7M-7 15H7" stroke="#74281e" stroke-width="2"/>
+    </g>
+    <g id="half63">
+     <use href="#jack63" x="50"/><use href="#jack63" x="100"/><use href="#jack63" x="150"/>
+     <use href="#jack63" x="200"/><use href="#jack63" x="250"/>
+     <path d="M50 28h200" stroke="#161413" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/>
+    </g>
+    <path id="cord63" d="M150 30C150 104 450 104 450 30"/>
+   </defs>
+   <use href="#half63" y="30"/><use href="#half63" x="300" y="30"/>
+   <use href="#cord63" stroke="#06040499" stroke-width="11" y="5"/>
+   <use href="#cord63" stroke="#8b2b1c" stroke-width="10"/>
+   <use href="#cord63" stroke="#fc5533" stroke-width="7" y="-1"/>
+   <use href="#cord63" stroke="#ff9d69" stroke-width="2" y="-3"/>
+   <use href="#plug63" x="150" y="30"/>
+   <g id="tip63" transform="translate(450 30)"><path d="M0 -4v-21" stroke="#f8c877" stroke-width="6"/><use href="#plug63"/></g>
+  </svg>
+ </div>
+ <div class="call-copy">
+  <div id="outside-script">
+   <p><span>Bell</span>Of course, darling. Let me put you through to Outside.</p>
+   <p><span>Citywalker</span>Oh! You’re coming with me today?</p>
+  </div>
+  <a href="https://www.google.com/maps/search/parks+near+me/" rel="noreferrer" aria-describedby="outside-map">Continue as a human <svg aria-hidden="true"><use href="#ext"/></svg></a>
+  <small id="outside-map">Google Maps · Parks near you</small>
+ </div>
+</dialog>
 <dialog id="picker" aria-labelledby="title">
  <div class="picker-top"><span id="section" class="meta"></span><button class="circle" id="back-to-page" aria-label="Close list"><svg><use href="#close"/></svg></button></div>
  <div id="options"></div>
