@@ -5,19 +5,19 @@
 <link rel="canonical" href="https://claudiaverse.com/tv/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:image" content="https://claudiaverse.com/assets/bell.png">
-<title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css?v=club1"><link rel="icon" href="../assets/on-air.svg">
-<style>#presets #bell-direct{border-color:#f59387;color:#ffe5cd;font-weight:bold}#presets #bell-direct[hidden]{display:none}</style>
+<title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css?v=clubdial2"><link rel="icon" href="../assets/on-air.svg">
 <link rel="stylesheet" href="../assets/deckwave/surround.css?v=encore17">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="../assets/deckwave/handoff.js?v=listen17"></script>
 <script defer src="../assets/deckwave/surround.js?v=encore17"></script>
-<script defer src="screen.js?v=listen17"></script><script defer src="receiver.js?v=club1"></script></head>
+<script defer src="screen.js?v=clubdial2"></script><script defer src="receiver.js?v=clubdial2"></script></head>
 <body><header><a href="../" class="brand" aria-label="Claudiaverse home"><img src="../assets/on-air.svg" width="38" height="38" alt=""><b>CLAUDIA<span>VERSE</span> <i>TV</i></b></a>
 <nav><a href="https://claudia.locker/">Locker ↗</a><a href="https://claudiaverse.com/dinner/">Dinner ↗</a><a href="https://www.youtube.com/@ClaudiaverseTV">YouTube ↗</a></nav>
 <div class="time">TORONTO <time id="clock">--:--:--</time></div></header>
 <div class="band" aria-label="Television remote" role="group">
  <button id="browse" aria-haspopup="dialog" disabled><span aria-hidden="true">▦</span> All channels <b id="total"></b></button>
- <div id="presets" aria-label="Channel shortcuts" role="group"><button type="button" id="bell-direct" hidden disabled>▶ Play By Name</button></div>
+ <button type="button" id="bell-direct" hidden disabled aria-label="Play By Name">▶ <span>Play </span>By Name</button>
+ <div id="presets" aria-label="Channels. Arrow keys to browse, Enter to tune" role="toolbar"></div>
  <div class="surf"><button id="lower" aria-label="Previous channel" disabled>CH −</button><button id="higher" aria-label="Next channel" disabled>CH +</button></div>
 </div>
 <section class="club" aria-label="Half Million Club" hidden>
@@ -36,12 +36,6 @@
  <p id="results" role="status"></p></div>
  <div id="cards"></div>
 </dialog>
-<dialog id="reels" aria-labelledby="reelTitle">
- <div class="head"><h2 id="reelTitle">FakeCommercials + IDs</h2><button id="reelClose" aria-label="Close reel selection">✕</button></div>
- <p>From the shore · Original station ID and fictional spots</p>
- <div id="takes"></div>
- <p class="credits">The house shorts are fiction. No paid sponsors. Picking a short replaces the current film.</p>
-</dialog>
 <main><section class="screen">
 <div class="rail"><span class="badge">CH 63</span> <button id="channel" aria-haspopup="dialog">The switchboard</button><span class="private">BETA</span><button id="off" hidden>■ &nbsp; Stop</button></div>
 <p id="terms">Play uses YouTube. By playing you agree to our <a href="#privacy">privacy notice</a> and <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube’s Terms</a>.</p>
@@ -54,8 +48,13 @@
 </div>
 <div id="spotControls" hidden><span id="breakLine"></span><button id="skipBreak">Skip break ❯</button></div>
 <p id="notice" role="status">Loading the programme…</p>
-<div class="spotsBar" hidden><button id="spotMenu" aria-haspopup="dialog">▶ &nbsp; FakeCommercials <span>+ IDs</span></button>
+<div class="spotsBar" hidden><button id="spotMenu" aria-controls="reels" aria-expanded="false" aria-haspopup="dialog"><span class="arrow" aria-hidden="true">▶</span> &nbsp; <span id="spotLabel">FakeCommercials <span>+ IDs</span></span></button>
 <button id="autoSpots" aria-pressed="true">TV breaks on</button></div>
+<dialog id="reels" class="inline" aria-labelledby="reelTitle">
+ <div class="head"><h2 id="reelTitle">Pick a spot</h2><button id="reelClose" aria-label="Close reel selection">✕</button></div>
+ <div id="takes"></div>
+ <p class="credits">The house shorts are fiction. No paid sponsors. Picking a short replaces the current film.</p>
+</dialog>
 <div class="song"><div><small id="chapter">CHANNEL 63</small><h1 id="name">The switchboard</h1><p id="maker"></p></div>
 <div class="keys"><button id="back" title="Previous film" aria-label="Previous film" disabled>❮</button><button id="forward" title="Next film" aria-label="Next film" disabled>❯</button></div></div>
 <div class="links"><button id="restart" disabled>From start</button><a id="original" target="_blank" rel="noopener">YouTube ↗</a><a id="dw" target="_blank" rel="noopener">DECKWAVE.FM ↗</a><button id="return" hidden>Rejoin schedule</button></div>

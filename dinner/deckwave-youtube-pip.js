@@ -3,6 +3,13 @@
 const get=id=>document.getElementById(id);
 const songs=Array.from(document.querySelectorAll('a.track'));
 let selected,win,frame;
+// Keep the source document (including any floating player) alive during a visit elsewhere.
+function browseSeparately(on){
+ for(const a of document.querySelectorAll('header a,footer a')){
+  if(on){a.target='_blank';a.rel='noopener';a.title='Opens in a new tab to keep dinner playing'}
+  else{a.removeAttribute('target');a.removeAttribute('title')}
+ }
+}
 const statusText=s=>get('tip').textContent=s;
 const defaultText='Pick a song, then press Play in Deckwave.';
 function select(a){
@@ -25,6 +32,7 @@ function makeFrame(doc){
  return f;
 }
 function tune(){
+ browseSeparately(true);
  frame.title=get('title').textContent+' in Deckwave';
  if(frame.src!==selected.href)frame.src=selected.href;
 }
@@ -43,6 +51,7 @@ function inPage(floating=false){
  statusText(win?'Ready in the PiP window. Press Play in Deckwave.':'Press Play in Deckwave. Float keeps your place while you browse.');
 }
 function reset(){
+ browseSeparately(false);
  frame=null;win=null;pin(false);get('screen').replaceChildren();
  get('stage').hidden=true;document.body.classList.remove('active','outside');statusText(defaultText);
 }

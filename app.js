@@ -209,7 +209,7 @@ function openFilm(id,time,mixed,direct,set){
    (next?'<span>Up next · '+esc(setOf(next)?.name||'Illustrated')+'</span>'+esc(films.get(next).title):'No more playable films')+
    '</button><label><input id="continuous" type="checkbox" '+(continuous?'checked':'')+'> Autoplay next</label></div>';
  showFilm(queue?queue.name+' / '+f.by:star?'Illustrated / '+star.release:f.by,
- '<h2 id="film-title">'+name+'</h2><div id="screen"></div><div class="listenline"><a class="source" href="'+original(id,time)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a>'+f.doors.map(([file,label])=>'<a href="'+door(file)+'">Locker '+esc(label.split(' ')[0])+' ↗</a>').join('')+'</div>'+
+ '<h2 id="film-title">'+name+'</h2><div id="screen"></div><div class="listenline"><a class="source" href="'+original(id,time)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a>'+f.doors.map(([file,label])=>'<a href="'+door(file)+'" target="_blank" rel="noopener">Locker '+esc(label.split(' ')[0])+' ↗</a>').join('')+'</div>'+
  onward+(mixed?'<button id="again" class="quiet">'+icon('mix')+'Another pick</button>':'')+footer);
  if(mixed)$('again').onclick=randomFilm;
  if(fromDisk){
