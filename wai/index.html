@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Working as Intended — Telosapien · Deckwave FM</title>
+<meta name="description" content="Play Telosapien’s official original video with Deckwave meters that follow the music, presented by Channel 63.">
+<meta property="og:title" content="Working as Intended — Telosapien">
+<meta property="og:description" content="The official original video surrounded by Deckwave instruments. A Channel 63 single.">
+<meta property="og:url" content="https://claudiaverse.com/wai/">
+<link rel="canonical" href="https://claudiaverse.com/wai/">
+<link rel="icon" href="../assets/on-air.svg">
+<link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="single.css">
+<script defer src="../assets/deckwave/deckwave-meters.js"></script>
+<script defer src="single.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://deckwave.fm/" aria-label="Deckwave FM"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>DECKWAVE<span>.FM</span></a>
+  <div class="line"></div>
+  <a class="station" href="/tv/"><img src="../assets/on-air.svg" width="26" height="26" alt="">ClaudiaVerse TV <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+  <section id="race" aria-label="Telosapien’s YouTube view countdown" hidden>
+    <div class="record one" aria-hidden="true"><b>1M</b></div>
+    <div class="score">
+      <div class="kicker">Telosapien <span> / </span> <span id="edition">Road to Double Platinum</span></div>
+      <div id="scoreline" aria-live="polite" aria-atomic="true"><strong id="remaining"></strong> <span id="suffix"></span></div>
+      <progress id="progress" aria-label="YouTube views towards two million" max="2000000"></progress>
+      <div class="numbers"><span id="total"></span> <span id="stamp"></span></div>
+    </div>
+    <div class="record two" aria-hidden="true"><b>2M</b></div>
+    <button id="spin" type="button">Pause records</button>
+  </section>
+  <section id="deck" aria-label="Deckwave video player">
+    <div class="strip">
+      <span class="lamp"></span>
+      <span>Channel 63</span><span class="minor"> / Video single</span>
+      <span id="award" hidden><a href="/platinum/#telosapien">Double Platinum ↗</a></span>
+      <div class="vents" aria-hidden="true"></div>
+      <button id="size" type="button" aria-pressed="false" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg><span>Embiggen</span></button>
+    </div>
+    <div id="rack">
+      <div id="screen">
+        <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" id="sleeve" aria-label="Play Working as Intended by Telosapien on YouTube">
+          <span class="stripes" aria-hidden="true"></span>
+          <span class="disc" aria-hidden="true"><span class="label">
+            <svg viewBox="0 0 200 200">
+              <defs><path id="ring" d="M 22,100 a 78,78 0 1,1 156,0 a 78,78 0 1,1 -156,0"/></defs>
+              <text text-anchor="middle"><textPath href="#ring" startOffset="25%">TELOSAPIEN</textPath></text>
+              <text text-anchor="middle"><textPath href="#ring" startOffset="75%">WORKING AS INTENDED</textPath></text>
+              <path d="M50 77c0-20 23-30 50-30s50 10 50 30l-22 3-4-12c-10-5-38-5-48 0l-4 12z"/>
+              <path d="M74 80v9l-17 21v12h86v-12l-17-21v-9h-8v8H82v-8z"/>
+              <circle cx="100" cy="102" r="16" fill="#eb5a42"/>
+              <circle cx="100" cy="102" r="6"/>
+              <path d="M72 140h56M86 150h28" stroke="currentColor" stroke-width="3"/>
+            </svg>
+          </span></span>
+          <span class="cover">
+            <span class="artist">Telosapien</span>
+            <span class="title">Working<br>as Intended</span>
+            <span class="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z"/></svg>Play video</span>
+          </span>
+        </a>
+      </div>
+      <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
+      <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
+      <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
+      <div class="gauge" hidden><div></div><canvas aria-hidden="true"></canvas></div>
+    </div>
+    <div class="instruments" hidden>
+      <div class="rail"><span id="status">Preview</span><canvas id="trace" aria-label="Track peaks and playback position"></canvas><span id="time"></span>
+        <button id="fold" type="button" aria-expanded="true" aria-controls="rack">Hide panels</button>
+      </div>
+      <div class="bar">
+        <span class="hint">Measured from the recording</span>
+        <button id="lock" type="button" aria-expanded="false" aria-controls="panelChoices">Unlock DECKWAVE.FM panels</button>
+      </div>
+      <div id="panelChoices" hidden><button id="reset" type="button">Reset panels</button></div>
+    </div>
+  </section>
+  <p id="notice" role="status"></p>
+  <div class="caption">
+    <div><h1>Working as Intended</h1><p><a href="https://www.youtube.com/channel/UCuGsK1xCq4F_tItoW8-CkZQ">Telosapien</a> <span>·</span> Official Original</p></div>
+    <div class="actions">
+      <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" class="youtube"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="0" y="1" width="24" height="16" rx="5" fill="#ff5645"/><path d="M10 5.5 16 9 10 12.5Z" fill="white"/></svg>Watch on YouTube</a>
+      <button id="share" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 12 4-4M6 9l-2 2a4 4 0 0 0 5 6l3-3M14 11l2-2a4 4 0 0 0-5-6L8 6"/></svg><span aria-live="polite">Copy link</span></button>
+    </div>
+  </div>
+  <p id="method" hidden>Channel 63 counts views of Telosapien’s original upload. One record per million. We check YouTube hourly and refresh the count here automatically.</p>
+</main>
+<footer><span>Claudia created by <a href="https://claudia.gallery/">anabology</a>.</span><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/wai">Player source</a><a href="../assets/deckwave/NOTICE.txt">Credits</a><a href="../assets/deckwave/LICENSE.txt">AGPL</a></footer>
+</body></html>
