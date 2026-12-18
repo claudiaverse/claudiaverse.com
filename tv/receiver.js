@@ -378,10 +378,42 @@ function theme(host,c){
  const [a,b,print]=signatures[c.n]||['hsl('+h+' 85% 75%)','hsl('+(h+65)+' 76% 50%)',['dots','wave','grid','rings','scan','slash','pulse'][c.n%7]];
  host.style.setProperty('--station',a);host.style.setProperty('--echo',b);host.dataset.print=print;
 }
+const compactDial=matchMedia('(max-width:1080px)');
+function locateDial(){
+ const mobile=compactDial.matches,d=el('dialDialog');
+ if(!mobile&&d.open)d.close();
+ (mobile?d:el('dialHome')).append(el('dialPane'));
+ centreDial();
+}
+function hideDial(){
+ if(el('dialDialog').open)el('dialDialog').close();
+}
+function filterDial(){
+ const term=normalize(el('findDial').value),buttons=[...el('presets').children];
+ let first,current;
+ for(const [i,b] of buttons.entries()){
+  const c=bank[i];
+  b.hidden=!!term&&!normalize('CH '+c.n+' '+c.name+' '+c.hint).includes(term);
+  b.tabIndex=-1;
+  if(b.hidden)continue;
+  first??=b;
+  if(c===active)current=b;
+ }
+ el('noChannel').hidden=!!first;
+ if(first)(current||first).tabIndex=0;
+ el('presets').scrollTop=0;
+ if(!term)centreDial();
+}
+function keepInView(b){
+ const dial=el('presets');
+ if(!b||b.hidden||!dial.clientHeight)return;
+ if(b.offsetTop<dial.scrollTop)dial.scrollTop=b.offsetTop;
+ else if(b.offsetTop+b.offsetHeight>dial.scrollTop+dial.clientHeight)dial.scrollTop=b.offsetTop+b.offsetHeight-dial.clientHeight;
+}
 function centreDial(){
  const dial=el('presets'),chosen=dial.querySelector('[aria-pressed=true]');
  if(!chosen)return;
- dial.scrollLeft=chosen.offsetLeft-(dial.clientWidth-chosen.offsetWidth)/2;
+ keepInView(chosen);
 }
 function tuneChannel(c){
  if(active===c&&(idx>=0||inBreak)){reveal();return}
@@ -394,18 +426,34 @@ function buildDial(){
   b.title='CH '+c.n+' · '+c.name+(premium(c)?' · Premium':'');
   b.setAttribute('aria-label',b.title);
   b.append(node('b','CH '+c.n),node('span',c.n===63?'House':c.name));
-  b.onclick=()=>tuneChannel(c);dial.append(b);
+  b.onclick=()=>{hideDial();el('findDial').value='';filterDial();tuneChannel(c)};dial.append(b);
  }
  dial.onkeydown=e=>{
-  const keys=['ArrowLeft','ArrowRight','Home','End'];
+  const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End'];
   if(!keys.includes(e.key))return;
   e.preventDefault();
-  const buttons=Array.from(dial.children),i=buttons.indexOf(e.target),n=buttons.length;
-  const target=buttons[e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowLeft'?-1:1)+n)%n];
+  const buttons=Array.from(dial.children).filter(b=>!b.hidden),i=buttons.indexOf(e.target),n=buttons.length;
+  if(!n)return;
+  const target=buttons[e.key==='Home'?0:e.key==='End'?n-1:(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+n)%n];
   target.focus({preventScroll:true});
-  dial.scrollLeft=target.offsetLeft-(dial.clientWidth-target.offsetWidth)/2;
+  keepInView(target);
  };
- dial.addEventListener('focusout',e=>{if(!dial.contains(e.relatedTarget))centreDial()});
+ el('findDial').oninput=filterDial;
+ el('findDial').onkeydown=e=>{
+  const first=dial.querySelector('button:not([hidden])');
+  if(e.key==='ArrowDown'&&first){e.preventDefault();first.focus()}
+  if(e.key==='Enter'&&first){e.preventDefault();first.click()}
+ };
+ el('openDial').onclick=()=>{
+  el('directory').close();el('reels').close();el('dialDialog').showModal();centreDial();
+  (dial.querySelector('button[tabindex="0"]')||el('closeDial')).focus({preventScroll:true});
+ };
+ el('closeDial').onclick=hideDial;
+ el('dialDialog').addEventListener('click',e=>{
+  if(e.target===el('dialDialog')&&e.clientX>el('dialDialog').getBoundingClientRect().right)hideDial();
+ });
+ compactDial.addEventListener('change',locateDial);
+ locateDial();
  if(window.ResizeObserver)new ResizeObserver(centreDial).observe(dial);
  window.addEventListener('resize',centreDial);
  document.fonts.ready.then(centreDial);
@@ -415,6 +463,7 @@ function selectChannel(c,play=false,i=0){
  theme(document.body,c);
  clear();active=c;idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
  const featured=premium(c);
+ if(el('findDial').value){el('findDial').value='';filterDial()}
  document.querySelector('.club').hidden=!star||(c.kind==='creator'&&!featured);
  document.querySelector('.spotsBar').hidden=featured;
  document.body.classList.toggle('on133',featured);
@@ -475,6 +524,7 @@ function change(step){
  selectChannel(bank[(bank.indexOf(active)+step+bank.length)%bank.length],true);
 }
 function browse(){
+ hideDial();
  el('search').value='';filter='all';draw();
  openGuide(el('directory'));
  if(!matchMedia('(pointer:coarse)').matches)el('search').focus({preventScroll:true});
@@ -524,7 +574,9 @@ async function init(){
  const [res,channels]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=clubdial2')]);
  if(!channels.ok)throw Error('Channels unavailable');
  const eligible=x=>!tv.youtubeOnly(x.id)&&x.embeddable!==false;
- const lineup=(await channels.json()).map(c=>({...c,shows:c.shows.filter(eligible)})).filter(c=>c.shows.length);
+ // Keep reserved numbers out of tuning, search and direct links until assigned.
+ const reserved=new Set([64,65,66,67,68,69]);
+ const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(c=>({...c,shows:c.shows.filter(eligible)})).filter(c=>c.shows.length);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(eligible);
  if(!data.length||!data.every(x=>tv.valid(x.id)&&Number.isInteger(x.seconds)&&x.seconds>0))throw Error('invalid schedule');

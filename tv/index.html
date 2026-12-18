@@ -5,21 +5,34 @@
 <link rel="canonical" href="https://claudiaverse.com/tv/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:image" content="https://claudiaverse.com/assets/bell.png">
-<title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css?v=clubdial2"><link rel="icon" href="../assets/on-air.svg">
+<title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css?v=call18"><link rel="icon" href="../assets/on-air.svg">
 <link rel="stylesheet" href="../assets/deckwave/surround.css?v=encore17">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="../assets/deckwave/handoff.js?v=listen17"></script>
 <script defer src="../assets/deckwave/surround.js?v=encore17"></script>
-<script defer src="screen.js?v=clubdial2"></script><script defer src="receiver.js?v=clubscope1"></script></head>
+<script defer src="screen.js?v=clubdial2"></script><script defer src="receiver.js?v=call18"></script></head>
 <body><header><a href="../" class="brand" aria-label="Claudiaverse home"><img src="../assets/on-air.svg" width="38" height="38" alt=""><b>CLAUDIA<span>VERSE</span> <i>TV</i></b></a>
+<a class="casting casting-head" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><svg viewBox="0 0 28 28" aria-hidden="true" width="26" height="26"><circle cx="14" cy="14" r="3.2" fill="currentColor"/><path d="M8.8 8.7a7.5 7.5 0 0 0 0 10.6m10.4 0a7.5 7.5 0 0 0 0-10.6M5.5 5.5a12 12 0 0 0 0 17m17 0a12 12 0 0 0 0-17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><strong>Calling All Claudias</strong><span>Introduce your character or film</span><b aria-hidden="true">↗</b></a>
 <nav><a href="https://claudia.locker/">Locker ↗</a><a href="https://claudiaverse.com/dinner/">Dinner ↗</a><a href="https://www.youtube.com/@ClaudiaverseTV">YouTube ↗</a></nav>
 <div class="time">TORONTO <time id="clock">--:--:--</time></div></header>
+<div class="station-layout">
 <div class="band" aria-label="Television remote" role="group">
- <button id="browse" aria-haspopup="dialog" disabled><span aria-hidden="true">▦</span> All channels <b id="total"></b></button>
+ <button type="button" id="openDial" aria-haspopup="dialog" aria-controls="dialDialog" disabled>☰ Channels</button>
+ <div id="dialHome">
+  <div id="dialPane">
+   <div class="dial-title"><strong>Channels</strong><b id="total"></b><button id="closeDial" type="button" aria-label="Close channels">✕</button></div>
+   <input type="search" id="findDial" placeholder="Name or number" autocomplete="off" aria-label="Find a channel by name or number">
+   <div id="presets" aria-label="Channels. Arrow keys to browse, Enter to tune" role="toolbar" aria-orientation="vertical"></div>
+   <p hidden id="noChannel" role="status">No matching channels.</p>
+   <a class="casting casting-drawer" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><strong>Calling All Claudias</strong><b aria-hidden="true">↗</b></a>
+   <button id="browse" aria-haspopup="dialog" disabled>Search all films ↗</button>
+  </div>
+ </div>
  <button type="button" id="bell-direct" hidden disabled aria-label="Play By Name">▶ <span>Play </span>By Name</button>
- <div id="presets" aria-label="Channels. Arrow keys to browse, Enter to tune" role="toolbar"></div>
  <div class="surf"><button id="lower" aria-label="Previous channel" disabled>CH −</button><button id="higher" aria-label="Next channel" disabled>CH +</button></div>
 </div>
+<dialog id="dialDialog" aria-label="Channel list"></dialog>
+<div class="station-right">
 <section class="club" aria-label="Half Million Club" hidden>
  <div class="club-title"><span class="groove" aria-hidden="true"></span><div><strong>Half Million Club</strong><small>Over 500K YouTube subscribers</small></div></div>
  <button id="feature133" disabled><span>CH 133 · Premium</span><strong>WickedAI</strong><span class="club-play">▶ Tune in</span></button>
@@ -35,6 +48,7 @@
  <div id="tabs"><button data-kind="all" aria-pressed="true">All</button><button data-kind="creator" aria-pressed="false">Creators</button><button data-kind="category" aria-pressed="false">Categories</button></div>
  <p id="results" role="status"></p></div>
  <div id="cards"></div>
+ <a class="casting casting-search" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><strong>Calling All Claudias</strong><span>Introduce your character or film</span><b aria-hidden="true">↗</b></a>
 </dialog>
 <main><section class="screen">
 <div class="rail"><span class="badge">CH 63</span> <button id="channel" aria-haspopup="dialog">The switchboard</button><span class="private">BETA</span><button id="off" hidden>■ &nbsp; Stop</button></div>
@@ -62,12 +76,12 @@
 </section>
 <aside><div class="head"><h2>Programme guide</h2><button id="now">Now ↓</button></div>
 <div id="guide" aria-label="Choose a film" tabindex="0"></div>
-<p class="fine" id="timing">Toronto time · Estimated starts</p></aside></main>
+<p class="fine" id="timing">Toronto time · Estimated starts</p></aside></main></div></div>
 <details id="privacy" class="policies"><summary>About the beta, credits &amp; privacy</summary>
 <p>Claudia is an open character created by <a href="https://claudia.gallery/">anabology</a>. This independent fan station is curated by DECKWAVE.FM. Channel 63 runs on an estimated Toronto clock. Other channels loop from the film you pick. Creators with ten or more videos in our catalogue get a dedicated channel. The rest appear in themed sets. Availability varies by region and upload.</p>
 <p>The Half Million Club features selected creators working with AI in music and film. We checked their public YouTube subscriber counts on December 17, 2026. Counts are rounded and can change. This fan spotlight is independent of record awards, which count views on a single upload. The three guest links open the creators’ own channels in a new tab.</p>
 <p>Our fictional intermissions play between completed films. You can skip them or switch off TV breaks. Premium means we skip our station breaks on Channel 133. It’s free, and YouTube may still show ads. No feature or spot implies a filmmaker’s endorsement. For a credit correction or removal, <a href="https://claudia.locker/request.html">contact the Locker</a> with the video link.</p>
 <p>This page uses YouTube API Services. Selecting a film or channel connects to Google and YouTube to play the original video. They receive your network address, browser information, site origin and playback choices. They may use cookies and device storage and serve advertising. The player uses YouTube’s privacy-enhanced embed domain. By using the player you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. See <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a> and <a href="https://myaccount.google.com/permissions">Google account permissions</a>.</p>
 <p>On the illustrated episodes, the panels follow measurements of the recording at the current video time. No microphone or tab sharing is needed. <a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/assets/deckwave" target="_blank" rel="noopener">DECKWAVE.FM source ↗</a>. The station reads playback state and volume to advance the guide and set the chimes. It keeps those values and search text in this tab only. It puts the channel number in the URL, which may appear in browser history and hosting logs. The site uses <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>. Opening DECKWAVE.FM, Locker or another link takes you to that service.</p></details>
-<footer><span>Original films on YouTube · All rights stay with their makers.</span><a href="https://claudiaverse.com/join/">Bring your Claudia ↗</a></footer>
+<footer><span>Original films on YouTube · All rights stay with their makers.</span><a class="casting casting-foot" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><strong>Calling All Claudias</strong><span>Claudias, Astras &amp; Claudia-likes welcome</span><b aria-hidden="true">↗</b></a></footer>
 <noscript>Visit <a href="https://www.youtube.com/@deckwave-app">DECKWAVE.FM on YouTube</a> to watch the episodes.</noscript></body></html>
