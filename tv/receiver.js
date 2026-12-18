@@ -18,7 +18,7 @@ const makerCredit=by=>by==='Deckwave'?'DECKWAVE.FM':by;
 const anchor=Date.UTC(2026,11,16,11); // 06:00 Toronto, station clock
 let list=[],run=0,idx=-1,onAir=-1,previousStart=0,player,frame,ready=false,token=0;
 const rows=[];
-let bank,active,filter='all',skipTimer,failures=0;
+let bank,active,star,filter='all',skipTimer,failures=0;
 const mainChannel=()=>active.n===63;
 const premium=c=>c.n===133&&c.hint==='@wickedai';
 // An embed refusal affects this viewing session. Only reviewed catalogue flags persist.
@@ -415,6 +415,7 @@ function selectChannel(c,play=false,i=0){
  theme(document.body,c);
  clear();active=c;idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
  const featured=premium(c);
+ document.querySelector('.club').hidden=!star||(c.kind==='creator'&&!featured);
  document.querySelector('.spotsBar').hidden=featured;
  document.body.classList.toggle('on133',featured);
  el('feature133').setAttribute('aria-pressed',String(featured));
@@ -530,9 +531,8 @@ async function init(){
  bank=[{n:63,kind:'feature',name:'Channel 63',hint:'The house set · Toronto time',shows:data},...lineup];
  if(!bank.every(c=>c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');
  el('total').textContent=String(bank.length);
- const star=bank.find(premium);
+ star=bank.find(premium);
  if(star){
-  document.querySelector('.club').hidden=false;
   el('feature133').onclick=()=>{
    if(active!==star||idx<0){selectChannel(star,true);return}
    const guide=el('guide');
