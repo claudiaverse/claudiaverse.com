@@ -6,6 +6,12 @@
   // instruments change when someone chooses the station break's guest.
   const params=new URLSearchParams(location.search);
   const bell = params.get('play') === 'by-name';
+  const party = !bell && params.get('party')!=='off';
+  const startParam=params.get('show');
+  const showAt=party && /^\d{10}$/.test(startParam) ? Number(startParam)*1000 : 0;
+  const runningTime=269.7926530612245;
+  const showPosition=()=>Math.max(0,(Date.now()-showAt)/1000);
+  let armed=false, pendingCue=null, showTimer, sharedIntro=false, prefaceDue=false;
   // Only the second completed WAI programme sends a one-use continuation.
   // Reloading, sharing or choosing the guest link directly still cues native Play.
   const follow=bell && ['sound','muted'].includes(params.get('next')) &&
@@ -57,7 +63,7 @@
   const standby=el('standby');
   let countTimer, remaining=0, runAt=0, weatherRun=0;
   let carryMute=false;
-  let intro=!bell && !location.hash && new URLSearchParams(location.search).get('intro')!=='0';
+  let intro=!bell && !showAt && !location.hash && params.get('intro')!=='0';
   function setLead(active){
     leadIn.hidden=!weather.open;
     el('frontNext').textContent=active?'Up next · Working as Intended':'Channel 63 · Weather';
@@ -107,7 +113,8 @@
   }
   document.addEventListener('visibilitychange',countTick);
   el('startBell').onclick=()=>startForecast(true);
-  function openForecast(){
+  function openForecast(preface=false){
+    if(!preface && (armed || pendingCue!==null))cancelShow();
     weather.open=true;
     setLead(intro);
     ++weatherRun;
@@ -126,6 +133,11 @@
   async function startForecast(tapped=false){
     if(standby.hidden || !weather.open)return;
     const run=weatherRun;
+    if(party && intro && !el('invitation').open){
+      const top=leadIn.getBoundingClientRect().top;
+      const excess=report.parentElement.getBoundingClientRect().bottom-innerHeight+6;
+      if(top>0 && top<innerHeight && excess>0)window.scrollBy({top:Math.min(top,excess),behavior:'instant'});
+    }
     stopCount();
     if(tapped && !report.volume)report.volume=1;
     leadLabel();
@@ -141,6 +153,13 @@
 
   function backToSong(resume) {
     const opening=intro;
+    if(sharedIntro){
+      // The invite's song time never moves, even if a guest skips the forecast.
+      sharedIntro=false;
+      carryMute=report.muted || !report.volume;
+      intro=false;
+      if(resume)el('showTime').scrollIntoView({block:'nearest'});
+    }
     intro=false;
     const restoreFocus=weather.contains(document.activeElement);
     ++weatherRun;
@@ -152,8 +171,8 @@
     setLead(false);
     leadLabel();
     if(restoreFocus) summary.focus({preventScroll:true});
-    if(opening && resume) {
-      screen.scrollIntoView({block:'center',behavior:'instant'});
+    if(opening && resume && !showAt) {
+      frameShow();
       carryMute=report.muted || !report.volume;
       if(!observer)visible=true;
       auto();
@@ -336,7 +355,7 @@
     target.playVideo();
   }
   function tryStart() {
-    if(weather.open)return;
+    if(weather.open || showAt || pendingCue!==null)return;
     if((bell && !follow) || !player || started || requested || stopped || !visible || document.hidden) return;
     requested=true;
     if(carryMute){carryMute=false;mutedStart(player);return;}
@@ -346,7 +365,7 @@
     },2300);
   }
   function auto() {
-    if(weather.open)return;
+    if(weather.open || showAt || pendingCue!==null)return;
     if (document.hidden || !visible || started || stopped) return;
     if (!loaded) mount(false);
     else tryStart();
@@ -362,6 +381,7 @@
   };
   function jump(delta) {
     if(!player || stopped) return;
+    if(armed)cancelShow();
     cancelRepeat();
     const duration=player.getDuration(), now=player.getCurrentTime();
     if(delta && (!(duration>0) || !Number.isFinite(now))) return;
@@ -378,6 +398,123 @@
   el('restart').onclick=()=>jump(0);
   el('back').onclick=()=>jump(-10);
   el('ahead').onclick=()=>jump(10);
+
+  // One official player per tab. Invitations carry a common UTC start, never
+  // a remote play command. Only an explicit Join can arm a shared start.
+  function frameShow(){
+    if(party && !deck.classList.contains('large') && race.classList.contains('admit')){
+      const top=deck.getBoundingClientRect().top, bottom=screen.getBoundingClientRect().bottom;
+      const room=innerHeight-(bottom-top);
+      const y=room>=0?top-Math.min(18,room/2):bottom-innerHeight+4;
+      window.scrollBy({top:y,behavior:'instant'});
+    } else screen.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  function cancelShow(){
+    armed=false;
+    pendingCue=null;
+    if(sharedIntro)backToSong(false);
+    if(showAt) showStatus();
+  }
+  function showStatus(){
+    clearTimeout(showTimer);
+    const left=showAt-Date.now();
+    const over=showPosition()>=runningTime;
+    const label=el('joinShow');
+    if(over || stopped){
+      armed=false;
+      if(sharedIntro)backToSong(false);
+    }
+    el('showState').textContent=over?'This party has ended':left>0?'Song starts in':'Party in progress';
+    el('untilShow').textContent=over?'':clock(Math.ceil(Math.abs(left)/1000));
+    label.textContent=over?'Replay solo':armed?'Leave countdown':left>0?'Join countdown':'Catch up';
+    el('showNote').textContent=over?'You can replay the party anytime.':
+      armed?'Stay on this tab. Bell counts you in. Press Play if needed.':
+      left>0?'Everyone starts together at '+new Date(showAt).toLocaleTimeString()+'.':
+      'Join at the shared time. Your own controls stay yours.';
+    if(stopped){label.disabled=true;return;}
+    if(over)return;
+    if(armed && left<=0 && !document.hidden){goCue('shared');return;}
+    if(armed && prefaceDue && left<=19000 && left>0 && !document.hidden){
+      prefaceDue=false;
+      if(left>=18000 && !weather.open && !el('invitation').open){
+        sharedIntro=intro=true;
+        openForecast(true);
+        leadIn.scrollIntoView({block:'nearest'});
+      }
+    }
+    const next=armed && prefaceDue && left>19000?left-19000:left;
+    showTimer=setTimeout(showStatus,next>0?Math.min(next,1000):1000);
+  }
+  function goCue(at){
+    if(stopped || document.hidden)return;
+    armed=false;
+    cancelRepeat();
+    if(weather.open)backToSong(false);
+    if(!player){
+      pendingCue=at;
+      mount(false);
+      return;
+    }
+    pendingCue=null;
+    if(at==='shared' && showPosition()>=runningTime){showStatus();return;}
+    // Use the new position only after a deliberate join, never on pause,
+    // rebuffer or visibility changes once the film has begun.
+    const to=at==='shared'?showPosition():at;
+    pendingSeek=null;
+    requested=true;
+    if(carryMute){player.mute();carryMute=false;}
+    frameShow();
+    player.seekTo(to,true);
+    player.playVideo();
+    if(showAt)showStatus();
+  }
+  function inviteLink(){
+    const start=showAt && showPosition()<runningTime ? showAt : Date.now()+Number(el('delay').value)*1000;
+    // The branded redirect discards queries. Carry the time on the canonical URL.
+    const url=new URL(document.querySelector('[rel=canonical]').href);
+    url.searchParams.set('show',Math.ceil(start/1000));
+    el('showLink').value=el('enterShow').href=url.href;
+    el('localStart').textContent='Your local start · '+new Date(Math.ceil(start/1000)*1000).toLocaleString();
+    el('copyStatus').textContent='';
+  }
+  if(party){
+    el('bill').hidden=false;
+    el('invite').onclick=()=>{
+      const same=showAt && showPosition()<runningTime;
+      el('delay').parentElement.hidden=!!same;
+      el('enterShow').hidden=!!same;
+      inviteLink();
+      el('invitation').showModal();
+    };
+    el('delay').onchange=inviteLink;
+    el('copyInvite').onclick=async()=>{
+      const input=el('showLink');
+      try {
+        await navigator.clipboard.writeText(input.value);
+        el('copyStatus').textContent='Invite link copied.';
+      } catch {
+        input.select();
+        el('copyStatus').textContent='Copy the selected link to invite friends.';
+      }
+    };
+    if(showAt){
+      el('showTime').hidden=false;
+      el('joinShow').onclick=()=>{
+        if(showPosition()>=runningTime){location.assign('./');return;}
+        if(armed){cancelShow();return;}
+        if(Date.now()>=showAt){goCue('shared');return;}
+        if(weather.open)backToSong(false);
+        if(player && [1,3].includes(player.getPlayerState()))player.pauseVideo();
+        cancelRepeat();
+        prefaceDue=showAt-Date.now()>=18000;
+        armed=true;
+        mount(false);
+        showStatus();
+      };
+      document.addEventListener('visibilitychange',showStatus);
+      showStatus();
+    }
+  }
   el('sleeve').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
@@ -410,11 +547,13 @@
           clearTimeout(delayed);
           player = target;
           if(!stopped && (!bell || follow)) transport.hidden=false;
-          tryStart();
+          if(pendingCue!==null && !document.hidden)goCue(pendingCue);
+          else {pendingCue=null;tryStart();}
           if (!stopped) notice.textContent = '';
           sync(true);
         },
         onStateChange({data}={}){
+          if(armed && data===1)cancelShow();
           if(data===1 && weather.open){
             if(!started && !bell){player.pauseVideo();return;}
             backToSong(false);
@@ -481,6 +620,9 @@
   function unavailable(message) {
     if(bell) el('bellCue').textContent='Illustrated';
     stopped = true;
+    cancelShow();
+    race.classList.remove('turning');
+    if(staged) stageParty(false);
     observer?.disconnect();clearTimeout(startTimer);cancelRepeat();transport.hidden=true;
     videoPaused=false; motion();
     clearTimeout(timer);
@@ -509,7 +651,8 @@
     share.hidden = false;
     share.onclick = async () => {
       try {
-        await navigator.clipboard.writeText(bell ? el('byName').href : document.querySelector('[rel=canonical]').href);
+        const link=bell?el('byName').href:showAt && showPosition()<runningTime?location.href:document.querySelector('[rel=canonical]').href;
+        await navigator.clipboard.writeText(link);
         share.querySelector('span').textContent = 'Copied!';
         setTimeout(() => share.querySelector('span').textContent = 'Copy link',2000);
       } catch { notice.textContent = 'Copy the page address from your browser to share this single.'; }
@@ -543,7 +686,7 @@
   const progress=el('progress');
   let journey=[], lastReadout='', checked=0, onAir=0, projecting=false;
   let playbackTime=null, playbackState=-1;
-  function countFrom(zero) {
+  function scale(zero) {
     fromZero=zero;
     el('fromZero').setAttribute('aria-pressed',String(zero));
     el('fromMillion').setAttribute('aria-pressed',String(!zero));
@@ -554,6 +697,9 @@
     progress.max=zero?target:target-firstRecord;
     progress.setAttribute('aria-label',zero?'Views from zero to two million':'Views from the first million to the second');
     lastReadout='';
+  }
+  function countFrom(zero) {
+    scale(zero);
     // A deliberate selection starts the numerical replay. Reduced motion
     // still suppresses the spinning records, flight and moving lights.
     manualStop=false;
@@ -562,6 +708,84 @@
   }
   el('fromZero').onclick=()=>countFrom(true);
   el('fromMillion').onclick=()=>countFrom(false);
+
+  // The record player is a retrospective, never an input to reading().
+  // The hits are the largest positive low-band changes in the two cue windows
+  // on Telosapien’s 25 Hz meter track (frames 3881 and 6032).
+  const firstHit=155.24, secondHit=241.28;
+  const finalNight=utc=>Date.parse('2026-12-18T'+utc+'Z');
+  const lastCheck=finalNight('23:03:46');
+  const finalReadings=[
+    {at:finalNight('22:38:36'),views:1999140},
+    {at:finalNight('22:54:39'),views:1999663},
+    {at:finalNight('22:58:28'),views:1999830},
+    {at:finalNight('23:01:02'),views:1999830}
+  ];
+  const replayPoints=[{at:published,views:0},lo,{at:firstDay,views:firstRecord},
+    ...historyPoints.slice(1),...finalReadings];
+  // A cut between two checks is honest here. Hold the last observed 1,999,830
+  // through the gap. We do not know exactly when the page crossed the line.
+  const timing=[
+    [0,published],[firstHit,firstDay],[firstHit+firstHold,firstDay],
+    [215,historyPoints.at(-1).at],[229,finalReadings[1].at],
+    [233,finalReadings[2].at],[237,finalReadings[3].at],[secondHit,finalReadings[3].at]
+  ];
+  const recordPanel=race.querySelector('.readings'), logPanel=el('forecastLog');
+  const extras=el('afterParty'), chapters=el('chapters');
+  let staged=false;
+  function stageParty(on){
+    if(staged===on)return;
+    staged=on;
+    document.body.classList.toggle('party',on);
+    chapters.hidden=extras.hidden=document.querySelector('.pressing').hidden=!on;
+    race.setAttribute('aria-label',on?'Watch party · historical view replay':'Telosapien’s YouTube view countdown');
+    scale(on);
+    if(on){
+      el('startDisc').textContent='1M';
+      el('edition').textContent='Watch party';
+      extras.append(recordPanel,logPanel);
+      transport.after(race);
+      chapters.append(el('spin'));
+    } else {
+      el('edition').textContent=checked>=target?'Double Platinum':'Road to Double Platinum';
+      race.querySelector('.score').append(recordPanel,logPanel);
+      race.append(el('spin'));
+      weather.after(race);
+      race.classList.remove('turning','secondHit','both','armOne','armTwo');
+    }
+  }
+  el('zeroCue').onclick=()=>goCue(0);
+  el('oneCue').onclick=()=>goCue(firstHit-4);
+  el('twoCue').onclick=()=>goCue(secondHit-12);
+  function partyClock(t,state){
+    const pos=!started?0:state===0?bank.duration:t??0;
+    const both=pos>=secondHit;
+    race.classList.toggle('turning',state===1 && !manualStop && !reduce.matches);
+    race.classList.toggle('both',both);
+    race.classList.toggle('secondHit',both && pos<251);
+    race.classList.toggle('armOne',pos>=firstHit-4 && pos<firstHit);
+    race.classList.toggle('armTwo',pos>=secondHit-4 && !both);
+    const milestone=pos>=266.32?'I saved you a seat. Front row, seat 63.':
+      both?'Two million views confirmed. Congratulations, Telosapien!':
+      pos>=firstHit?'First million. The first record turns.':'';
+    if(el('celebrate').textContent!==milestone)el('celebrate').textContent=milestone;
+    if(both){
+      if(pos<250)plot(2000037,finalNight('23:02:27'),'Checked');
+      else plot(2000040,lastCheck,'Checked');
+      return;
+    }
+    // Hold on the actual sampled value during the last few seconds.
+    if(pos>=237){plot(1999830,finalReadings[3].at,'Checked');return;}
+    let i=1;
+    while(timing[i][0]<pos)i++;
+    const [begin,a]=timing[i-1], [end,b]=timing[i];
+    const at=a+(b-a)*((pos-begin)/(end-begin));
+    let j=1;
+    while(replayPoints[j].at<at)j++;
+    const low=replayPoints[j-1],high=replayPoints[j];
+    const views=low.views+(high.views-low.views)*((at-low.at)/(high.at-low.at));
+    plot(Math.floor(views),at,'Replay');
+  }
   function checkpoint(at,views) {
     checked=onAir=views;
     projecting=false;
@@ -574,10 +798,11 @@
     ];
   }
   function plot(views,at,phase) {
-    const key=phase+views+'/'+Math.floor(at/86400000);
+    const night=staged && at>=historyPoints.at(-1).at;
+    const key=phase+views+'/'+Math.floor(at/(night?1000:86400000));
     if(key===lastReadout) return;
     lastReadout=key;
-    const date=dayLabel.format(at);
+    const date=night?new Date(at).toISOString().slice(11,19)+' UTC':dayLabel.format(at);
     const extra=Math.min(views,target)-(fromZero?0:firstRecord);
     progress.value=extra;
     progress.parentElement.style.setProperty('--fill',100*extra/progress.max+'%');
@@ -587,12 +812,12 @@
     platinumLabel=replaying && views>=firstRecord
       ? (Math.floor(views/(firstRecord/100))/100).toFixed(2)+'× Platinum' : '';
     const formatted=number(views);
-    const approx=phase==='Checked'?'':'≈ ';
+    const approx=phase==='Checked' || views===0?'':'≈ ';
     if(el('phase').textContent!==phase) el('phase').textContent=phase;
     el('odometer').textContent=approx+formatted;
     if(el('raceDate').textContent!==date) {
       el('raceDate').textContent=date;
-      el('raceDate').dateTime=new Date(at).toISOString().slice(0,10);
+      el('raceDate').dateTime=night?new Date(at).toISOString():new Date(at).toISOString().slice(0,10);
     }
     progress.setAttribute('aria-valuetext',phase+', '+date+', '+(approx?'about ':'')+formatted+' views');
     race.classList.toggle('rewind',replaying);
@@ -602,8 +827,10 @@
     playbackState=state;
     replayLog(t,state);
     if(!checked) return;
-    el('range').hidden=bell || !bank || stopped || !journey.length;
+    stageParty(!!(party && bank && received && !stopped && checked>=2000040 && observed>=lastCheck));
+    el('range').hidden=staged || bell || !bank || stopped || !journey.length;
     firstCue=null;
+    if(staged){partyClock(t,state);return;}
     if(!bell && !stopped && !manualStop && started && t!=null && state>=1 && state<=3 &&
        journey.length && t<bank.duration-1) {
       // The same song position always gives the same date, even after a seek.
@@ -818,15 +1045,36 @@
 
   // Banks of house lights rise in the same eight bands as Claudia's star.
   // The two sides follow their own stereo levels. Idle seats are just ink.
-  function houseLights(row,age) {
+  function houseLights(row,age,first) {
     const c=audience.getContext('2d');
     const w=audience.width, h=audience.height;
     c.clearRect(0,0,w,h);
     for(let side=0;side<2;side++) {
       c.save();
       if(side) { c.translate(w,0); c.scale(-1,1); }
+      // One star for the first pressing. The second answers across the room.
+      // Each of the eight rays reads one band on its own side of the record.
+      if(staged && row && age>=0 && age<3.6 && (!first || !side)){
+        const gain=ramp(age/.19)*ramp((3.6-age)/.38);
+        c.save();
+        c.translate(88,h/2);c.scale(1.55,1);
+        c.fillStyle=side?'#ffd388':'#83fff1';
+        c.beginPath();
+        for(let k=0;k<16;k++){
+          const value=row[6+(k>>1)]*row[3+side];
+          const radius=k%2?12:28+22*ramp(value*1.4);
+          const angle=k*Math.PI/8;
+          c.lineTo(Math.cos(angle)*radius*gain,Math.sin(angle)*radius*gain);
+        }
+        c.closePath();c.fill();
+        c.beginPath();c.arc(0,0,6*gain,0,Math.PI*2);c.fillStyle='#0b0d1d';c.fill();
+        c.restore();c.restore();
+        continue;
+      }
       for(let i=0;i<8;i++) {
-        const energy=row?ramp(row[i+6]*row[side+3]*2.1):0;
+      // Preserve the contrast between bands even in the loud last chorus.
+      const level=row?row[i+6]*row[side+3]:0;
+      const energy=staged?ramp((level-.22)*2.1):ramp(level*2.1);
         const wave=row?ramp(1-Math.abs(age-(side?7-i:i)*.075)/.45):0;
         const x=i*22+7;
         for(let j=0;j<7;j++) {
@@ -850,19 +1098,21 @@
     return at;
   }
   function ovation(t,state,data) {
-    const now=state===0 && started?bank.duration:t;
-    const playing=received && started && !stopped && now!=null && !deck.classList.contains('sound-off');
-    const row=playing && data && !reduce.matches && !manualStop?historyRows[Math.floor(now*25)]:null;
+    const now=staged && !started?0:state===0 && started?bank.duration:t;
+    const audible=!deck.classList.contains('sound-off');
+    const playing=received && started && !stopped && now!=null && (staged || audible);
+    const row=playing && audible && data && !reduce.matches && !manualStop?historyRows[Math.floor(now*25)]:null;
     if(now!=null && now<.4 && state===1) liveCue=null;
     if(waitingForSound && row && state===1) {
       waitingForSound=false;
       if(now>1 && now<248) liveCue={from:now,at:catchTime(now)};
     }
-    const first=firstCue!=null;
-    const from=first?firstCue-1.8:liveCue && now>=liveCue.from?liveCue.from:0;
-    const arrival=first?firstCue:from?liveCue.at:2.36;
+    const first=staged?now<secondHit-2:firstCue!=null;
+    const hit=first?firstHit:secondHit;
+    const from=staged?hit-1.8:first?firstCue-1.8:liveCue && now>=liveCue.from?liveCue.from:0;
+    const arrival=staged?hit:first?firstCue:from?liveCue.at:2.36;
     const age=now-arrival;
-    const hold=first?firstHold:3.1;
+    const hold=first?firstHold:staged?8.7:3.1;
     const early=!!row && now>=from && now<251 && age<hold;
     const platinum=first && age>=0 && age<hold;
     race.classList.toggle('firstHit',platinum);
@@ -872,17 +1122,18 @@
     const home=playing && now>=266.32;
     const reveal=home?(reduce.matches?1:ramp((now-266.48)/.38)):0;
     const message=home?'I saved you a seat.':ticketTime?'Seat 63 is yours.':
+      staged?partyLine(now):
       platinum?'One million!':first && age<0?'First pressing':
       platinumLabel || 'Two million views';
     if(marquee.textContent!==message) marquee.textContent=message;
-    if(received) houseLights(now<251?row:null,age);
+    if(received) houseLights(now<251?row:null,age,first);
     race.classList.toggle('reserved',ticketTime||home);
     const flight=early && age<(first?0:.44);
     if(!flight && !call.hidden) call.removeAttribute('style');
     if(call.hidden===flight) call.hidden=!flight;
     if(flight) {
       const p=ramp((now-from)/(arrival-from));
-      call.style.left=((first?50:100)*p).toFixed(2)+'%';
+      call.style.left=(staged && !first?50+50*p:(first?50:100)*p).toFixed(2)+'%';
       call.style.opacity=(ramp(p*6)*ramp(first?-age/.25:1-age/.44)).toFixed(3);
       call.style.setProperty('--turn',(p*270).toFixed(1)+'deg');
     }
@@ -891,7 +1142,7 @@
     if(salute || deck.classList.contains('salute')) {
       // The second disc answers first. Answer across the top, then come back along the floor.
       const elapsed=returnWave?now-140.4:age;
-      const release=first && early?hold-.87:2.15;
+      const release=(first || staged) && early?hold-.87:2.15;
       tiles.forEach((tile,i)=>{
         const delay=first && early?[0,.29,.87,.58][i]:[.29,0,.58,.87][i];
         const beat=salute?ramp((elapsed-delay)/.21)*ramp((delay+release-elapsed)/1.34):0;
@@ -901,7 +1152,7 @@
       });
     }
     deck.classList.toggle('salute',salute);
-    const glowEnd=first?hold:2.5;
+    const glowEnd=first || staged?hold:2.5;
     const bloom=early && age>=0 && age<glowEnd;
     if(bloom) race.style.setProperty('--bloom',(ramp(age/.16)*ramp((glowEnd-age)/2.1)*row[0]).toFixed(3));
     else if(race.classList.contains('catch')) race.style.removeProperty('--bloom');
@@ -909,6 +1160,20 @@
     deck.classList.toggle('seated',home);
     if(home) deck.style.setProperty('--seat',reveal.toFixed(3));
     else deck.style.removeProperty('--seat');
+  }
+
+  function partyLine(t){
+    if(t<8)return 'From zero';
+    if(t<firstHit-4)return 'First pressing';
+    if(t<firstHit)return 'Here it comes…';
+    if(t<firstHit+firstHold)return 'One million!';
+    if(t<215)return platinumLabel || 'Platinum';
+    if(t<229.35)return 'December 18';
+    if(t<233)return 'Bell goes live';
+    if(t<secondHit)return '170 to go';
+    if(t<246)return 'Two million!';
+    if(t<251)return 'Double Platinum';
+    return 'Thank you, Telosapien';
   }
 
   function reading(row) {

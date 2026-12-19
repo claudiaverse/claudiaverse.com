@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Working as Intended — Telosapien · DECKWAVE.FM</title>
-<meta name="description" content="Play Telosapien’s official original video with DECKWAVE.FM meters that follow the music, presented by Channel 63.">
-<meta property="og:title" content="Working as Intended — Telosapien">
-<meta property="og:description" content="The official original video surrounded by DECKWAVE.FM instruments. A Channel 63 single.">
+<title>Working as Intended — Telosapien · Watch party · DECKWAVE.FM</title>
+<meta name="description" content="Watch Telosapien’s original Working as Intended with Astra Bell on Channel 63. Replay the road from zero to two million views with DECKWAVE.FM.">
+<meta property="og:title" content="Working as Intended · Telosapien’s two million watch party">
+<meta property="og:description" content="One song. Two platinum records. I saved you a seat. Watch Telosapien’s original on DECKWAVE.FM.">
 <meta property="og:url" content="https://claudiaverse.com/wai/">
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="single.css?v=26prism">
+<link rel="stylesheet" href="party.css?v=27seat">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=26prism"></script>
+<script defer src="single.js?v=27seat"></script>
 </head>
 <body>
 <header>
@@ -23,6 +24,37 @@
   <a class="station" href="https://claudiaverse.tv/" aria-label="Watch ClaudiaVerse.TV"><b class="tvWord">Claudia<span>Verse</span><span class="domainDot">.</span><i>TV<canvas width="96" height="68" aria-hidden="true"></canvas></i></b></a>
 </header>
 <main>
+  <section id="bill" aria-label="Working as Intended watch party" hidden>
+    <div class="billing">
+      <span>Telosapien <i>★</i> <b class="millionLabel">2M </b>Watch party</span>
+      <strong>Working as Intended</strong>
+    </div>
+    <div class="pressing" hidden><b>0</b><i></i><b>1M</b><i></i><b>2M</b></div>
+    <button id="invite" type="button" aria-haspopup="dialog">Watch together <span>↗</span></button>
+  </section>
+  <dialog id="invitation" aria-labelledby="inviteTitle">
+    <form method="dialog"><button aria-label="Close invitation">×</button></form>
+    <small>DECKWAVE.FM &nbsp; / &nbsp; Seat 63</small>
+    <h2 id="inviteTitle">Watch together</h2>
+    <p>Share the link and join the countdown. Bell comes on 19 seconds before the song. Late arrivals can catch up.</p>
+    <label>Start the song
+      <select id="delay">
+        <option value="120">In 2 minutes</option>
+        <option value="300" selected>In 5 minutes</option>
+        <option value="900">In 15 minutes</option>
+        <option value="1800">In 30 minutes</option>
+      </select>
+    </label>
+    <p id="localStart"></p>
+    <input id="showLink" aria-label="Watch party link" readonly>
+    <div><button id="copyInvite" type="button">Copy invite link</button><a id="enterShow">Join this party →</a></div>
+    <p id="copyStatus" role="status"></p>
+    <small>Guests use their own device clocks and YouTube players. Pauses and ads can put you out of step. No camera, microphone or sign-up needed here.</small>
+  </dialog>
+  <section id="showTime" aria-label="Shared start" hidden>
+    <div><b id="showState"></b> <span id="untilShow" role="timer"></span><small id="showNote"></small></div>
+    <button id="joinShow" type="button">Join countdown</button><a href="./">Watch solo</a>
+  </section>
   <details id="weather">
     <summary>
       <span class="wireFlash">Breaking <b>News</b></span>
@@ -104,6 +136,7 @@
         </div>
         <span class="stub" hidden>Front row<b>Seat 63</b></span>
       </div>
+      <span id="celebrate" role="status" aria-atomic="true"></span>
       <div id="climb">
         <span id="phase">Checked</span>
         <strong id="odometer"></strong>
@@ -144,6 +177,11 @@
       </section>
     </div>
     <div class="record two" aria-hidden="true"><b>2M</b></div>
+    <div id="chapters" role="group" aria-label="Watch party highlights" hidden>
+      <button type="button" id="zeroCue">From zero</button>
+      <button type="button" id="oneCue" title="Play the approach to the first million">First million</button>
+      <button type="button" id="twoCue" title="Replay the final weather bulletin time and the second million">Two million</button>
+    </div>
     <button id="spin" type="button">Pause records</button>
   </section>
   <section id="deck" aria-label="DECKWAVE.FM video player">
@@ -280,6 +318,11 @@
       <button id="share" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 12 4-4M6 9l-2 2a4 4 0 0 0 5 6l3-3M14 11l2-2a4 4 0 0 0-5-6L8 6"/></svg><span aria-live="polite">Copy link</span></button>
     </div>
   </div>
+  <section id="afterParty" aria-label="View history" hidden>
+    <div class="sleeveNote"><span>On the record &nbsp; / &nbsp; Telosapien</span><a href="?party=off#deck">Classic player ↗</a></div>
+    <p>Congratulations, Telosapien. From the first play to the second platinum record, the applause is yours.</p>
+    <p>Channel 63’s <a href="https://www.youtube.com/shorts/hsXHrfdLjwI">weather report</a> went out at 22:54:59 UTC on December 18. We still saw 1,999,830 at 23:01:02. At 23:02:27 we saw 2,000,037. We made it by the bell.</p>
+  </section>
   <a class="fanmail" href="claudia/">
     <span aria-hidden="true">&#9733;</span>
     <span><small>Astra Bell to Claudia &nbsp; / &nbsp; Fan mail</small><strong>You left your star.</strong></span>
@@ -289,8 +332,8 @@
   <details id="historyKey">
     <summary>How the records count</summary>
     <p>Earlier guesses replays our December 18 predictions for two million views in the order we made them. Each point pairs a check with the time we thought the record would fall. Drag the line or use the arrow keys to look back. Playback picks up the next guess with the song.</p>
-    <p>The line follows <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" target="_blank" rel="noopener noreferrer">Telosapien’s original upload</a>. Cyan marks the first million. The platinum section grows toward the second record, with each 10,000 views adding 0.01× Platinum. Count from 1M or choose 0 to start on November 2, the day it went up. Changing the scale keeps your place in the song. Restart to see it from the beginning.</p>
-    <p>Replay estimates both views and UTC dates between snapshots. We start at zero by convention and draw a straight line to the earliest reading we have. The ≈ marks an estimate. Seek to revisit a day. Pause records to see the checked total.</p>
+    <p>The line follows <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" target="_blank" rel="noopener noreferrer">Telosapien’s original upload</a>. Cyan marks the first million. The platinum section grows toward the second record. The <a href="./">watch party</a> plays both milestones in one song. The <a href="?party=off#deck">classic player</a> also lets you start at one million.</p>
+    <p>Replay estimates views and UTC dates between snapshots. We start at zero by convention on November 2 and draw a straight line to the earliest count. The ≈ marks an estimate. The party holds the first million for nine seconds, then stretches out the last evening. The second celebration lands on the first reading over the line. The exact crossing time is unknown. The checked total stays separate.</p>
     <p>We estimated the first crossing between <a href="https://www.aimusicpreneur.com/ai-music-news/claudia-open-ai-pop-singer-anabology-fan-music-videos-2026/" target="_blank" rel="noopener noreferrer">900,195 on November 27</a> and <a href="https://petunia-and-i.co.uk/blog/lyric-led-ai-songs-working-as-intended-meomuru" target="_blank" rel="noopener noreferrer">1,085,778 on November 30</a>. December readings include the Channel 63 archive and <a href="https://attention.gallery/" target="_blank" rel="noopener noreferrer">attention.gallery</a>. Only a confirmed YouTube count lights the second disc.</p>
   </details>
   <details id="log" hidden>
