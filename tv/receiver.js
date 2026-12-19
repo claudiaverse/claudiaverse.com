@@ -574,7 +574,7 @@ function draw(){
  if(!matched.length&&!found.size)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
 async function init(){
- const [res,channels]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=clubdial2')]);
+ const [res,channels]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=film112')]);
  if(!channels.ok)throw Error('Channels unavailable');
  const eligible=x=>!tv.youtubeOnly(x.id)&&x.embeddable!==false;
  // Keep reserved numbers out of tuning, search and direct links until assigned.
