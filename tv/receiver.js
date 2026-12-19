@@ -814,10 +814,12 @@ async function init(){
  el('rewind').onclick=()=>moveWithin(-10);
  el('ahead').onclick=()=>moveWithin(10);
  setupSpots();
- const n=Number(new URL(location.href).searchParams.get('ch'));
+ const params=new URL(location.href).searchParams;
+ const n=Number(params.get('ch'));
  selectChannel(byNumber.get(n)||house);setInterval(tick,1000);
  for(const b of document.querySelectorAll('button:disabled:not(.show)'))b.disabled=false;
  positionInFilm();
+ if(params.get('random')==='1')randomFilm();
 
 }
 init().catch(e=>{console.error(e);notice('Guide unavailable. Reload the station or open YouTube above.')});
