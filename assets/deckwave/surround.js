@@ -109,7 +109,7 @@
      c.fillRect(j*w/24,h*.74,w/32,h*.11);
    }
  }
- function setup({screen,id,pulse}) {
+ function setup({screen,id,pulse,faceplate}) {
    if(!supported(id)||!window.DWMETERS||!window.ResizeObserver)return null;
    const transport=!measured.has(id);
    let bank=null,clock=null,closed=false,prev=-1,playing=false,job=0,slow=0;
@@ -242,13 +242,17 @@
      }
      history(track,bank,t);
    }
+   // The station's transport and scopes share one player read and scheduler.
+   const remote=faceplate?.share();
    function cancel(){cancelAnimationFrame(job);clearTimeout(slow);job=slow=0}
    function sync(force=false){
      cancel();
-     if(closed||(!bank&&!transport)||!clock||document.hidden||(!expanded&&!human&&!modal?.classList.contains("sound-off")))return;
+     if(closed||!clock||document.hidden||(!remote&&((!bank&&!transport)||(!expanded&&!human&&!modal?.classList.contains("sound-off")))))return;
      let p;playing=false;
      try{p=clock()}catch{}
+     remote?.update(p);
      if(p?.id&&p.id!==id){destroy();return}
+     if(!bank&&!transport){slow=setTimeout(sync,60);return}
      if(transport){
        if(human){
          const accepted=p?.time>=3 && [1,2,3].includes(p.state);
@@ -269,7 +273,9 @@
            const k=selected[slot];caption(slot,labels[k]);instrument(plots[slot],...values[k]);
          }
        }
-       slow=setTimeout(sync,250);return;
+       if(remote&&p?.state===1&&remote.moving())job=requestAnimationFrame(()=>sync());
+       else slow=setTimeout(sync,250);
+       return;
      }
      if(p?.duration>0&&Math.abs(bank.duration-p.duration)>1.1){destroy();return}
      if(!p||!Number.isFinite(p.time)||![1,2,3].includes(p.state)){
@@ -297,6 +303,7 @@
      if(closed){if(!screen.childElementCount&&wrap.contains(screen))wrap.replaceWith(screen);return}
      human?.remove();
      closed=true;pulse?.(null);cancel();clearTimeout(deadline);observer.disconnect();
+     remote?.detached();
      document.removeEventListener('visibilitychange',visible);
      document.removeEventListener('deckwavecue',visible);
      modal?.classList.remove('dw-wide');
@@ -309,7 +316,7 @@
      bind(player){
        if(closed)return;
        clock=()=>({id:player.getVideoData?.()?.video_id,time:player.getCurrentTime(),duration:player.getDuration(),state:player.getPlayerState(),
-         ...(transport?{rate:player.getPlaybackRate?.(),volume:player.getVolume?.(),muted:player.isMuted?.()}:{})});
+         ...(transport||remote?{rate:player.getPlaybackRate?.(),volume:player.getVolume?.(),muted:player.isMuted?.()}:{})});
        visible();
      },
      dispose:destroy,

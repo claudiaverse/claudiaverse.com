@@ -5,13 +5,13 @@
 <link rel="canonical" href="https://claudiaverse.com/tv/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:image" content="https://claudiaverse.com/assets/bell.png">
-<title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css?v=call18"><link rel="icon" href="../assets/on-air.svg">
+<title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css?v=duet1"><link rel="icon" href="../assets/on-air.svg">
 <link rel="stylesheet" href="../assets/deckwave/surround.css?v=piano924">
 <link rel="stylesheet" href="/assets/wai-prize.css?v=1">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="../assets/deckwave/handoff.js?v=listen17"></script>
-<script defer src="../assets/deckwave/surround.js?v=piano924"></script>
-<script defer src="screen.js?v=clubdial2"></script><script defer src="receiver.js?v=film112"></script></head>
+<script defer src="../assets/deckwave/surround.js?v=duet1"></script>
+<script defer src="screen.js?v=clubdial2"></script><script defer src="duet.js?v=1"></script><script defer src="receiver.js?v=duet1"></script></head>
 <body><header class="tv-bill"><a href="../" class="brand" aria-label="Claudiaverse home"><img src="../assets/on-air.svg" width="38" height="38" alt=""><b>CLAUDIA<span>VERSE</span> <i>TV</i></b></a>
 <a class="casting casting-head" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><svg viewBox="0 0 28 28" aria-hidden="true" width="26" height="26"><circle cx="14" cy="14" r="3.2" fill="currentColor"/><path d="M8.8 8.7a7.5 7.5 0 0 0 0 10.6m10.4 0a7.5 7.5 0 0 0 0-10.6M5.5 5.5a12 12 0 0 0 0 17m17 0a12 12 0 0 0 0-17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><strong>Calling All Claudias</strong><span>Introduce your character or film</span><b aria-hidden="true">↗</b></a>
 <a class="wai-prize" href="https://wai.claudiaverse.tv/">
@@ -66,6 +66,21 @@
 <div id="screen" hidden></div>
 <div id="handoff" role="status" hidden></div>
 </div>
+<div class="keys" id="transport" role="group" aria-label="Film controls">
+ <button id="back" title="Previous film" aria-label="Previous film" disabled><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h3v16H3zM21 4 8 12l13 8z"/></svg>Prev</span></button>
+ <div id="duet">
+  <canvas id="vuRail" width="768" height="32" aria-hidden="true"></canvas>
+  <a id="station-mark" href="https://deckwave.fm/" target="_blank" rel="noopener"><strong>DECKWAVE.FM</strong><span id="readout">Standby</span></a>
+  <button id="listen-now" hidden type="button">Sound on</button>
+ </div>
+ <button id="forward" title="Next film" aria-label="Next film" disabled><span>Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 4h3v16h-3zM3 4l13 8-13 8z"/></svg></span></button>
+</div>
+<div class="song"><div class="sleeve">
+ <div id="art" aria-hidden="true"></div>
+ <div class="track"><small id="chapter">CHANNEL 63</small><h1 id="name">The switchboard</h1><p id="maker"></p></div>
+ <a id="like-original" target="_blank" rel="noopener noreferrer" title="Open the original and tap Like on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10H3v11h4zm0 10c3 0 4 1 6 1h5a2 2 0 0 0 2-1.6l1.5-7.5A2 2 0 0 0 19.5 9H15c1-4 1-7-2-7l-2 4-4 4z"/></svg>Like on YouTube ↗</a>
+ <div id="locker-cards" hidden></div>
+</div></div>
 <div id="spotControls" hidden><span id="breakLine"></span><button id="skipBreak">Skip break ❯</button></div>
 <p id="notice" role="status">Loading the programme…</p>
 <div class="spotsBar" hidden><button id="spotMenu" aria-controls="reels" aria-expanded="false" aria-haspopup="dialog"><span class="arrow" aria-hidden="true">▶</span> &nbsp; <span id="spotLabel">FakeCommercials <span>+ IDs</span></span></button>
@@ -75,8 +90,6 @@
  <div id="takes"></div>
  <p class="credits">The house shorts are fiction. No paid sponsors. Picking a short replaces the current film.</p>
 </dialog>
-<div class="song"><div><small id="chapter">CHANNEL 63</small><h1 id="name">The switchboard</h1><p id="maker"></p></div>
-<div class="keys"><button id="back" title="Previous film" aria-label="Previous film" disabled>❮</button><button id="forward" title="Next film" aria-label="Next film" disabled>❯</button></div></div>
 <div class="links"><button id="restart" disabled>From start</button><a id="original" target="_blank" rel="noopener">YouTube ↗</a><a id="dw" target="_blank" rel="noopener">DECKWAVE.FM ↗</a><button id="return" hidden>Rejoin schedule</button></div>
 <div id="next"></div>
 </section>
@@ -88,6 +101,6 @@
 <p>The Half Million Club features selected creators working with AI in music and film. We checked their public YouTube subscriber counts on December 17, 2026. Counts are rounded and can change. This fan spotlight is independent of record awards, which count views on a single upload. The three guest links open the creators’ own channels in a new tab.</p>
 <p>Our fictional intermissions play between completed films. You can skip them or switch off TV breaks. Premium means we skip our station breaks on Channel 133. It’s free, and YouTube may still show ads. No feature or spot implies a filmmaker’s endorsement. For a credit correction or removal, <a href="https://claudia.locker/request.html">contact the Locker</a> with the video link.</p>
 <p>This page uses YouTube API Services. Selecting a film or channel connects to Google and YouTube to play the original video. They receive your network address, browser information, site origin and playback choices. They may use cookies and device storage and serve advertising. The player uses YouTube’s privacy-enhanced embed domain. By using the player you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. See <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a> and <a href="https://myaccount.google.com/permissions">Google account permissions</a>.</p>
-<p>On the illustrated episodes, the panels follow measurements of the recording at the current video time. No microphone or tab sharing is needed. <a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/assets/deckwave" target="_blank" rel="noopener">DECKWAVE.FM source ↗</a>. The station reads playback state and volume to advance the guide and set the chimes. It keeps those values and search text in this tab only. It puts the channel number in the URL, which may appear in browser history and hosting logs. The site uses <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>. Opening DECKWAVE.FM, Locker or another link takes you to that service.</p></details>
+<p>When recording data is available, DECKWAVE.FM follows the video clock. The two sides show left and right levels. Prev and Next respond to bass and treble. Short replies are station cues. “Like on YouTube” opens the original, where you can tap Like. No microphone or tab sharing is needed. <a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/assets/deckwave" target="_blank" rel="noopener">DECKWAVE.FM source ↗</a>. The station reads playback state and volume to advance the guide and set the chimes. It keeps those values and search text in this tab only. It puts the channel number in the URL, which may appear in browser history and hosting logs. The site uses <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>. Opening DECKWAVE.FM, Locker or another link takes you to that service.</p></details>
 <footer><span>Original films on YouTube · All rights stay with their makers.</span><a class="casting casting-foot" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><strong>Calling All Claudias</strong><span>Claudias, Astras &amp; Claudia-likes welcome</span><b aria-hidden="true">↗</b></a></footer>
 <noscript>Visit <a href="https://www.youtube.com/@deckwave-app">DECKWAVE.FM on YouTube</a> to watch the episodes.</noscript></body></html>

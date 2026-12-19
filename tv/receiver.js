@@ -6,7 +6,9 @@ const long=clock(true),short=clock(false);
 const pad=n=>String(n).padStart(2,'0');
 const lengthText=t=>Math.floor(t/60)+':'+pad(t%60);
 const tv=window.ClaudiaTV;
-let surround,switching=false;
+// A missing instrument asset must never take the station off air.
+const consolePanel=window.StationDuet;
+let surround,duet,switching=false;
 const handoff=window.deckwaveHandoff(el('handoff'));
 function manual(open){
  handoff.change(player,()=>{
@@ -60,10 +62,14 @@ function showNow(){
 function paint(i){
  const x=list[i],next=list[playableFrom(i+1)];
  el('name').textContent=x.title;
- el('maker').textContent=[makerCredit(x.by),x.note,x.seconds?lengthText(x.seconds):''].filter(Boolean).join('  ·  ');
+ const maker=makerCredit(x.by),runtime=x.seconds?lengthText(x.seconds):'';
+ if(consolePanel)consolePanel.credit(x,maker,runtime);
+ else el('maker').textContent=[maker,x.note,runtime].filter(Boolean).join(' · ');
  el('chapter').textContent=mainChannel()?((idx<0?'Scheduled now':'Selected')+'   /   '+x.block):active.name+'   /   '+pad(i+1)+' of '+list.length;
  el('original').href=tv.source(x.id);
  el('dw').href='https://deckwave.fm/?v='+x.id;
+ el('station-mark').href=el('dw').href;
+ el('like-original').href=el('original').href;
  el('next').replaceChildren('Up next  /  ');
  if(next){
   const b=document.createElement('strong');b.textContent=next.title;el('next').append(b,'  ·  '+makerCredit(next.by));
@@ -99,6 +105,7 @@ function clear(){
  el('reels').close();
  clearTimeout(skipTimer);
  token++;
+ duet?.destroy();duet=null;
  dismissBreak();
  if(player){try{player.destroy()}catch{}player=null;}
  el('screen').replaceChildren();frame=null;
@@ -111,12 +118,14 @@ function attach(){
  player=new YT.Player(frame,{events:{
    onReady(e){
      if(ticket!==token)return;
+     duet?.bind(e.target);
      surround?.bind(e.target);
      handoff.ready(e.target);
      if(frame.dataset.cue==='yes')e.target.playVideo();
    },
    onStateChange(e){
      if(ticket!==token)return;
+     duet?.update();
      surround?.update();
      if(e.data===YT.PlayerState.ENDED){rollCredits();return}
      if(e.data===YT.PlayerState.PLAYING){handoff.playing(e.target);clearTimeout(skipTimer);failures=0;notice(continuityHint())}
@@ -127,6 +136,7 @@ function attach(){
     if(ticket!==token)return;
     handoff.finish();
     clearTimeout(skipTimer);
+    duet?.destroy();duet=null;
     surround?.destroy();
     const restricted=e.data===101||e.data===150;
     if(restricted){
@@ -152,7 +162,8 @@ function start(i,at=0,skipped=0,step=1){
  const row=rows[idx],g=el('guide');
  if(row.offsetTop<g.scrollTop||row.offsetTop+row.offsetHeight>g.scrollTop+g.clientHeight)g.scrollTop=Math.max(0,row.offsetTop-32);
  if(!canAdvance())el('cabinet').scrollIntoView({block:'center'});
- try{surround=window.DWTV?.setup({screen:el('screen'),id:x.id})}catch{surround=null}
+ duet=consolePanel?.cue(x.id);
+ try{surround=window.DWTV?.setup({screen:el('screen'),id:x.id,faceplate:duet})}catch{surround=null}
  const changing=!el('handoff').hidden;
  frame=tv.tune(el('screen'),x.id,x.title,at,true,!changing);
  if(changing)frame.dataset.cue='yes';
@@ -160,7 +171,7 @@ function start(i,at=0,skipped=0,step=1){
  if(!document.getElementById('yt-lib')){
    window.onYouTubeIframeAPIReady=()=>{ready=true;attach()};
    const script=document.createElement('script');script.id='yt-lib';script.src='https://www.youtube.com/iframe_api';
-   script.onerror=()=>{surround?.destroy();notice('Automatic advance is unavailable. Use Next to keep watching.');script.remove()};
+   script.onerror=()=>{duet?.destroy();duet=null;surround?.destroy();notice('Automatic advance is unavailable. Use Next to keep watching.');script.remove()};
    document.head.append(script);
  }
  attach();
@@ -224,7 +235,7 @@ function dismissBreak(){
  inBreak=false;clearTimeout(breakTimer);advance=null;
  if(voiceBus){voiceBus.disconnect();voiceBus=null}
  el('spotControls').hidden=true;el('skipBreak').onclick=null;
- document.querySelector('.song').hidden=document.querySelector('.links').hidden=el('next').hidden=false;
+ el('transport').hidden=document.querySelector('.song').hidden=document.querySelector('.links').hidden=el('next').hidden=false;
  breakRows.forEach(b=>b.removeAttribute('aria-current'));
 }
 function canAdvance(){
@@ -255,7 +266,7 @@ function playSpots(k,resume=null,at=0){
  if(manual)idx=-1;
  else if(breakRows[idx])breakRows[idx].setAttribute('aria-current','true');
  el('cover').hidden=true;el('screen').hidden=el('off').hidden=el('spotControls').hidden=false;
- document.querySelector('.song').hidden=document.querySelector('.links').hidden=el('next').hidden=true;
+ el('transport').hidden=document.querySelector('.song').hidden=document.querySelector('.links').hidden=el('next').hidden=true;
  el('skipBreak').textContent=manual?'Close':'Skip break ❯';
  el('skipBreak').onclick=finish;
  el('breakLine').textContent='CH '+active.n+'   /   '+spotName(k);
@@ -424,6 +435,7 @@ function buildDial(){
  const dial=el('presets');
  for(const c of bank){
   const b=node('button');b.dataset.n=c.n;theme(b,c);
+  if(c.kind==='creator')consolePanel?.sign(b,c.name);
   b.title='CH '+c.n+' · '+c.name+(premium(c)?' · Premium':'');
   b.setAttribute('aria-label',b.title);
   b.append(node('b','CH '+c.n),node('span',c.n===63?'House':c.name));
@@ -481,6 +493,7 @@ function selectChannel(c,play=false,i=0){
   }
   const r=node('button','','show'),t=node('span');
   t.append(node('b',x.title),node('small',makerCredit(x.by)));
+  consolePanel?.sign(r,x.by);
   r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
   r.onclick=()=>manual(()=>{start(j);reveal()});
   g.append(r);rows.push(r);
@@ -556,6 +569,7 @@ function draw(){
  for(const c of matched){
   const b=node('button','','tile '+c.kind);
   theme(b,c);
+  if(c.kind==='creator')consolePanel?.sign(b,c.name);
   const a=node('div','','tileTop');
   a.append(node('b','CH '+c.n),node('span',count(c.shows.length,'film')+'   ▶'));
   if(premium(c))b.classList.add('club-tile');
@@ -567,6 +581,7 @@ function draw(){
   container.append(node('h3','Play a film','group'));
   for(const {c,x,i} of found.values()){
    const b=node('button','','hit');
+   consolePanel?.sign(b,x.by);
    b.append(node('span','CH '+c.n),node('b',x.title),node('small',makerCredit(x.by)+'  /  '+c.name));
    b.onclick=()=>open(c,i);container.append(b);
   }
@@ -591,6 +606,7 @@ async function init(){
  }
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(eligible);
+ consolePanel?.programme(showsById);
  if(!data.length||!data.every(x=>tv.valid(x.id)&&Number.isInteger(x.seconds)&&x.seconds>0))throw Error('invalid schedule');
  bank=[{n:63,kind:'feature',name:'Channel 63',hint:'The house set · Toronto time',shows:data},...lineup];
  if(!bank.every(c=>c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');

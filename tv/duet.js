@@ -1,0 +1,207 @@
+/* DECKWAVE.FM • Channel 63 • AGPL-3.0-or-later
+   Four 4-bit measurements every 40 ms. Playback belongs to one YouTube embed.
+   No local media, extra audible source, microphone, page-time beat or tab capture. */
+window.StationDuet=(()=>{
+ 'use strict';
+ const get=id=>document.getElementById(id);
+ const pad=get('transport'),label=get('readout'),canvas=get('vuRail'),listen=get('listen-now');
+ const calm=matchMedia('(prefers-reduced-motion: reduce)');
+ let listings,lockers={},current;
+ function programme(map){
+   listings=map;
+   fetch('lockers.json?v=1',{credentials:'omit'}).then(r=>r.ok?r.json():{}).then(data=>{
+     lockers=data;if(current)cards(current);
+   }).catch(()=>{});
+ }
+ // The artist is a credit. A character is a separately indexed Locker entry.
+ function cards(id){
+   const box=get('locker-cards');
+   box.replaceChildren();
+   for(const [path,title] of lockers[id]||[]){
+     if(!/^[a-z0-9_-]+\.html$/.test(path))continue;
+     const a=document.createElement('a');
+     a.href='https://claudia.locker/locker/'+path;
+     a.target='_blank';a.rel='noopener noreferrer';
+     const number=document.createElement('small');
+     number.textContent='Locker '+title.split(' ')[0];
+     a.append(number,' '+title.slice(title.indexOf(' ')+1)+' ↗');
+     box.append(a);
+   }
+   box.hidden=!box.childElementCount;
+ }
+ function sign(host,by){
+   const key=by.normalize('NFC').toLowerCase();
+   let h=17;
+   for(const ch of key)h=(Math.imul(31,h)+ch.codePointAt(0))>>>0;
+   const hue=({deckwave:19,slopcore:176,wickedai:42,telosapien:265,'astra blue':199})[key]??h%360;
+   host.style.setProperty('--artist','hsl('+hue+' 89% 75%)');
+   host.style.setProperty('--duo','hsl('+(hue+56)%360+' 82% 58%)');
+   host.dataset.press=['rings','cut','night','steps'][h%4];
+ }
+ function credit(x,by,runtime){
+   current=x.id;
+   const art=get('art'),sleeve=art.parentNode;
+   sign(sleeve,x.by);
+   const names=by.match(/[\p{L}\p{N}]+/gu)||[];
+   const monogram=names.length>1?[...names[0]][0]+[...names[1]][0]:[...by].slice(0,2).join('');
+   art.textContent=[...monogram.toUpperCase()].slice(0,2).join('');
+   art.dataset.photo=({'s8Fh_LgNX3A':'bell','XWq-simOvvs':'city'})[x.id]||'';
+   const handle=listings?.get(x.id)?.handle;
+   const link=/^@[\p{L}\p{M}\p{N}_.-]+$/u.test(handle||'');
+   const name=document.createElement(link?'a':'strong');
+   name.textContent=by;
+   if(link){
+     name.href='https://www.youtube.com/@'+encodeURIComponent(handle.slice(1));
+     name.rel='noopener noreferrer';name.target='_blank';name.title=handle+' on YouTube';
+   }
+   const extra=[x.note,runtime].filter(Boolean).join(' · ');
+   get('maker').replaceChildren(name,extra?' · '+extra:'');
+   cards(x.id);
+ }
+ async function fetchBand(id,signal){
+   const bucket=(id.charCodeAt(0)*31+id.charCodeAt(1))%128;
+   const r=await fetch('readings/'+bucket+'.json?v=1',{credentials:'omit',signal});
+   if(!r.ok)return null;
+   const entry=(await r.json())[id];
+   if(!entry)return null;
+   const [ms,b64]=entry;
+   if(!(Number.isSafeInteger(ms)&&ms>0&&ms<7200000&&typeof b64==='string'))return null;
+   const bytes=atob(b64);
+   if(bytes.length%2||Math.abs(bytes.length*20-ms)>41)return null;
+   return {seconds:ms/1000,bytes};
+ }
+ function title(text){
+   if(label.textContent!==text)label.textContent=text;
+ }
+ function ink(l=0,r=0,mask=false){
+   const ctx=canvas.getContext('2d');if(!ctx)return;
+   const w=canvas.width,h=canvas.height,step=w/64;
+   ctx.clearRect(0,0,w,h);
+   for(let side=0;side<2;side++){
+     const v=side?r:l;
+     for(let j=0;j<32;j++){
+       const on=j<Math.round(32*v)&&!(mask&&side);
+       ctx.fillStyle=!on?'#262437':j>=28?'#fff1cf':side?'#ff9667':'#64e7e7';
+       const x=(side?32+j:31-j)*step;
+       for(let y=0;y<4;y++)ctx.fillRect(x+1,y*h/4,step-2,h/4-2);
+     }
+   }
+ }
+ function lift(a=0,b=0){
+   get('back').style.setProperty('--lift',a.toFixed(3));
+   get('forward').style.setProperty('--lift',b.toFixed(3));
+ }
+ function clear(state,text){
+   pad.dataset.mode=state;delete pad.dataset.line;
+   listen.hidden=state!=='muted';title(text);lift();ink();
+ }
+ // Editorial mask/answers on the faceplate only. Never blank the video,
+ // actual controls, captions or the four independent scope panes.
+ function answer(id,t,remaining){
+   if(id==='FOBLP2u5JS8'){
+     if(t>=168.45)return ['last','▮'];
+     if(t>=131.84&&t<135.6)return ['back','Still here.'];
+     if(t>=126&&t<131.84)return ['wait',t<128.8?'▮':'▮  ▮'];
+     if(t>=108.42&&t<126)return ['lost','No reply'];
+     if(t>=106.64&&t<108.42)return ['call','▮'];
+     if(t>=1&&t<4.5)return ['call','Hello. ▮'];
+   }
+   if(id==='s8Fh_LgNX3A'){
+     if(t>=22&&t<25.6)return ['call','Line one'];
+     if(t>=25.6&&t<29)return ['back','Every line'];
+     if(t>=186&&t<190)return ['call','Just me.'];
+   }
+   if(remaining<3)return ['send','Over to you'];
+   if(t<2)return ['call','Tuned in'];
+   return ['', 'On air'];
+ }
+ function cue(id){
+   const abort=new AbortController();
+   let bank,player,closed=false,request,timer,last='',shared=false,previous;
+   clear('waiting','Tuning');
+   function cancel(){cancelAnimationFrame(request);clearTimeout(timer)}
+   function update(p){
+     if(closed)return;
+     previous=p;
+     const running=p?.state===1;
+     let mode='',line='';
+     if(document.hidden){mode='away';line='Standby'}
+     else if(!running){
+       mode='rest';line=({0:'End',2:'Paused',3:'Buffering'})[p?.state]||'Ready';
+     }else if(p.muted||p.volume===0){mode='muted';line='Muted'}
+     else if(!bank||p.id!==id||!Number.isFinite(p.time)||!(p.duration>0)||
+              Math.abs(bank.seconds-p.duration)>1.1||p.time<0||p.time>=bank.seconds){
+       mode='idle';line=bank===undefined?'Tuning':'Player clock';
+     }else if(calm.matches){mode='calm';line='On air'}
+     if(mode){
+       if(last!==line){clear(mode,line);last=line}
+       return;
+     }
+     const i=Math.min(bank.bytes.length-2,2*Math.floor(p.time*25)),bytes=bank.bytes;
+     if(i===last)return;
+     last=i;
+     const lr=bytes.charCodeAt(i);
+     // A transient and its short decay are a function of the preceding
+     // recording frames, so a seek lands on exactly the same gesture.
+     function kick(shift){
+       const value=j=>j>=0?(bytes.charCodeAt(j+1)>>shift)&15:0;
+       let hit=0;
+       for(let j=0;j<5;j++){
+         const pos=i-2*j,level=value(pos);
+         const rise=Math.max(0,level-(value(pos-2)+value(pos-4)+value(pos-6))/3);
+         hit=Math.max(hit,Math.min(1,rise/7)*[1,.91,.66,.37,.14][j]);
+       }
+       return hit;
+     }
+     const [part,words]=answer(id,p.time,bank.seconds-p.time);
+     if(pad.dataset.mode!=='live'){pad.dataset.mode='live';listen.hidden=true}
+     if(pad.dataset.line!==part)pad.dataset.line=part;
+     title(words);
+     const lost=part==='lost'||part==='wait';
+     const l=(lr>>4)/15,r=(lr&15)/15;
+     ink(l,r,lost);
+     lift(l||r?kick(4):0,lost||!(l||r)?0:kick(0));
+   }
+   function tick(){
+     cancel();
+     if(closed||shared||!player)return;
+     let p;
+     try{p={id:player.getVideoData()?.video_id,time:player.getCurrentTime(),duration:player.getDuration(),
+       state:player.getPlayerState(),muted:player.isMuted(),volume:player.getVolume()}}catch{}
+     update(p);
+     if(document.hidden)return;
+     if(bank&&!calm.matches&&p?.state===1&&!p.muted&&p.volume>0)request=requestAnimationFrame(tick);
+     else timer=setTimeout(tick,160);
+   }
+   function refresh(){
+     last='';
+     if(shared)update(previous);else tick();
+   }
+   function detached(){
+     shared=false;tick();
+   }
+   listen.onclick=()=>{
+     if(!player||closed)return;
+     if(player.getVolume()===0)player.setVolume(60);
+     player.unMute();tick();
+   };
+   fetchBand(id,abort.signal).catch(()=>null).then(data=>{
+     if(!closed){bank=data;refresh()}
+   });
+   document.addEventListener('visibilitychange',refresh);
+   calm.addEventListener('change',refresh);
+   return {
+     bind(target){player=target;tick()},
+     share(){shared=true;cancel();return {update,detached,moving:()=>!!bank&&!calm.matches}},
+     update:tick,
+     destroy(){
+       closed=true;cancel();abort.abort();listen.onclick=null;
+       document.removeEventListener('visibilitychange',refresh);
+       calm.removeEventListener('change',refresh);
+       clear('standby','Standby');bank=player=previous=null;
+     }
+   };
+ }
+ ink();
+ return {programme,credit,sign,cue};
+})();
