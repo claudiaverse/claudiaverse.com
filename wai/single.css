@@ -168,6 +168,22 @@ footer a{text-decoration:underline;text-underline-offset:3px}footer span{margin-
 .groove:before,.groove:after{content:"";position:absolute;inset:0;pointer-events:none}
 .groove:before{background:repeating-linear-gradient(to right,transparent 0 calc(5% - 2px),#040b1aaa calc(5% - 2px) 5%)}
 .groove:after{background:linear-gradient(120deg,transparent 0 41%,#3b8ea7 41% 50%,transparent 50% 100%) center/16px 100%;clip-path:inset(0 0 0 var(--fill))}
+/* The fixed edge is the 1M record on either scale. Reveal the metal only
+   as far as the playhead, leaving the first million cyan and the ticks intact. */
+.platinumLine{
+ position:absolute;inset:0;pointer-events:none;display:none;
+ clip-path:inset(0 calc(100% - var(--fill)) 0 var(--start,0%));
+ background:
+  repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#111b30a1 calc(5% - 2px) 5%),
+  linear-gradient(#ffffffbd,transparent 31%,#34426355 48%,transparent 60%,#ffffff9e 87%,#54668070),
+  repeating-linear-gradient(112deg,#a9b6cf,#f9fcff 32px,#b7c4df 51px,#ecfaff 88px,#a9b6cf 127px)
+}
+.wholeRun .platinumLine{--start:50%}
+@media(forced-colors:none){
+ .firstReached .platinumLine{display:block}
+ .firstReached.rewind .groove i{background:white;box-shadow:0 0 8px 3px #d6e4ff}
+ .firstReached.rewind:not(.firstHit):not(.reserved) #marquee{color:#e7f0ff;text-shadow:0 1px 10px #bacbff78}
+}
 .groove i{position:absolute;left:clamp(3px,var(--fill),calc(100% - 3px));top:-4px;bottom:-4px;width:4px;transform:translateX(-50%);background:white;border-radius:3px;box-shadow:0 0 9px 2px #2efaff;z-index:2}
 .earned:not(.rewind) .groove i{background:var(--gold);box-shadow:0 0 12px #ffce83}
 .ticks{grid-row:4;display:flex;justify-content:space-evenly;color:#a8c6d6;font:700 11px/1.3 var(--mono);padding:4px 0 0}

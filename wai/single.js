@@ -522,8 +522,9 @@
   // History is a read-only display. Only reading() can accept the current count.
   // November sources give dates only. Interpolate at day precision from noon UTC.
   const firstRecord=1000000;
+  const firstHold=9; // seconds on the song clock, including the last fade
   const published=Date.parse('2026-11-02T05:15:09Z');
-  let fromZero=false, firstCue=null;
+  let fromZero=false, firstCue=null, platinumLabel='';
   const historyPoints=[
     ['2026-11-27T12:00:00Z',900195],
     ['2026-11-30T12:00:00Z',1085778],
@@ -582,6 +583,9 @@
     progress.parentElement.style.setProperty('--fill',100*extra/progress.max+'%');
     race.classList.toggle('firstReached',views>=firstRecord);
     const replaying=phase==='Replay';
+    // Count completed hundredths only. The last replay frame cannot round up to 2×.
+    platinumLabel=replaying && views>=firstRecord
+      ? (Math.floor(views/(firstRecord/100))/100).toFixed(2)+'× Platinum' : '';
     const formatted=number(views);
     const approx=phase==='Checked'?'':'≈ ';
     if(el('phase').textContent!==phase) el('phase').textContent=phase;
@@ -820,8 +824,9 @@
     const from=first?firstCue-1.8:liveCue && now>=liveCue.from?liveCue.from:0;
     const arrival=first?firstCue:from?liveCue.at:2.36;
     const age=now-arrival;
-    const early=!!row && now>=from && now<251 && age<3.1;
-    const platinum=first && age>=0 && age<3.1;
+    const hold=first?firstHold:3.1;
+    const early=!!row && now>=from && now<251 && age<hold;
+    const platinum=first && age>=0 && age<hold;
     race.classList.toggle('firstHit',platinum);
     const ticketTime=playing && now>=140.4 && now<145.1;
     tx.classList.toggle('admitted',ticketTime);
@@ -829,7 +834,8 @@
     const home=playing && now>=266.32;
     const reveal=home?(reduce.matches?1:ramp((now-266.48)/.38)):0;
     const message=home?'I saved you a seat.':ticketTime?'Seat 63 is yours.':
-      platinum?'One million!':first && age<0?'First pressing':'Two million views';
+      platinum?'One million!':first && age<0?'First pressing':
+      platinumLabel || 'Two million views';
     if(marquee.textContent!==message) marquee.textContent=message;
     if(received) houseLights(now<251?row:null,age);
     race.classList.toggle('reserved',ticketTime||home);
@@ -847,17 +853,19 @@
     if(salute || deck.classList.contains('salute')) {
       // The second disc answers first. Answer across the top, then come back along the floor.
       const elapsed=returnWave?now-140.4:age;
+      const release=first && early?hold-.87:2.15;
       tiles.forEach((tile,i)=>{
         const delay=first && early?[0,.29,.87,.58][i]:[.29,0,.58,.87][i];
-        const beat=salute?ramp((elapsed-delay)/.21)*ramp((delay+2.15-elapsed)/1.34):0;
+        const beat=salute?ramp((elapsed-delay)/.21)*ramp((delay+release-elapsed)/1.34):0;
         const light=beat && row?beat*ramp(row[3+i%2]*1.1+row[i+6]*.38):0;
         if(salute) tile.style.setProperty('--cheer',light.toFixed(3));
         else tile.style.removeProperty('--cheer');
       });
     }
     deck.classList.toggle('salute',salute);
-    const bloom=early && age>=0 && age<2.5;
-    if(bloom) race.style.setProperty('--bloom',(ramp(age/.16)*ramp((2.5-age)/2.1)*row[0]).toFixed(3));
+    const glowEnd=first?hold:2.5;
+    const bloom=early && age>=0 && age<glowEnd;
+    if(bloom) race.style.setProperty('--bloom',(ramp(age/.16)*ramp((glowEnd-age)/2.1)*row[0]).toFixed(3));
     else if(race.classList.contains('catch')) race.style.removeProperty('--bloom');
     race.classList.toggle('catch',bloom);
     deck.classList.toggle('seated',home);
