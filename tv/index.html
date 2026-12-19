@@ -79,6 +79,12 @@
  </div>
  <button id="forward" title="Next film" aria-label="Next film" disabled><span>Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 4h3v16h-3zM3 4l13 8-13 8z"/></svg></span></button>
  <button id="random" title="Play a random film from all channels" aria-label="Random film from all channels" disabled><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 8 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3.6-1.7 5-3.7M14 9c1.6-2 3-3 5-3h2m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Random</span></button>
+ <div id="jog" role="group" aria-label="Within this film">
+  <button id="restart" type="button" aria-label="Restart this film" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>Restart</button>
+  <div id="position" aria-hidden="true"><span id="elapsed">0:00</span><i></i><span id="length">–:––</span></div>
+  <button id="rewind" type="button" aria-label="Back 10 seconds" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 2 12l9 7zM22 5l-9 7 9 7z" fill="currentColor"/></svg>Back 10s</button>
+  <button id="ahead" type="button" aria-label="Forward 10 seconds" disabled>Fwd 10s<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 9 7-9 7zm11 0 9 7-9 7z" fill="currentColor"/></svg></button>
+ </div>
 </div>
 <div class="song"><div class="sleeve">
  <div id="art" aria-hidden="true"></div>
@@ -96,7 +102,7 @@
  <div id="takes"></div>
  <p class="credits">The house shorts are fiction. No paid sponsors. Picking a short replaces the current film.</p>
 </dialog>
-<div class="links"><button id="restart" disabled>From start</button><a id="original" target="_blank" rel="noopener">YouTube ↗</a><a id="dw" target="_blank" rel="noopener">DECKWAVE.FM ↗</a><button id="return" hidden>Rejoin schedule</button></div>
+<div class="links"><a id="original" target="_blank" rel="noopener">YouTube ↗</a><a id="dw" target="_blank" rel="noopener">DECKWAVE.FM ↗</a><button id="return" hidden>Rejoin schedule</button></div>
 <div id="next"></div>
 </section>
 <aside><div class="head"><h2>Programme guide</h2><button id="now">Now ↓</button></div>

@@ -137,7 +137,8 @@ window.StationDuet=(()=>{
  // Editorial mask/answers on the faceplate only. Never blank the video,
  // actual controls, captions or the four independent scope panes.
  function answer(id,t,remaining){
-   if(covers.has(id))return ['red',t<3?'Human input':t<8?'Override':'Keys live'];
+   if(covers.has(id))return ['red',t<3?'Human input':t<8?'Override':'Human lead'];
+   if(id==='Z6_ENp_fO_Y' && t>=221.50 && t<222.90)return ['glint','I fell for it.'];
    if(id==='BuoZUM4UUXA'){
      if(t<2)return ['wait','Reboot'];
      if(t>=37.6&&t<41.4)return ['back','DEL ▮'];
@@ -162,7 +163,7 @@ window.StationDuet=(()=>{
    if(t<2)return ['call','Tuned in'];
    return ['', 'On air'];
  }
- function cue(id){
+ function cue(id,position){
    const abort=new AbortController();
    let bank,player,closed=false,request,timer,last='',shared=false,previous;
    const piano=keyboard(id,abort.signal,refresh);
@@ -171,6 +172,7 @@ window.StationDuet=(()=>{
    function update(p){
      if(closed)return;
      previous=p;
+     position?.(p);
      const running=p?.state===1;
      let mode='',line='';
      if(document.hidden){mode='away';line='Standby'}
@@ -210,7 +212,8 @@ window.StationDuet=(()=>{
      const lost=part==='lost'||part==='wait';
      const l=(lr>>4)/15,r=(lr&15)/15;
      ink(l,r,lost);
-     lift(l||r?kick(4):0,lost||!(l||r)?0:kick(0));
+     if(part==='last')lift(0,0);
+     else lift(l||r?kick(4):0,lost||!(l||r)?0:kick(0));
    }
    function tick(){
      cancel();
@@ -245,6 +248,7 @@ window.StationDuet=(()=>{
      share(){shared=true;cancel();return {update,detached,moving:()=>!!bank&&!calm.matches}},
      update:tick,
      destroy(){
+       position?.();
        piano?.();
        closed=true;cancel();abort.abort();listen.onclick=null;
        document.removeEventListener('visibilitychange',refresh);

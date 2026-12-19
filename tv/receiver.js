@@ -91,7 +91,7 @@ const stationSeed=c=>c.former??c.n;
 const denied=new Set();
 // Editorial recognition belongs to an upload, never an entire artist or title.
 const certificates=new Map([
- ['BuoZUM4UUXA','Still Running · Lyrics on screen'],
+ ['BuoZUM4UUXA','At 2:52, watch the letters on the wall.'],
  ['SiqugjPkEEs','The android void · Emotion in the environment']
 ]);
 function certificate(id){
@@ -193,6 +193,7 @@ function paintIdle(){
  }else paint(onAir);
 }
 function clear(){
+ positionInFilm();
  if(!switching)handoff.finish();
  el('reels').close();
  clearTimeout(skipTimer);
@@ -204,6 +205,33 @@ function clear(){
  surround?.destroy();surround=null;
 }
 function notice(text){el('notice').textContent=text}
+function positionInFilm(p){
+ const valid=!!p && idx>=0 && p.id===list[idx]?.id && Number.isFinite(p.time) &&
+   Number.isFinite(p.duration) && p.duration>0 && p.time>=0 && p.state>=1 && p.state<=3;
+ for(const key of ['rewind','ahead'])if(el(key).disabled===valid)el(key).disabled=!valid;
+ const seconds=valid?Math.min(p.duration,p.time):0;
+ const stamp=sec=>Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');
+ const bar=el('position'), current=valid?Math.round(seconds/p.duration*1000):0;
+ if(bar.dataset.step!==String(current)){
+   bar.dataset.step=String(current);
+   bar.style.setProperty('--position',current/10+'%');
+ }
+ const now=stamp(seconds),end=valid?stamp(p.duration):'–:––';
+ if(el('elapsed').textContent!==now)el('elapsed').textContent=now;
+ if(el('length').textContent!==end)el('length').textContent=end;
+}
+function moveWithin(delta){
+ if(inBreak||switching)return;
+ if(!player||idx<0||typeof player.seekTo!=='function'||typeof player.getDuration!=='function'){
+   if(!delta)start(idx<0?onAir:idx);
+   return;
+ }
+ const length=player.getDuration(),now=player.getCurrentTime();
+ if(player.getVideoData()?.video_id!==list[idx]?.id||!Number.isFinite(length)||length<=0||!Number.isFinite(now))return;
+ player.seekTo(delta?Math.max(0,Math.min(length-.1,now+delta)):0,true);
+ if(!delta)player.playVideo();
+ duet?.update();surround?.update();
+}
 function attach(){
  if(!ready||!frame||player)return;
  const ticket=token;
@@ -254,7 +282,7 @@ function start(i,at=0,skipped=0,step=1){
  const row=rows[idx],g=el('guide');
  if(row.offsetTop<g.scrollTop||row.offsetTop+row.offsetHeight>g.scrollTop+g.clientHeight)g.scrollTop=Math.max(0,row.offsetTop-32);
  if(!canAdvance())el('cabinet').scrollIntoView({block:'center'});
- duet=consolePanel?.cue(x.id);
+ duet=consolePanel?.cue(x.id,positionInFilm);
  try{surround=window.DWTV?.setup({screen:el('screen'),id:x.id,faceplate:duet})}catch{surround=null}
  const changing=!el('handoff').hidden;
  frame=tv.tune(el('screen'),x.id,x.title,at,true,!changing);
@@ -763,11 +791,14 @@ async function init(){
  el('back').onclick=()=>manual(()=>start((idx<0?onAir:idx)-1,0,0,-1));
  el('forward').onclick=()=>manual(()=>start((idx<0?onAir:idx)+1));
  el('random').onclick=randomFilm;
- el('restart').onclick=()=>start(idx<0?onAir:idx);
+ el('restart').onclick=()=>moveWithin(0);
+ el('rewind').onclick=()=>moveWithin(-10);
+ el('ahead').onclick=()=>moveWithin(10);
  setupSpots();
  const n=Number(new URL(location.href).searchParams.get('ch'));
  selectChannel(byNumber.get(n)||house);setInterval(tick,1000);
  for(const b of document.querySelectorAll('button:disabled:not(.show)'))b.disabled=false;
+ positionInFilm();
 
 }
 init().catch(e=>{console.error(e);notice('Guide unavailable. Reload the station or open YouTube above.')});
