@@ -90,18 +90,20 @@ const stationSeed=c=>c.former??c.n;
 // An embed refusal affects this viewing session. Only reviewed catalogue flags persist.
 const denied=new Set();
 // Editorial recognition belongs to an upload, never an entire artist or title.
+const deliaPage='locker/delia-alesia-dashko-sappy-alien.html';
 const certificates=new Map([
- ['BuoZUM4UUXA','At 2:52, watch the letters on the wall.'],
- ['SiqugjPkEEs','The android void · Emotion in the environment']
+ ['BuoZUM4UUXA',{page:deliaPage,note:'At 2:52, watch the letters on the wall.'}],
+ ['SiqugjPkEEs',{page:deliaPage,note:'The android void · Emotion in the environment'}],
+ ['VwCxiTVqrqY',{page:'films.html?q=VwCxiTVqrqY',category:'AI girlfriend'}]
 ]);
 function certificate(id){
- const box=el('certification'),reason=certificates.get(id);
- box.replaceChildren();box.hidden=!reason;
- if(!reason)return;
+ const box=el('certification'),entry=certificates.get(id);
+ box.replaceChildren();box.hidden=!entry;
+ if(!entry)return;
  const a=node('a','✓ Keeper certified');
- a.href='https://claudia.locker/locker/delia-alesia-dashko-sappy-alien.html#v-'+id;
+ a.href='https://claudia.locker/'+entry.page+'#v-'+id;
  a.target='_blank';a.rel='noopener noreferrer';
- box.append(a,node('span',reason));
+ box.append(a,node('span',entry.category||entry.note));
 }
 // Random crosses channels. Random start on the slate stays on this channel.
 // Count an upload once even if the schedule and several stations carry it.
@@ -694,7 +696,7 @@ function draw(){
  if(term)for(const c of [...groups].sort((a,b)=>a.n-b.n)){
   c.shows.forEach((x,i)=>{
     if(denied.has(x.id))return;
-    if(normalize([x.title,x.by,x.note,x.handle,x.aliases].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i});
+    if(normalize([x.title,x.by,x.note,x.handle,x.aliases,certificates.get(x.id)?.category].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i});
   });
  }
  el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size,'film'):filter==='creator'?'A dedicated channel for every creator with 10 or more videos.':filter==='category'?'Discover creators with fewer than 10 videos, mixed by theme.':'Pick a channel to play. Channel 63 follows Toronto time.';
@@ -721,6 +723,8 @@ function draw(){
    const b=node('button','','hit');
    consolePanel?.sign(b,x.by);
    b.append(node('span','CH '+c.n),node('b',x.title),node('small',makerCredit(x.by)+'  /  '+c.name));
+   const category=certificates.get(x.id)?.category;
+   if(category)b.querySelector('small').append(' · '+category);
    b.onclick=()=>open(c,i);container.append(b);
   }
  }
