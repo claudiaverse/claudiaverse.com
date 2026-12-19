@@ -48,7 +48,7 @@ window.StationDuet=(()=>{
  let listings,lockers={},current;
  function programme(map){
    listings=map;
-   fetch('lockers.json?v=1',{credentials:'omit'}).then(r=>r.ok?r.json():{}).then(data=>{
+   fetch('lockers.json?v=cool1',{credentials:'omit'}).then(r=>r.ok?r.json():{}).then(data=>{
      lockers=data;if(current)cards(current);
    }).catch(()=>{});
  }
@@ -99,7 +99,7 @@ window.StationDuet=(()=>{
  }
  async function fetchBand(id,signal){
    const bucket=(id.charCodeAt(0)*31+id.charCodeAt(1))%128;
-   const r=await fetch('readings/'+bucket+'.json?v=1',{credentials:'omit',signal});
+   const r=await fetch('readings/'+bucket+'.json?v='+(bucket===17?'cool1':'1'),{credentials:'omit',signal});
    if(!r.ok)return null;
    const entry=(await r.json())[id];
    if(!entry)return null;

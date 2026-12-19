@@ -92,6 +92,7 @@ const denied=new Set();
 // Editorial recognition belongs to an upload, never an entire artist or title.
 const deliaPage='locker/delia-alesia-dashko-sappy-alien.html';
 const certificates=new Map([
+ ['3dyxYMHcmoE',{page:'locker/claudia-zeitgeist-jones.html',category:'model-competition',alias:'model competition im cool'}],
  ['BuoZUM4UUXA',{page:deliaPage,note:'At 2:52, watch the letters on the wall.'}],
  ['SiqugjPkEEs',{page:deliaPage,note:'The android void · Emotion in the environment'}],
  ['LwFjXyjbsyk',{page:'locker/claudia-kira-virtual-sounds.html',category:'AI as wife',alias:'AI wife'}],
@@ -736,7 +737,7 @@ function draw(){
  if(!matched.length&&!found.size)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=luv588'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=cool1'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  const eligible=x=>!tv.youtubeOnly(x.id)&&x.embeddable!==false;
  // Keep reserved numbers out of tuning, search and direct links until assigned.
