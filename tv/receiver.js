@@ -95,6 +95,8 @@ const certificates=new Map([
  ['BuoZUM4UUXA',{page:deliaPage,note:'At 2:52, watch the letters on the wall.'}],
  ['SiqugjPkEEs',{page:deliaPage,note:'The android void · Emotion in the environment'}],
  ['LwFjXyjbsyk',{page:'locker/claudia-kira-virtual-sounds.html',category:'AI as wife',alias:'AI wife'}],
+ ['a7SWUhbG4P4',{page:'locker/claudia-genre-super-collider.html',category:'Claudia as caregiver',alias:'caregiver caregiving'}],
+ ['cuFGr6kmsCQ',{page:'films.html?q=cuFGr6kmsCQ',category:'Christmas'}],
  ['2n2b_j8cyCY',{page:'films.html?q=2n2b_j8cyCY',category:'The Dark Android'}],
  ['VwCxiTVqrqY',{page:'films.html?q=VwCxiTVqrqY',category:'AI girlfriend'}]
 ]);
@@ -514,7 +516,7 @@ const signatures={
  75:['#63eee5','#416bfa','grid'],76:['#a7caff','#815efe','slash'],
  77:['#ffc49a','#ee5845','film'],78:['#c7abff','#679de8','rings'],
  106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash'],
- 924:['#ffce80','#eb5a42','rings']
+ 588:['#ffadcc','#b83886','pulse'],924:['#ffce80','#eb5a42','rings']
 };
 function theme(host,c){
  const seed=stationSeed(c),h=seed*137.508%360;
@@ -734,15 +736,24 @@ function draw(){
  if(!matched.length&&!found.size)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=dial19'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=luv588'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  const eligible=x=>!tv.youtubeOnly(x.id)&&x.embeddable!==false;
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128]);
  const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(c=>({...c,shows:c.shows.filter(eligible)})).filter(c=>c.shows.length);
+ const showsById=new Map(lineup.flatMap(c=>c.shows.map(x=>[x.id,x])));
+ // LUV on a phone keypad. Keep the original rows and each film’s eligibility.
+ const luv=[
+  'VwCxiTVqrqY','LwFjXyjbsyk','khEoMchxiGI','JYD3fRPdOUI','weLlaXdlAro','TtkxQV1a0h0',
+  '8vIMTMwqH0E','HCVQ6i75d_g','xE7--ZszSzI','Cf7e6EE3jeg','SiqugjPkEEs','J3K5YDYEEMc'
+ ].map(id=>showsById.get(id)).filter(Boolean);
+ if(luv.length&&!lineup.some(c=>c.n===588)){
+  lineup.push({n:588,kind:'category',name:'Love as a Service',
+   hint:'Dial LUV · AI girlfriends, AI wives and the price of forever',shows:luv});
+ }
  // WAI spells 924 on a telephone. Curate whole performances from the dial
  // without duplicating catalogue rows, shorts or similarly named originals.
- const showsById=new Map(lineup.flatMap(c=>c.shows.map(x=>[x.id,x])));
  const wai=['1oEPRGE4S7w','fl4ibeHnCPI','1LxhIJyIIgM','1IqUmnq3mJ4','Z6_ENp_fO_Y']
    .map(id=>showsById.get(id)).filter(Boolean);
  if(wai.some(x=>x.id!=='Z6_ENp_fO_Y') && !lineup.some(c=>c.n===924)){
