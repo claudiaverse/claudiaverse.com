@@ -525,7 +525,7 @@
     ['16:15:59',1985055],['16:45:59',1986109],['17:13:32',1986857],
     ['18:03:07',1988784],['18:22:36',1989443]
   ].map(([utc,views])=>({at:Date.parse('2026-12-18T'+utc+'Z'),views}));
-  const toronto=new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',hour:'numeric',minute:'2-digit'});
+  const utcTime=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
   // Keep each published forecast tied to the source check that produced it.
   // A refresh may add rows, but may never revise or remove one already shown.
   const archive=[];
@@ -548,7 +548,7 @@
       for(const stamp of [entry.check,entry.eta]) {
         const time=document.createElement('time');
         time.dateTime=new Date(stamp).toISOString();
-        time.textContent=toronto.format(stamp);
+        time.textContent=utcTime.format(stamp);
         li.append(time);
       }
       el('bulletins').append(li);
@@ -569,8 +569,8 @@
         const old=document.createElement('s');
         time.replaceWith(old);
         old.append(time);
-        entry.li.setAttribute('aria-label','Checked at '+toronto.format(entry.check)+
-          ', superseded forecast '+toronto.format(entry.eta));
+        entry.li.setAttribute('aria-label','Checked at '+utcTime.format(entry.check)+
+          ' UTC, superseded forecast '+utcTime.format(entry.eta)+' UTC');
       }
       if(!current || entry.eta!==current.eta) previous=entry;
     }
@@ -578,7 +578,7 @@
     prior.replaceChildren();
     if(previous) {
       const strike=document.createElement('s');
-      strike.textContent=toronto.format(previous.eta);
+      strike.textContent=utcTime.format(previous.eta)+' UTC';
       prior.append('Earlier ',strike,' · ');
     }
   }
@@ -602,13 +602,13 @@
     const {rate,minutes,eta}=windows[0];
     if(eta-at>24*hour) return;
     const times=windows.map(w=>w.eta);
-    const date=new Intl.DateTimeFormat('en-US',{timeZone:'America/Toronto',month:'short',day:'numeric'});
-    const when=ms=>(date.format(ms)===date.format(at)?'':date.format(ms)+' ')+toronto.format(ms);
+    const date=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+    const when=ms=>(date.format(ms)===date.format(at)?'':date.format(ms)+' ')+utcTime.format(ms);
     const span=(minutes>=60?Math.floor(minutes/60)+'h ':'')+(minutes%60?minutes%60+'m':'');
     el('pace').textContent=number(Math.round(rate))+'/hr over '+span.trim();
-    el('arrival').textContent='2M around '+when(eta)+' Toronto';
+    el('arrival').textContent='2M around '+when(eta)+' UTC';
     const early=when(Math.min(...times)), late=when(Math.max(...times));
-    el('spread').textContent=early===late?'':'Recent rates put the estimate between '+early+' and '+late+' Toronto time.';
+    el('spread').textContent=early===late?'':'Recent rates put the estimate between '+early+' and '+late+' UTC.';
     return {at,views,rate,eta};
   }
   function meter() {
