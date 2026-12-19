@@ -94,6 +94,7 @@ const deliaPage='locker/delia-alesia-dashko-sappy-alien.html';
 const certificates=new Map([
  ['BuoZUM4UUXA',{page:deliaPage,note:'At 2:52, watch the letters on the wall.'}],
  ['SiqugjPkEEs',{page:deliaPage,note:'The android void · Emotion in the environment'}],
+ ['LwFjXyjbsyk',{page:'locker/claudia-kira-virtual-sounds.html',category:'AI as wife',alias:'AI wife'}],
  ['VwCxiTVqrqY',{page:'films.html?q=VwCxiTVqrqY',category:'AI girlfriend'}]
 ]);
 function certificate(id){
@@ -696,7 +697,8 @@ function draw(){
  if(term)for(const c of [...groups].sort((a,b)=>a.n-b.n)){
   c.shows.forEach((x,i)=>{
     if(denied.has(x.id))return;
-    if(normalize([x.title,x.by,x.note,x.handle,x.aliases,certificates.get(x.id)?.category].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i});
+    const cert=certificates.get(x.id);
+    if(normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i});
   });
  }
  el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size,'film'):filter==='creator'?'A dedicated channel for every creator with 10 or more videos.':filter==='category'?'Discover creators with fewer than 10 videos, mixed by theme.':'Pick a channel to play. Channel 63 follows Toronto time.';
