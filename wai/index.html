@@ -12,9 +12,9 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=23vinyl">
+<link rel="stylesheet" href="single.css?v=24standby">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=23vinyl"></script>
+<script defer src="single.js?v=24standby"></script>
 </head>
 <body>
 <header>
@@ -51,6 +51,19 @@
         <button type="button" id="frontSkip">Skip intro →</button>
       </div>
       <div class="frontStage">
+        <section id="standby" hidden aria-label="Weather count-in">
+          <div class="cueBug"><i></i> Channel 63 <b>Weather</b></div>
+          <div class="cueClock">
+            <strong>Astra Bell</strong>
+            <span>On air in</span>
+            <div class="cueDial" aria-hidden="true"><b id="seconds">3</b></div>
+            <button type="button" id="startBell">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+              Start with sound
+            </button>
+          </div>
+          <div class="cueEnd">The Telosapien Front <b>0:15</b></div>
+        </section>
         <div class="frontSide frontWest" aria-hidden="true">
           <div class="frontTag"><i></i>Channel 63</div>
           <b>Lake<br>Ontario</b>

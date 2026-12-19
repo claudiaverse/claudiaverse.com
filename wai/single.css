@@ -1035,3 +1035,37 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
 @media(max-height:456px){
   #weather.intro .frontStage{width:min(100%,(100svh - 66px)*9/16)}
 }
+
+/* A silent station card occupies the programme window before frame zero. */
+#weather.counting #frontSound,#weather.counting .frontStage>:not(#standby){display:none}
+#weather.counting #leadIn:before{content:"Stand by";display:block;color:#ffdd68;background:none;height:auto;text-transform:uppercase;font:700 13px/1.1 var(--mono);letter-spacing:.13em}
+#weather.counting #leadIn:after{display:none}
+#standby{container-type:size;position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:repeating-linear-gradient(0deg,transparent 0 3px,#a0dbe509 3px 4px),radial-gradient(ellipse at center,#133549,#050d1a 78%);overflow:hidden}
+.cueBug,.cueEnd{display:flex;align-items:center;gap:.7em;margin:0 5%;padding:clamp(6px,2.6cqh,22px) 0;color:#8bf1eb;text-transform:uppercase;letter-spacing:.1em;font:700 clamp(10px,3.7cqmin,17px)/1.2 var(--mono);border-bottom:1px solid #457e8b}
+.cueBug i{width:.85em;aspect-ratio:1;background:#ffca35;border-radius:50%;box-shadow:0 0 10px #ffca3566}
+.cueBug b,.cueEnd b{margin-left:auto;letter-spacing:.03em;color:#ffe6ad}
+.cueEnd{border:none;border-top:1px solid #457e8b;letter-spacing:.05em}
+.cueClock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2cqh,19px)}
+.cueClock strong{font:italic 900 clamp(25px,12cqmin,82px)/1 Barlow,Arial,sans-serif;color:#fff4da;text-transform:uppercase}
+.cueClock>span{font:700 clamp(11px,4cqmin,20px)/1.1 var(--mono);color:#ffd358;letter-spacing:.24em;text-transform:uppercase}
+.cueDial{--arc:120deg;width:min(58cqw,36cqh);aspect-ratio:1;display:grid;place-items:center;position:relative;color:#fff4dc;border-radius:50%;background:radial-gradient(circle,#0b1c2e 60%,transparent 60.5% 63%,#081524 63.5% 65%,transparent 65.5%),conic-gradient(#ffda50 var(--arc),#366073 0)}
+.cueDial:before{content:"";position:absolute;inset:6%;border-radius:50%;background:repeating-conic-gradient(#7bcdd5 0 1deg,transparent 1.5deg 10deg);mask:radial-gradient(circle,transparent 61%,black 62%)}
+.cueDial b{font:normal min(28cqw,18cqh)/1 var(--face)}
+[data-second="2"] .cueDial{--arc:240deg}
+[data-second="1"] .cueDial{--arc:360deg}
+#startBell{border:2px solid #ffed94;color:#171316;background:#ffcf42;border-radius:40px;min-height:clamp(44px,10cqh,65px);padding-inline:clamp(16px,6cqw,40px);font-size:clamp(15px,5cqmin,21px);box-shadow:0 0 20px #ffab293b}
+#startBell svg{width:1.3em}
+@container (width < 255px){
+ #startBell{font-size:13px;gap:5px;min-height:44px;padding-inline:9px}
+ .cueBug,.cueEnd{letter-spacing:0;font-size:10px}
+}
+@container (width < 185px){
+ #startBell svg{display:none}
+ #startBell{font-size:12px}
+}
+#startBell:is(:hover,:focus-visible){background:#fff6cb;outline:3px solid #fff}
+@container (height < 355px){
+ .cueBug,.cueEnd{display:none}
+ .cueClock{grid-row:1/-1;gap:5px}
+ .cueClock strong{font-size:min(12cqw,10cqh)}
+}

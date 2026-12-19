@@ -54,6 +54,8 @@
   const report=el('frontMovie'), weather=el('weather'), summary=weather.querySelector('summary');
   let fromMusic=false, frontData=null, drawing=0, lastTick=-1;
   const leadIn=el('leadIn'), frontSound=el('frontSound');
+  const standby=el('standby');
+  let countTimer, remaining=0, runAt=0, weatherRun=0;
   let carryMute=false;
   let intro=!bell && !location.hash && new URLSearchParams(location.search).get('intro')!=='0';
   function setLead(active){
@@ -80,18 +82,56 @@
     if(report.paused)report.play().catch(leadLabel);
     leadLabel();
   };
-  async function openForecast(){
+  // Count only visible time. The film stays at frame zero until the last
+  // count, or the viewer's explicit start (keep play in the tap handler).
+  function stopCount(){
+    const moveFocus=standby.contains(document.activeElement);
+    clearTimeout(countTimer);
+    remaining=0;
+    standby.hidden=true;
+    weather.classList.remove('counting');
+    if(moveFocus) frontSound.focus({preventScroll:true});
+  }
+  function countTick(){
+    clearTimeout(countTimer);
+    if(!remaining || !weather.open)return;
+    if(runAt) remaining=Math.max(0,remaining-(performance.now()-runAt));
+    runAt=0;
+    if(document.hidden){remaining=Math.max(remaining,1);return;}
+    if(!remaining){startForecast();return;}
+    const n=Math.ceil(remaining/1000);
+    el('seconds').textContent=String(n);
+    standby.dataset.second=String(n);
+    runAt=performance.now();
+    countTimer=setTimeout(countTick,Math.ceil(remaining-(n-1)*1000));
+  }
+  document.addEventListener('visibilitychange',countTick);
+  el('startBell').onclick=()=>startForecast(true);
+  function openForecast(){
     weather.open=true;
-    setLead(true);
+    setLead(intro);
+    ++weatherRun;
+    report.pause();
+    report.currentTime=0;
+    report.muted=false;
+    report.preload='auto';
     listenToBell();
     leadLabel();
-    if(document.hidden){
-      document.addEventListener('visibilitychange',()=>{if(intro && report.paused) openForecast();},{once:true});
-      return;
-    }
+    weather.classList.add('counting');
+    standby.hidden=false;
+    remaining=3000;
+    runAt=0;
+    countTick();
+  }
+  async function startForecast(tapped=false){
+    if(standby.hidden || !weather.open)return;
+    const run=weatherRun;
+    stopCount();
+    if(tapped && !report.volume)report.volume=1;
+    leadLabel();
     try { await report.play(); }
     catch(err) {
-      if(!intro || err.name!=='NotAllowedError')return;
+      if(run!==weatherRun || !weather.open || err.name!=='NotAllowedError')return;
       report.muted=true;
       leadLabel();
       try { await report.play(); } catch { leadLabel(); }
@@ -103,6 +143,8 @@
     const opening=intro;
     intro=false;
     const restoreFocus=weather.contains(document.activeElement);
+    ++weatherRun;
+    stopCount();
     const go=fromMusic && resume && !document.hidden;
     fromMusic=false;
     report.pause();
@@ -137,15 +179,9 @@
   summary.addEventListener('click',event=>{
     event.preventDefault();
     if(weather.open){backToSong(true);return;}
-    weather.open=true;
-    setLead(false);
-    listenToBell();
-    report.muted=false;
-    report.currentTime=0;
-    leadLabel();
-    report.play().catch(leadLabel);
+    openForecast();
     leadIn.scrollIntoView({block:'nearest'});
-    if(report.getBoundingClientRect().bottom>innerHeight) leadIn.scrollIntoView({block:'start'});
+    if(standby.getBoundingClientRect().bottom>innerHeight) leadIn.scrollIntoView({block:'start'});
   });
   el('frontBack').onclick=()=>backToSong(true);
   weather.addEventListener('keydown',e=>{if(e.key==='Escape' && weather.open)backToSong(true);});
