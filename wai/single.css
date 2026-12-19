@@ -825,33 +825,57 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
 #bellLine a:is(:hover,:focus-visible){background:white}
 #rack + #transport{margin:14px 0 0}
 
-/* A receipt for each public ETA. The clock and the count stay separate. */
-#forecastLog{max-width:100%;margin:3px auto 0;color:#c6ccd1;font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
-#forecastLog summary{cursor:pointer;padding:4px 2px;color:var(--ice);text-underline-offset:3px}
-#forecastLog summary:hover{color:#fff}
-#forecastLog summary:focus-visible{outline:2px solid var(--ice);outline-offset:1px}
-#priorETA,#forecastLog s{color:#c6ccd1}
-#forecastLog s{text-decoration-color:#ff927b;text-decoration-thickness:1px}
-#bulletins{margin:0 auto 6px;padding:0;list-style:none}
-#forecastLog .historyHead,#bulletins li{display:flex;justify-content:space-between;gap:6px;margin:0 auto;max-width:280px;padding:4px 8px;border-bottom:1px solid var(--line)}
-#forecastLog .historyHead{color:var(--gold)}
-#bulletins li>time+time{color:var(--ice);font-weight:bold}
-@media(max-width:379px){#forecastLog .historyLabel{display:none}}
+/* A tape of real calls. The playhead scrubs predictions only. */
+#forecastLog{grid-column:2;grid-row:6;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:15px;align-items:center;min-width:0;margin:5px 0 3px;
+ color:#bed4e5;font:12px/1.15 var(--mono);font-variant-numeric:tabular-nums;padding:0 14px 0 17px;background:#0b1520;border-left:6px solid var(--sky);border-radius:18px 4px 4px 18px}
+.dispatch{display:grid;gap:3px;text-align:left;text-transform:uppercase;font-size:10px}
+.dispatch b{color:var(--sky);font-size:12px}
+.plot{position:relative;height:44px;min-width:0;isolation:isolate}
+.plot svg{width:100%;height:100%;fill:none;stroke-width:1.6;stroke:#487286}
+.plot path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.plot .wireGrid{stroke:#203744;stroke-width:1}
+#travel{stroke:var(--ice);clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.plot i{position:absolute;left:var(--x);top:var(--y);width:8px;height:8px;transform:translate(-50%,-50%);background:#fff4c4;border-radius:100%;box-shadow:0 0 0 2px #012132,0 0 10px var(--ice)}
+.plot:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+#historyCursor{position:absolute;inset:0 -7px;opacity:0;width:calc(100% + 14px);height:100%;cursor:ew-resize;touch-action:pan-y;margin:0}
+#bulletins{margin:0;padding:0;list-style:none;position:relative}
+#bulletins li{position:absolute;clip-path:inset(50%);inset:0;display:grid;grid-template-columns:auto auto;justify-items:center;gap:2px 14px}
+#bulletins li.show{position:relative;clip-path:none}
+#bulletins span{grid-row:1;font-size:10px;text-transform:uppercase}
+#bulletins time{color:var(--ice);font-weight:bold;font-size:14px}
+#bulletins :is(s,time:last-child){color:var(--gold);text-decoration-color:#ff7965}
+#bulletins s time{color:inherit}
 @media(max-width:720px){
- #forecastLog{font-size:11px;width:100%}
- #forecastLog summary{line-height:1.55}
- #forecastLog .historyHead,#bulletins li{padding:4px 0}
- #forecastLog .historyHead{font-size:10px;justify-content:space-around;flex-wrap:wrap}
+ #race #spin{grid-column:3;grid-row:5;justify-self:end;align-self:end}
+ #race #forecastLog{grid-column:1/-1;gap:9px;padding:0 6px 0 8px;border-width:4px}
+ #bulletins li{column-gap:7px}#bulletins span,.dispatch{font-size:9px}.dispatch b{font-size:10px}
+ .readings:has(+ #forecastLog:not([hidden])) #range{margin-right:85px}
 }
-
-#forecastLog{grid-column:1/-1;grid-row:6;text-align:center;min-width:0}
-#forecastLog[open]{width:min(100%,340px)}
-@media(max-width:720px){
- #race #forecastLog{grid-column:1/3;grid-row:6;text-align:left;margin:0}
- #race #forecastLog[open]{width:100%}
- #race #spin{grid-column:3;grid-row:6;justify-self:end;align-self:start}
- #forecastLog summary{padding-right:40px}
- #forecastLog .historyHead,#bulletins li{margin:0}
+/* The iris is the outside of the screen. No paint on the embed. */
+#deck.dazzled{--prism:linear-gradient(108deg,#ffd28e,#fffdeb 20%,#82fcff 37%,#bbabff 60%,#ff91ce 80%,#fff2af)}
+#deck.dazzled .gauge{--tab:#ffe9a4;isolation:isolate;box-shadow:0 0 28px #ffde9a65}
+#deck.dazzled .gauge:nth-child(odd){--tab:#a9ffff}
+#deck.dazzled .gauge:before,#deck.dazzled .gauge:after{
+ content:'';position:absolute;inset:0;pointer-events:none;opacity:var(--shine);mix-blend-mode:screen}
+#deck.dazzled .gauge:before{background:
+ radial-gradient(ellipse 58% 1.2% at var(--arc) 48%,#fffce6,transparent),
+ radial-gradient(ellipse 2% 54% at var(--arc) 48%,#ffeecd,transparent),
+ radial-gradient(ellipse 27% 29% at var(--arc) 48%,#fffce6,#ffcf7952 30%,transparent 95%),
+ linear-gradient(115deg,transparent calc(var(--arc) - 29%),#65e8ff36 calc(var(--arc) - 16%),#ffe2bd7a var(--arc),#e189ff48 calc(var(--arc) + 9%),transparent calc(var(--arc) + 30%))}
+#deck.dazzled .gauge:after{background:repeating-conic-gradient(from 25deg at var(--arc) 48%,#ffe9a626 0 .3deg,transparent 1deg 13deg);mask-image:radial-gradient(ellipse at var(--arc) 48%,#000 0%,transparent 80%)}
+#deck.dazzled .gauge:nth-child(even):before,#deck.dazzled .gauge:nth-child(even):after{transform:scaleX(-1)}
+#deck.dazzled .gauge:before{z-index:1}
+#deck.dazzled .gauge .panelNav{z-index:2}
+#deck.dazzled .gauge canvas{filter:saturate(1.7) brightness(calc(1 + var(--shine)*.7))}
+#deck.dazzled .gauge>:is(div,nav),#deck.dazzled .panelNav{position:relative;z-index:1}
+#deck.dazzled #screen{--register:#ffedae;box-shadow:0 0 0 var(--band) #fff6ce,0 0 38px 4px #e0f9ff99}
+#deck.dazzled #screen:before{border-image:var(--prism) 1}
+#deck.dazzled :is(.origin,.return,.vents,.gauge>div:not(.panelNav)){background:var(--prism);color:#110f1d}
+#deck.dazzled #hit{color:white;text-shadow:0 0 8px #fff3b6,0 0 22px #ffbc53}
+#deck.dazzled #trace{filter:saturate(2) brightness(1.7)}
+@media(prefers-reduced-motion:reduce){
+ #deck.dazzled .gauge:before,#deck.dazzled .gauge:after{display:none}
+ #deck.dazzled .gauge canvas,#deck.dazzled #trace{filter:none}
 }
 
 /* The ticket lives in the old title row. Its stub turns up in the empty

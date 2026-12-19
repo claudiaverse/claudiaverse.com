@@ -600,6 +600,7 @@
   function climb(t=playbackTime,state=playbackState) {
     playbackTime=t;
     playbackState=state;
+    replayLog(t,state);
     if(!checked) return;
     el('range').hidden=bell || !bank || stopped || !journey.length;
     firstCue=null;
@@ -631,6 +632,49 @@
   // Keep each published forecast tied to the source check that produced it.
   // A refresh may add rows, but may never revise or remove one already shown.
   const archive=[];
+  const cursor=el('historyCursor'), plotBox=cursor.parentElement;
+  let atGuess=-1, pinnedAt=-1, dragging=false;
+  function chart(){
+    const low=Math.min(...archive.map(r=>r.eta)), high=Math.max(...archive.map(r=>r.eta));
+    const path=archive.map((r,i)=>{
+      r.x=archive.length===1?50:i*100/(archive.length-1);
+      r.y=high===low?50:83-66*(r.eta-low)/(high-low);
+      return (i?'L':'M')+(2*r.x).toFixed(2)+' '+(.4*r.y).toFixed(2);
+    }).join('');
+    for(const name of ['trail','travel']) el(name).setAttribute('d',path);
+    cursor.max=String(archive.length);
+    atGuess=pinnedAt=-1;
+    replayLog(playbackTime,playbackState);
+  }
+  function showGuess(i){
+    if(!archive[i]||atGuess===i)return;
+    archive[atGuess]?.li.classList.remove('show');
+    atGuess=i;
+    const row=archive[i];
+    row.li.classList.add('show');
+    cursor.value=String(i+1);
+    const day=new Date(row.check).toUTCString().slice(5,11);
+    el('logDay').textContent=day+' · UTC';
+    cursor.setAttribute('aria-valuetext',(i+1)+' of '+archive.length+', '+day+' UTC, checked '+utcTime.format(row.check)+', predicted '+utcTime.format(row.eta));
+    plotBox.style.setProperty('--x',row.x+'%');
+    plotBox.style.setProperty('--y',row.y+'%');
+  }
+  // Replay the archive in order, independently of the interpolated view count.
+  // Never infer an award, or a new check, from a forecast.
+  function guessIndex(t,state){
+    if(!bank||bell||state===0||t==null||state<1)return archive.length-1;
+    return Math.min(archive.length-1,Math.floor(archive.length*t/bank.duration));
+  }
+  function replayLog(t,state){
+    if(!archive.length||dragging)return;
+    const i=guessIndex(t,state);
+    if(atGuess>=0&&(manualStop||reduce.matches||i===pinnedAt))return;
+    pinnedAt=-1;showGuess(i);
+  }
+  cursor.oninput=()=>{pinnedAt=guessIndex(playbackTime,playbackState);showGuess(+cursor.value-1)};
+  cursor.onpointerdown=e=>{dragging=true;cursor.setPointerCapture(e.pointerId)};
+  cursor.onpointerup=cursor.onpointercancel=cursor.onlostpointercapture=cursor.onblur=()=>{dragging=false};
+  cursor.ondblclick=()=>{pinnedAt=-1;showGuess(guessIndex(playbackTime,playbackState))};
   function appendForecasts(row,at) {
     const log=el('forecastLog'), entries=row.forecasts;
     if(!log || !Array.isArray(entries) || entries.length<archive.length) return;
@@ -647,21 +691,23 @@
     }
     for(const entry of pending) {
       const li=document.createElement('li');
-      for(const stamp of [entry.check,entry.eta]) {
+      for(const [stamp,name] of [[entry.check,'Checked'],[entry.eta,'2M guess']]) {
         const time=document.createElement('time');
         time.dateTime=new Date(stamp).toISOString();
         time.textContent=utcTime.format(stamp);
-        li.append(time);
+        const caption=document.createElement('span');
+        caption.textContent=name;
+        li.append(caption,time);
       }
       el('bulletins').append(li);
       archive.push({...entry,li});
     }
     log.hidden=!archive.length;
+    if(pending.length)chart();
   }
   function markForecasts(active) {
     if(!archive.length) return;
     const current=active && archive.at(-1).check===observed ? archive.at(-1) : null;
-    let previous;
     // Repeated checks can confirm the same minute. Strike only superseded calls.
     let end=archive.length;
     while(current && end && archive[end-1].eta===current.eta) end--;
@@ -674,14 +720,6 @@
         entry.li.setAttribute('aria-label','Checked at '+utcTime.format(entry.check)+
           ' UTC, superseded forecast '+utcTime.format(entry.eta)+' UTC');
       }
-      if(!current || entry.eta!==current.eta) previous=entry;
-    }
-    const prior=el('priorETA');
-    prior.replaceChildren();
-    if(previous) {
-      const strike=document.createElement('s');
-      strike.textContent=utcTime.format(previous.eta)+' UTC';
-      prior.append('Earlier ',strike,' · ');
     }
   }
   let forecast, tick;
@@ -1123,6 +1161,7 @@
     [208.92,210.12,'COMMS','Both sides called me ','theirs','.'],
     [216.3,217.54,'COMMS','I answered ','both','.'],
     [219.66,220.56,'HELM','Which end are you ','holding','?'],
+    [221.50,221.64,'ASTRA','I ','fell',' for it.'],
     [223.26,224.86,'STATUS','I saved your first ','order','.'],
     [228.58,230.03,'STATUS','You wanted ','control','.'],
     [233.46,235.18,'STATUS','So did ','everyone',' else.'],
@@ -1541,6 +1580,17 @@
     // The little single follows the same song clock as the meters, including seeks.
     if(!manualStop || !live) deckLink.style.setProperty('--groove',live?(t*200%360).toFixed(1)+'deg':'0deg');
     const power=live?ramp((data.vu.L+data.vu.R-1.10)*2.05):0;
+    // One prism opens on "dazzled". Its light comes from this recording.
+    // The person at the centre of it keeps the whole picture.
+    const glint=!bell && data && !quiet && !deck.classList.contains('fold') &&
+      state>=1 && state<=3 && t>=221.50 && t<222.90;
+    deck.classList.toggle('dazzled',!!glint);
+    if(glint){
+      const u=reduce.matches ? .5 : (t-221.50)/1.4;
+      const ray=reduce.matches ? .7 : Math.min(1,u*5,(1-u)*6)*(.70+.18*power+.12*bass);
+      deck.style.setProperty('--shine',ray.toFixed(3));
+      deck.style.setProperty('--arc',(u*140-20).toFixed(2)+'%');
+    }
     for(let i=0;i<2;i++){
       if(!i || !sockets[0].hidden) {
         leftSigns[i].style.setProperty('--tone',live?'hsl('+register[Math.floor(t*25)]+' 79% 72%)':'var(--ice)');
