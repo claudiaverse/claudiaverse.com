@@ -394,12 +394,26 @@
     pendingSeek={at,from:now,to};
     if(party)requestedChapter=to;
     player.seekTo(to,true);
-    if(!delta) player.playVideo();
+    if(!delta && player.getPlayerState()!==1) player.playVideo();
     sync(true);
   }
-  el('restart').onclick=()=>jump(0);
-  el('back').onclick=()=>jump(-10);
-  el('ahead').onclick=()=>jump(10);
+  const engineKeys=[el('back'),el('restart'),el('ahead')];
+  engineKeys.forEach((button,i)=>{
+    let release;
+    button.onclick=()=>{
+      if(!player || stopped || button.disabled)return;
+      jump((i-1)*10);
+      clearTimeout(release);
+      button.classList.add('punched');
+      release=setTimeout(()=>button.classList.remove('punched'),460);
+    };
+  });
+  function driveKeys(data,t,state){
+    const active=data && state===1 && !reduce.matches && !manualStop && !deck.classList.contains('sound-off');
+    // Left and right meters run outward. The low band opens from the centre.
+    const levels=active?[data.vu.L,historyRows[Math.floor(t*25)]?.[0]||0,data.vu.R]:[0,0,0];
+    engineKeys.forEach((key,i)=>key.style.setProperty('--drive',ramp(levels[i]).toFixed(3)));
+  }
 
   // One official player per tab. Invitations carry a common UTC start, never
   // a remote play command. Only an explicit Join can arm a shared start.
@@ -780,8 +794,23 @@
   el('zeroCue').onclick=()=>goCue(0);
   el('oneCue').onclick=()=>goCue(firstHit-4);
   el('twoCue').onclick=()=>goCue(secondHit-12);
+  const sections=[
+    ['zeroCue',0,firstHit],['oneCue',firstHit,secondHit],['twoCue',secondHit,266.32]
+  ].map(([key,start,end])=>{
+    const button=el(key),fill=document.createElement('span');
+    fill.className='fill';
+    fill.setAttribute('aria-hidden','true');
+    fill.textContent=button.textContent;
+    button.append(fill);
+    return {fill,start,end};
+  });
   function partyClock(t,state){
     const pos=!started?0:state===0?bank.duration:t??0;
+    for(const {fill,start,end} of sections){
+      const fraction=reduce.matches?Number(pos>=end):ramp((pos-start)/(end-start));
+      const value=(Math.floor(1000*fraction)/10)+'%';
+      if(fill.style.getPropertyValue('--travel')!==value)fill.style.setProperty('--travel',value);
+    }
     const both=pos>=secondHit;
     race.classList.toggle('turning',state===1 && !manualStop && !reduce.matches);
     race.classList.toggle('both',both);
@@ -1038,6 +1067,7 @@
   }
   function motion() {
     race.classList.toggle('still',manualStop||videoPaused);
+    el('spin').toggleAttribute('data-held',manualStop);
     el('spin').textContent=manualStop?'Spin records':'Pause records';
     meter();
   }
@@ -1847,6 +1877,7 @@
     news.style.setProperty('--starboard',ramp(data.vu.R).toFixed(3));
   }
   function signs(data,t,state) {
+    driveKeys(data,t,state);
     const quiet=deck.classList.contains('sound-off');
     const live=data && !quiet && !reduce.matches && [1,2,3].includes(state);
     bulletin(data,t,live);

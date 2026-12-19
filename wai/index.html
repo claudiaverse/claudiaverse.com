@@ -13,9 +13,9 @@
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="single.css?v=26prism">
-<link rel="stylesheet" href="party.css?v=28seat">
+<link rel="stylesheet" href="party.css?v=29engine">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=28seat"></script>
+<script defer src="single.js?v=29engine"></script>
 </head>
 <body>
 <header>
@@ -215,15 +215,21 @@
           <strong>Turn sound on</strong>
         </button>
       </div>
-      <button id="restart" type="button" aria-label="Restart video from the beginning">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>Restart
-      </button>
-      <button id="back" type="button" aria-label="Skip back 10 seconds">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 2 12l10 7zm10 0-10 7 10 7z" fill="currentColor"/></svg>Back 10s
-      </button>
-      <button id="ahead" type="button" aria-label="Skip forward 10 seconds">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 10 7-10 7zm10 0 10 7-10 7z" fill="currentColor"/></svg>Forward 10s
-      </button>
+      <div id="engine" role="group" aria-labelledby="engineName">
+        <div id="engineName"><span aria-hidden="true">←</span> INFERENCE ENGINE <span aria-hidden="true">→</span></div>
+        <button id="back" type="button" aria-label="Revert · Skip back 10 seconds" title="Infer 10s back">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 7 6 20l14 13V7Zm15 0L21 20l14 13V7Z"/></svg>
+          <span>REVERT <small>−10s</small></span>
+        </button>
+        <button id="restart" type="button" aria-label="Reboot · Restart video from the beginning" title="Restart from zero">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 8a14 14 0 1 0 14 0M20 3v16" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>
+          <span>REBOOT <small>0:00</small></span>
+        </button>
+        <button id="ahead" type="button" aria-label="Quantum leap · Skip forward 10 seconds" title="Infer 10s forward">
+          <span>QUANTUM LEAP <small>+10s</small></span>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m4 7 14 13L4 33V7Zm15 0 14 13-14 13V7Z"/><path d="m32 1 1.6 5.5L39 8l-5.4 1.5L32 15l-1.4-5.5L25 8l5.6-1.5Z"/></svg>
+        </button>
+      </div>
     </div>
     <section id="replay" hidden aria-label="Between plays">
       <div class="breakDoors">
