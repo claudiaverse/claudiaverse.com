@@ -12,15 +12,15 @@
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=21desk">
+<link rel="stylesheet" href="single.css?v=23vinyl">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=22utc"></script>
+<script defer src="single.js?v=23vinyl"></script>
 </head>
 <body>
 <header>
   <a class="brand" href="https://deckwave.fm/" aria-label="DECKWAVE.FM"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>DECKWAVE<span>.FM</span></a>
   <div class="line"></div>
-  <a class="station" href="https://claudiaverse.tv/" aria-label="Watch ClaudiaVerse.TV"><b class="tvWord">Claudia<span>Verse</span><span class="domainDot">.</span><i>TV</i></b></a>
+  <a class="station" href="https://claudiaverse.tv/" aria-label="Watch ClaudiaVerse.TV"><b class="tvWord">Claudia<span>Verse</span><span class="domainDot">.</span><i>TV<canvas width="96" height="68" aria-hidden="true"></canvas></i></b></a>
 </header>
 <main>
   <details id="weather">
@@ -36,13 +36,18 @@
       <span class="wireDesk">
         <small>CH 938 &nbsp; / &nbsp; WET<span> &nbsp; • &nbsp; Forecast</span></small>
         <b class="tvWord"><span class="weatherPrefix">weather.</span>Claudia<span>Verse</span><span class="domainDot">.</span><i>TV</i></b>
-        <svg viewBox="0 0 18 12" aria-hidden="true"><path d="m2 2 7 7 7-7"/></svg>
+        <svg class="forecastArrow" viewBox="0 0 18 12" aria-hidden="true"><path d="m2 2 7 7 7-7"/></svg>
+        <svg class="squall" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M10 19H7a5 5 0 0 1 0-10 8 8 0 0 1 15.5-1 5.6 5.6 0 1 1 2 11H22" stroke-linecap="round"/>
+          <path d="m14 12-4 10h5l-2 9 10-13h-6l4-6Z" fill="#ffcb78" stroke="none"/>
+          <path class="drops" d="m6 23-2 4m21-4-2 4" stroke-linecap="round"/>
+        </svg>
       </span>
     </summary>
     <div class="frontRoom">
       <div id="leadIn" hidden>
-        <button type="button" id="frontSound">Turn sound on</button>
-        <span>Up next · Working as Intended</span>
+        <button type="button" id="frontSound"><small id="frontWarning" hidden>Yellow alert</small><b id="frontAction">Turn sound on</b></button>
+        <span id="frontNext">Up next · Working as Intended</span>
         <button type="button" id="frontSkip">Skip intro →</button>
       </div>
       <div class="frontStage">
@@ -76,7 +81,7 @@
     </div>
   </details>
   <section id="race" aria-label="Telosapien’s YouTube view countdown" hidden>
-    <div class="record one" aria-hidden="true"><b>1M</b></div>
+    <div class="record one" aria-hidden="true"><b id="startDisc">1M</b></div>
     <div class="score">
       <div class="ticket">
         <div class="kicker">Telosapien <span> / </span> <span id="edition">Road to Double Platinum</span></div>
@@ -93,6 +98,7 @@
       </div>
       <div class="groove">
         <progress id="progress" aria-label="Views from the first million to the second" max="1000000"></progress>
+        <span class="halfDisc" aria-hidden="true">1M</span>
         <i aria-hidden="true"></i>
         <span class="comet" aria-hidden="true" hidden></span>
       </div>
@@ -103,6 +109,11 @@
           <div class="outlook"><strong id="arrival"></strong> <span id="pace"></span></div>
         </div>
         <div class="numbers"><span id="total"></span> <span id="stamp"></span></div>
+        <div id="range" role="group" aria-label="Count views from" hidden>
+          Count from
+          <button type="button" id="fromZero" aria-pressed="false">0</button>
+          <button type="button" id="fromMillion" aria-pressed="true">1M</button>
+        </div>
         <div id="scoreline" aria-live="polite" aria-atomic="true"><strong id="remaining"></strong> <span id="suffix"></span></div>
       </div>
       <details id="forecastLog" hidden>
@@ -127,8 +138,14 @@
     <div id="transport" role="group" aria-label="Playback controls" hidden>
       <div class="soundBar">
         <a class="deckLink" href="https://deckwave.fm/" target="_blank" rel="noopener noreferrer" aria-label="DECKWAVE.FM (opens in a new tab)">
-          <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>DECKWAVE.FM
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+          <span class="turntable" aria-hidden="true">
+            <span class="vinyl"></span>
+            <svg viewBox="0 0 48 48"><g><path d="M41 6v19l-6 6" fill="none" stroke="#fff5df" stroke-width="2.3"/>
+              <path d="m37 28-5 5" stroke="#ffb568" stroke-width="4"/><circle cx="41" cy="6" r="4" fill="#141526" stroke="#fde6c8" stroke-width="2"/></g></svg>
+          </span>
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="wordmark">DECKWAVE<span>.FM</span></span>
+          <span class="launch" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></span>
         </a>
         <button id="sound" type="button" aria-label="Turn sound on">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -163,7 +180,7 @@
         <span class="byEdition">Illustrated<br>3:24</span>
       </a>
       </div>
-      <div class="repeatClock">WAI replays in <strong id="timeLeft" role="timer">0:15</strong></div>
+      <div class="repeatClock"><span id="nextUp" role="status">WAI replays in</span><strong id="timeLeft" role="timer">0:15</strong></div>
       <button id="playNow" type="button">Replay now</button>
       <button id="stopRepeat" type="button">Cancel replay</button>
       <div id="timeRail" aria-hidden="true"></div>
@@ -221,8 +238,8 @@
       <div class="bar">
         <button id="replySwitch" type="button" aria-controls="transmission" aria-pressed="true">Console replies</button>
         <button id="lock" type="button" aria-expanded="false" aria-controls="panelChoices">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="4" y="10.5" width="16" height="11" rx="2"/><path d="M12 15v3"/></svg>
-          <span>Unlock DECKWAVE.FM panels</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h4m5 0h11M2 12h12m5 0h3M2 18h6m5 0h9"/><circle cx="8.5" cy="6" r="2"/><circle cx="16.5" cy="12" r="2"/><circle cx="10.5" cy="18" r="2"/></svg>
+          <span>DECKWAVE.FM presets</span>
           <i id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>
         </button>
       </div>
@@ -230,7 +247,7 @@
         <button id="reset" type="button">Reset panels</button>
         <button id="analysis" type="button">Sound lab</button>
         <button id="flight" type="button">Flight deck</button>
-        <p>Three choices per panel. Sound lab shows the last eight seconds. Flight deck follows the whole song.</p>
+        <p>Tap a key beside a meter to switch it, or use the left and right arrows. Sound lab shows the last eight seconds. Flight deck follows the whole song.</p>
       </div>
     </div>
   </section>
@@ -251,7 +268,8 @@
   <p id="method" hidden><span id="countMethod">This page checks for a new reading every minute. YouTube may take longer to update the original. Between checks, the meter estimates views from the recent pace. Only confirmed views start the second record. <span id="spread"></span></span><span role="status" id="recordMethod"></span></p>
   <details id="historyKey">
     <summary>How the records count</summary>
-    <p>The cyan line follows the second million views of <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" target="_blank" rel="noopener noreferrer">Telosapien’s original upload</a>. During the song, Replay compresses that journey into the running time. The ≈ count and UTC dates are estimates between snapshots. Seek to revisit a day. Pause records to see the checked total.</p>
+    <p>The cyan line follows <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" target="_blank" rel="noopener noreferrer">Telosapien’s original upload</a>. Count from 1M for the second record or choose 0 to start on November 2, the day it went up. Changing the scale keeps your place in the song. Restart to see it from the beginning.</p>
+    <p>Replay estimates both views and UTC dates between snapshots. We start at zero by convention and draw a straight line to the earliest reading we have. The ≈ marks an estimate. Seek to revisit a day. Pause records to see the checked total.</p>
     <p>We estimated the first crossing between <a href="https://www.aimusicpreneur.com/ai-music-news/claudia-open-ai-pop-singer-anabology-fan-music-videos-2026/" target="_blank" rel="noopener noreferrer">900,195 on November 27</a> and <a href="https://petunia-and-i.co.uk/blog/lyric-led-ai-songs-working-as-intended-meomuru" target="_blank" rel="noopener noreferrer">1,085,778 on November 30</a>. December readings include the Channel 63 archive and <a href="https://attention.gallery/" target="_blank" rel="noopener noreferrer">attention.gallery</a>. Only a confirmed YouTube count lights the second disc.</p>
   </details>
   <details id="log" hidden>
@@ -263,6 +281,9 @@
   </details>
   <details id="sources" hidden>
     <summary>Bridge notes and sources</summary>
+    <p><strong>ASTRA reads Kevin Mitnick and William L. Simon.</strong> Watch for an amber mark on the instrument keys. ASTRA is asking how far a familiar voice can take you. These are our own listening notes on social engineering.</p>
+    <p>In <cite>The Art of Deception</cite>, an offer of help and a request for it sit one chapter apart. From 2:00 to 2:13 the Channels key stays lit while the favour changes hands.</p>
+    <p>Chapter 10 of <cite>The Art of Intrusion</cite> asks how to spot social engineering. ASTRA tries the Polygraph. All five traces measure sound, so she still has to decide whom to believe. The mystery caller is a nod to the shifting identities in Mitnick’s memoir <cite>Ghost in the Wires</cite>.</p>
     <p>The small line under ASTRA’s replies pairs the film with research, credits and things to spot. These are our selections. The researchers didn’t test Claudia. Times mark when each note appears.</p>
     <ol></ol>
   </details>

@@ -4,7 +4,13 @@
   const id = 'Z6_ENp_fO_Y';
   // The countdown always belongs to Telosapien. Only the picture and its
   // instruments change when someone chooses the station break's guest.
-  const bell = new URLSearchParams(location.search).get('play') === 'by-name';
+  const params=new URLSearchParams(location.search);
+  const bell = params.get('play') === 'by-name';
+  // Only the second completed WAI programme sends a one-use continuation.
+  // Reloading, sharing or choosing the guest link directly still cues native Play.
+  const follow=bell && ['sound','muted'].includes(params.get('next')) &&
+    document.referrer.split(/[?#]/)[0]===location.origin+location.pathname;
+  if(bell && params.has('next')) history.replaceState(null,'','?play=by-name#deck');
   const playId = bell ? 's8Fh_LgNX3A' : id;
   const el = name => document.getElementById(name);
   const deck = el('deck'), screen = el('screen'), notice = el('notice');
@@ -51,17 +57,22 @@
   let carryMute=false;
   let intro=!bell && !location.hash && new URLSearchParams(location.search).get('intro')!=='0';
   function setLead(active){
-    leadIn.hidden=!active;
+    leadIn.hidden=!weather.open;
+    el('frontNext').textContent=active?'Up next · Working as Intended':'Channel 63 · Weather';
+    el('frontSkip').textContent=active?'Skip intro →':'Close report';
     weather.classList.toggle('intro',active);
     summary.querySelector('.closeCast').textContent=active?'Skip intro':'Close report';
     el('frontBack').textContent=active?'Play Working as Intended':'Back to the music';
   }
   function leadLabel(){
-    if(!intro)return;
-    frontSound.textContent=report.paused?'Play with sound':report.muted || !report.volume?'Turn sound on':'Mute';
-    frontSound.classList.toggle('audible',frontSound.textContent==='Mute');
+    const silent=weather.open && (report.muted || report.volume===0);
+    weather.classList.toggle('yellowAlert',silent);
+    el('frontWarning').hidden=!silent;
+    const action=report.paused?'Play with sound':silent?'Turn sound on':'Mute';
+    el('frontAction').textContent=action;
+    frontSound.classList.toggle('audible',action==='Mute');
   }
-  for(const name of ['playing','pause','volumechange']) report.addEventListener(name,leadLabel);
+  for(const name of ['playing','pause','volumechange','ended']) report.addEventListener(name,leadLabel);
   el('frontSkip').onclick=()=>backToSong(true);
   frontSound.onclick=()=>{
     report.muted=!(report.paused || report.muted || !report.volume);
@@ -82,6 +93,7 @@
     catch(err) {
       if(!intro || err.name!=='NotAllowedError')return;
       report.muted=true;
+      leadLabel();
       try { await report.play(); } catch { leadLabel(); }
     }
   }
@@ -90,12 +102,14 @@
   function backToSong(resume) {
     const opening=intro;
     intro=false;
-    setLead(false);
+    const restoreFocus=weather.contains(document.activeElement);
     const go=fromMusic && resume && !document.hidden;
     fromMusic=false;
     report.pause();
     weather.open=false;
-    if(weather.contains(document.activeElement)) summary.focus({preventScroll:true});
+    setLead(false);
+    leadLabel();
+    if(restoreFocus) summary.focus({preventScroll:true});
     if(opening && resume) {
       screen.scrollIntoView({block:'center',behavior:'instant'});
       carryMute=report.muted || !report.volume;
@@ -124,11 +138,14 @@
     event.preventDefault();
     if(weather.open){backToSong(true);return;}
     weather.open=true;
+    setLead(false);
     listenToBell();
     report.muted=false;
     report.currentTime=0;
-    report.play().catch(()=>{}); // Controls remain available if the browser requires a second tap.
-    report.scrollIntoView({block:'center'});
+    leadLabel();
+    report.play().catch(leadLabel);
+    leadIn.scrollIntoView({block:'nearest'});
+    if(report.getBoundingClientRect().bottom>innerHeight) leadIn.scrollIntoView({block:'start'});
   });
   el('frontBack').onclick=()=>backToSong(true);
   weather.addEventListener('keydown',e=>{if(e.key==='Escape' && weather.open)backToSong(true);});
@@ -213,7 +230,7 @@
       if(button.disabled!==disabled) button.disabled=disabled;
     }
   }
-  let returnView=null;
+  let returnView=null, completed=0, playingWAI=false;
   function cancelRepeat(){
     clearTimeout(repeatTimer);
     repeatTimer=null;
@@ -228,8 +245,15 @@
   el('playNow').onclick=()=>jump(0);
   for(const link of replay.querySelectorAll('a')) link.addEventListener('click',cancelRepeat);
   function repeatAfterEnd(){
-    if(weather.open)return;
-    if(bell || !started || stopped || repeatTimer!==null || document.hidden) return;
+    if(bell || !playingWAI || !started || stopped || repeatTimer!==null) return;
+    playingWAI=false;
+    if(player.getVideoData()?.video_id!==id) return;
+    const toBell=++completed>=2;
+    if(weather.open || document.hidden) return;
+    el('nextUp').textContent=toBell?'By Name in':'WAI replays in';
+    el('playNow').textContent=toBell?'Replay WAI':'Replay now';
+    el('stopRepeat').textContent=toBell?'Cancel next':'Cancel replay';
+    replay.classList.toggle('nextBell',toBell);
     const seconds=15, until=performance.now()+seconds*1000;
     // A short landscape viewport can fit the video but miss the entire break.
     // Only follow the player if it was actually being watched in this viewport.
@@ -250,8 +274,12 @@
       const ms=until-performance.now();
       if(ms<=0){
         cancelRepeat();
-        if(!document.hidden && !stopped && player.getPlayerState()===0 &&
-           player.getVideoData()?.video_id===id) jump(0);
+        if(document.hidden || stopped || weather.open || player.getPlayerState()!==0 ||
+           player.getVideoData()?.video_id!==id) return;
+        if(!toBell) { jump(0); return; }
+        const guest=new URL(el('byName').href);
+        guest.searchParams.set('next',player.isMuted() || player.getVolume?.()===0?'muted':'sound');
+        location.assign(guest);
         return;
       }
       const left=Math.ceil(ms/1000);
@@ -264,7 +292,7 @@
   window.addEventListener('pagehide',cancelRepeat);
   function mutedStart(target) {
     if(weather.open)return;
-    if(bell || started || stopped || document.hidden || !visible) return;
+    if((bell && !follow) || started || stopped || document.hidden || !visible) return;
     if(mutedAttempt) { blocked=true; updateTransport(); return; }
     mutedAttempt=true;
     target.mute();
@@ -273,7 +301,7 @@
   }
   function tryStart() {
     if(weather.open)return;
-    if(bell || !player || started || requested || stopped || !visible || document.hidden) return;
+    if((bell && !follow) || !player || started || requested || stopped || !visible || document.hidden) return;
     requested=true;
     if(carryMute){carryMute=false;mutedStart(player);return;}
     player.playVideo();
@@ -345,7 +373,7 @@
         onReady({target}) {
           clearTimeout(delayed);
           player = target;
-          if(!stopped && !bell) transport.hidden=false;
+          if(!stopped && (!bell || follow)) transport.hidden=false;
           tryStart();
           if (!stopped) notice.textContent = '';
           sync(true);
@@ -355,6 +383,7 @@
             if(!started && !bell){player.pauseVideo();return;}
             backToSong(false);
           }
+          if(!bell && data===1 && !stopped && player.getVideoData()?.video_id===id) playingWAI=true;
           if(bell && data===1 && !stopped){
             el('bellCue').textContent='Illustrated';
             transport.hidden=false;
@@ -368,7 +397,7 @@
             motion();
           }
           sync(true);
-          if(data===0 && !stopped) repeatAfterEnd();
+          if(data===0) repeatAfterEnd();
           else cancelRepeat();
         },
         onAutoplayBlocked({target}){ mutedStart(target); },
@@ -395,8 +424,14 @@
     if(!visible && !started) requested=false;
     auto();
   },{threshold:[0,.5,.51,1]}) : null;
-  // Let viewers start Bell with YouTube's own Play button. Loading the
-  // guest never calls playVideo, even on tab restore or autoplay fallback.
+  // Direct Bell visits leave the first play to YouTube. Only follow the
+  // completed pair in a visible tab, respecting the departing mute state.
+  if(follow) {
+    carryMute=params.get('next')==='muted';
+    el('bellCue').textContent='Up next · Press Play if needed';
+    observer?.observe(screen);
+    if(!observer) visible=true;
+  }
   if(bell) mount(false);
   else {
     if(intro) openForecast();
@@ -451,6 +486,8 @@
   // History is a read-only display. Only reading() can accept the current count.
   // November sources give dates only. Interpolate at day precision from noon UTC.
   const firstRecord=1000000;
+  const published=Date.parse('2026-11-02T05:15:09Z');
+  let fromZero=false, firstCue=null;
   const historyPoints=[
     ['2026-11-27T12:00:00Z',900195],
     ['2026-11-30T12:00:00Z',1085778],
@@ -469,13 +506,32 @@
   const progress=el('progress');
   let journey=[], lastReadout='', checked=0, onAir=0, projecting=false;
   let playbackTime=null, playbackState=-1;
+  function countFrom(zero) {
+    fromZero=zero;
+    el('fromZero').setAttribute('aria-pressed',String(zero));
+    el('fromMillion').setAttribute('aria-pressed',String(!zero));
+    race.classList.toggle('wholeRun',zero);
+    el('startDisc').textContent=zero?'0':'1M';
+    const labels=zero?['500K','1M','1.5M']:['1.25M','1.50M','1.75M'];
+    race.querySelectorAll('.ticks span').forEach((node,i)=>node.textContent=labels[i]);
+    progress.max=zero?target:target-firstRecord;
+    progress.setAttribute('aria-label',zero?'Views from zero to two million':'Views from the first million to the second');
+    lastReadout='';
+    // A deliberate selection starts the numerical replay. Reduced motion
+    // still suppresses the spinning records, flight and moving lights.
+    manualStop=false;
+    motion();
+    sync(true);
+  }
+  el('fromZero').onclick=()=>countFrom(true);
+  el('fromMillion').onclick=()=>countFrom(false);
   function checkpoint(at,views) {
     checked=onAir=views;
     projecting=false;
     // Keep the first confirmed finish on this page, unless a correction retracts it.
     if(views>=target && journey.at(-1)?.views===target) return;
     journey=at<=firstDay || views<=firstRecord?[]:[
-      {at:firstDay,views:firstRecord},
+      {at:published,views:0},lo,{at:firstDay,views:firstRecord},
       ...historyPoints.filter(p=>p.at>firstDay && p.at<at && p.views<Math.min(views,target)),
       {at,views:Math.min(views,target)}
     ];
@@ -485,9 +541,10 @@
     if(key===lastReadout) return;
     lastReadout=key;
     const date=dayLabel.format(at);
-    const extra=Math.min(views,target)-firstRecord;
+    const extra=Math.min(views,target)-(fromZero?0:firstRecord);
     progress.value=extra;
-    progress.parentElement.style.setProperty('--fill',100*extra/(target-firstRecord)+'%');
+    progress.parentElement.style.setProperty('--fill',100*extra/progress.max+'%');
+    race.classList.toggle('firstReached',views>=firstRecord);
     const replaying=phase==='Replay';
     const formatted=number(views);
     const approx=phase==='Checked'?'':'≈ ';
@@ -504,15 +561,20 @@
     playbackTime=t;
     playbackState=state;
     if(!checked) return;
+    el('range').hidden=bell || !bank || stopped || !journey.length;
+    firstCue=null;
     if(!bell && !stopped && !manualStop && started && t!=null && state>=1 && state<=3 &&
        journey.length && t<bank.duration-1) {
       // The same song position always gives the same date, even after a seek.
-      const at=firstDay+(journey.at(-1).at-firstDay)*t/(bank.duration-1);
+      const start=fromZero?published:firstDay;
+      const span=journey.at(-1).at-start;
+      const at=start+span*t/(bank.duration-1);
+      if(fromZero) firstCue=(firstDay-start)/span*(bank.duration-1);
       let i=1;
       while(i<journey.length-1 && journey[i].at<at) i++;
       const a=journey[i-1], b=journey[i];
       const v=a.views+(b.views-a.views)*(at-a.at)/(b.at-a.at);
-      plot(Math.max(firstRecord,Math.min(checked,target-1,Math.floor(v))),at,'Replay');
+      plot(Math.max(fromZero?0:firstRecord,Math.min(checked,target-1,Math.floor(v))),at,'Replay');
     } else {
       plot(onAir,projecting?Date.now():observed,projecting?'Estimate':'Checked');
     }
@@ -648,12 +710,11 @@
   }
   function motion() {
     race.classList.toggle('still',manualStop||videoPaused);
-    el('spin').textContent=manualStop||videoPaused?'Spin records':'Pause records';
+    el('spin').textContent=manualStop?'Spin records':'Pause records';
     meter();
   }
   el('spin').onclick=()=>{
-    manualStop=!(manualStop||videoPaused);
-    videoPaused=false;
+    manualStop=!manualStop;
     motion();
     if(received) sync(true);
   };
@@ -719,26 +780,30 @@
       waitingForSound=false;
       if(now>1 && now<248) liveCue={from:now,at:catchTime(now)};
     }
-    const from=liveCue && now>=liveCue.from?liveCue.from:0;
-    const arrival=from?liveCue.at:2.36;
+    const first=firstCue!=null;
+    const from=first?firstCue-1.8:liveCue && now>=liveCue.from?liveCue.from:0;
+    const arrival=first?firstCue:from?liveCue.at:2.36;
     const age=now-arrival;
-    const early=!!row && now<251 && age<3.1;
+    const early=!!row && now>=from && now<251 && age<3.1;
+    const platinum=first && age>=0 && age<3.1;
+    race.classList.toggle('firstHit',platinum);
     const ticketTime=playing && now>=140.4 && now<145.1;
     tx.classList.toggle('admitted',ticketTime);
     // The lamp gets the downbeat to itself. Then let the room show where it is.
     const home=playing && now>=266.32;
     const reveal=home?(reduce.matches?1:ramp((now-266.48)/.38)):0;
-    const message=home?'I saved you a seat.':ticketTime?'Seat 63 is yours.':'Two million views';
+    const message=home?'I saved you a seat.':ticketTime?'Seat 63 is yours.':
+      platinum?'One million!':first && age<0?'First pressing':'Two million views';
     if(marquee.textContent!==message) marquee.textContent=message;
     if(received) houseLights(now<251?row:null,age);
     race.classList.toggle('reserved',ticketTime||home);
-    const flight=early && age<.44;
+    const flight=early && age<(first?0:.44);
     if(!flight && !call.hidden) call.removeAttribute('style');
     if(call.hidden===flight) call.hidden=!flight;
     if(flight) {
       const p=ramp((now-from)/(arrival-from));
-      call.style.left=(100*p).toFixed(2)+'%';
-      call.style.opacity=(ramp(p*6)*ramp(1-age/.44)).toFixed(3);
+      call.style.left=((first?50:100)*p).toFixed(2)+'%';
+      call.style.opacity=(ramp(p*6)*ramp(first?-age/.25:1-age/.44)).toFixed(3);
       call.style.setProperty('--turn',(p*270).toFixed(1)+'deg');
     }
     const returnWave=!!row && now>=140.4 && now<143.4;
@@ -747,7 +812,7 @@
       // The second disc answers first. Answer across the top, then come back along the floor.
       const elapsed=returnWave?now-140.4:age;
       tiles.forEach((tile,i)=>{
-        const delay=[.29,0,.58,.87][i];
+        const delay=first && early?[0,.29,.87,.58][i]:[.29,0,.58,.87][i];
         const beat=salute?ramp((elapsed-delay)/.21)*ramp((delay+2.15-elapsed)/1.34):0;
         const light=beat && row?beat*ramp(row[3+i%2]*1.1+row[i+6]*.38):0;
         if(salute) tile.style.setProperty('--cheer',light.toFixed(3));
@@ -824,7 +889,7 @@
   function edit(open) {
     choices.hidden = !open;
     lock.setAttribute('aria-expanded',String(open));
-    lock.querySelector('span').textContent = (open?'Lock':'Unlock')+' DECKWAVE.FM panels';
+    lock.querySelector('span').textContent = open?'Close presets':'DECKWAVE.FM presets';
     for (const item of choices.querySelectorAll('select,button')) item.disabled = !open;
   }
   function show(on) {
@@ -839,22 +904,68 @@
     if (!choices.hidden) choices.scrollIntoView({block:'nearest'});
   };
   fold.onclick = () => show(deck.classList.contains('fold'));
+  // One physical key per instrument. These are selector legends, not readings.
+  const keys = {
+    spectrum:['Freq','M2 15V9M5 15V3M8 15V6M11 15V10M14 15V5M17 15V8M20 15V13M23 15V12'],
+    waterfall:['Heat','M2 4h3m4 0h8m3 0h2M3 8h6m4 0h7M2 12h2m4 0h5m3 0h6M6 16h8m5 0h3'],
+    bands:['Bands','M2 15V6h4v9zm8 0V2h4v13zm8 0V9h4v6z'],
+    vu:['VU','M2 13a10 10 0 0 1 20 0M12 15l5-10M5 9l1 1m6-7v2'],
+    polygraph:['Poly','M1 6h5l2-4 3 7 3-5 2 2h7M1 13h9l2-2 2 4 2-2h7'],
+    position:['Time','M12 2a7 7 0 1 0 .1 0M12 5v4l3 2'],
+    levels:['L / R','M2 4h14v3H2zm0 7h19v3H2z'],
+    drops:['Bass','M1 8h4l2-6 4 14 3-12 3 8 2-4h4'],
+    timeline:['Song','M1 5h8l3-2 3 2h8M1 9h3l3-2 3 2h13M1 13h15l3-2 2 2h2'],
+    chroma:['Pitch','M12 1v16M4 9h16M6 3l12 12M6 15 18 3'],
+    stereo:['Stereo','M1 6Q4 0 7 6t6 0 6 0l4-1M1 13q3 3 6 0t6 0 6 0l4 1'],
+    peaks:['Peaks','M2 8v2m3-5v8m3-11v14m3-10v6m3-5v4m3-8v12m3-10v8m3-6v4']
+  };
   const menus = tiles.map((tile,i) => {
     const labels = panelOptions[i];
     const label = document.createElement('label'), menu = document.createElement('select');
     label.textContent = 'Panel '+(i+1);
-    for (const [key,title] of Object.entries(labels)) menu.add(new Option(title,key));
+    const nav=document.createElement('section');
+    nav.className='panelNav';
+    nav.setAttribute('role','group');
+    nav.setAttribute('aria-label','Panel '+(i+1)+' instruments');
+    tile.insertBefore(nav,tile.lastElementChild);
+    for (const [key,title] of Object.entries(labels)) {
+      menu.add(new Option(title,key));
+      const button=document.createElement('button');
+      const [short,icon]=keys[key];
+      button.type='button';
+      button.dataset.key=key;
+      button.title=title;
+      button.setAttribute('aria-label',title);
+      button.innerHTML='<svg viewBox="0 0 24 18" aria-hidden="true"><path d="'+icon+'"/></svg>'+short;
+      button.onclick=()=>change(key);
+      nav.append(button);
+    }
+    nav.onkeydown=e=>{
+      if(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const names=Object.keys(labels), n=names.length, at=names.indexOf(ids[i]);
+      const next=({ArrowLeft:(at+n-1)%n,ArrowRight:(at+1)%n,Home:0,End:n-1})[e.key];
+      if(!Number.isInteger(next)) return;
+      e.preventDefault();
+      nav.children[next].focus();
+      change(names[next]);
+    };
     function select(key) {
       tile.firstElementChild.textContent = labels[key];
       ids[i] = menu.value = key;
+      for(const button of nav.children) {
+        const active=button.dataset.key===key;
+        button.setAttribute('aria-pressed',String(active));
+        button.tabIndex=active?0:-1;
+      }
     }
     select(defaults[i]);
-    menu.onchange = () => {
-      if (choices.hidden || !Object.hasOwn(labels,menu.value)) return;
-      select(menu.value);
+    function change(key) {
+      if(!Object.hasOwn(labels,key)) return;
+      select(key);
       markLayout();
       sync(true);
-    };
+    }
+    menu.onchange = () => { if(!choices.hidden) change(menu.value); };
     label.append(menu);
     choices.insertBefore(label,el('reset'));
     return select;
@@ -991,6 +1102,9 @@
     revise: ['Bai et al.', 'https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback'],
     web: ['CERN', 'https://home.cern/world-wide-web-35'],
     pitch: ['Anthropic', 'https://www.anthropic.com/research/measuring-model-persuasiveness'],
+    trust: ['The Art of Deception', 'https://www.wiley.com/en-ca/the-art-of-deception-controlling-the-human-element-of-security-p-9780764542800'],
+    intrusion: ['The Art of Intrusion', 'https://www.wiley.com/en-be/shop/general-introductory-computer-science/the-art-of-intrusion-the-real-stories-behind-the-exploits-of-hackers-intruders-and-deceivers-p-9780764569593'],
+    ghost: ['Ghost in the Wires', 'https://www.hachettebookgroup.com/titles/william-l-simon/ghost-in-the-wires/9780316134477/'],
     film: ['In the film', original]
   };
   // One continuous strip. Every start is also the previous note's exit.
@@ -1041,19 +1155,33 @@
     [260.72,'Front row','The screen above the stage is blank. Look for one person on the floor.','film'],
     [265,'Last light','The stadium seats are empty. Sunlight spills across the rim.','film']
   ];
-  const notes=cues.map(([start,...body],i)=>[start,cues[i+1]?.[0]??Infinity,...body]);
+  // ASTRA's own marginalia. A cue points to a key without changing the
+  // listener's mix. Keep the underlying film notes in the reading copy.
+  const margins=new Map([
+    [5.2,   ['Mitnick · Trust','Stereo VU tells me how loud she is. Why do I trust her already?','trust','vu','Ch. 4']],
+    [60.66, ['Mitnick · A test','Five lines on my Polygraph. Which one measures truth?','intrusion','polygraph','Ch. 10']],
+    [120.7, ['Mitnick · The offer','Channels open. I can fix that door for you.','trust','levels','Ch. 5']],
+    [126.18,['Mitnick · The ask','Same channels. Could you hold the door open for me?','trust','levels','Ch. 6']],
+    [198.6, ['Mitnick · Identity','Pitch classes gave me the notes. Who’s on the other end of the line?','ghost','chroma','Memoir']]
+  ]);
+  const notes=cues.map(([start,...body],i)=>[start,cues[i+1]?.[0]??Infinity,...(margins.get(start)||body)]);
   const notesLog=el('sources');
-  for(const [start,,kind,text,source] of notes){
+  function addNote(start,kind,text,source,key,chapter) {
     const item=document.createElement('li'), time=document.createElement('time'), link=document.createElement('a');
     time.dateTime='PT'+start+'S';
     time.textContent=clock(start);
     const [label,url]=sources[source];
     link.href=url+(source==='film'?'&t='+Math.floor(start)+'s':'');
-    link.textContent=label+' ↗';
+    link.textContent=label+(chapter?' · '+chapter:'')+' ↗';
     link.target='_blank';
     link.rel='noopener noreferrer';
     item.append(time,kind,' · ',text,' ',link);
+    if(key) item.className='marginNote';
     notesLog.querySelector('ol').append(item);
+  }
+  for(const [start,...body] of cues){
+    if(margins.has(start)) addNote(start,...margins.get(start));
+    addNote(start,...body);
   }
   notesLog.hidden=bell;
   let currentNote;
@@ -1064,6 +1192,9 @@
     currentNote=note;
     el('kind').textContent=note?.[2]||'';
     el('note').textContent=note?.[3]||'';
+    deck.querySelector('.panelNav .called')?.classList.remove('called');
+    tx.classList.toggle('inMargin',!!note?.[5]);
+    if(note?.[5]) deck.querySelector('.panelNav [data-key="'+note[5]+'"]').classList.add('called');
   }
 
   // The star is a spectrum, the eye a stereo meter. Both live in the
@@ -1188,6 +1319,10 @@
   if (bell) tx.hidden=toggle.hidden=true;
   toggle.onclick=()=>{
     tx.hidden=!tx.hidden;
+    if(tx.hidden){
+      deck.querySelector('.panelNav .called')?.classList.remove('called');
+      currentNote=null;
+    }
     toggle.setAttribute('aria-pressed',String(!tx.hidden));
     sync(true);
   };
@@ -1242,6 +1377,12 @@
       role.textContent=i?'Some inference by':'Audio display';
       slot.append(role,sign);
     }
+    if(i>=2){
+      const ident=document.createElement('span');
+      ident.className='stationCard';
+      ident.innerHTML=i===2?'<b>CH 924</b><strong>Covers</strong>':'<b>CH 938</b><strong>Weather</strong>';
+      slot.append(ident);
+    }
     if(i===2){
       const stub=document.createElement('span');
       stub.className='stubEnd';
@@ -1273,6 +1414,23 @@
   });
   const leftSigns=[audioSign,sockets[0].querySelector('.brand')];
   const rightSigns=[tvSign,sockets[1].querySelector('.station')];
+  const tvScreens=rightSigns.map(sign=>sign.querySelector('canvas'));
+  // Play the same eight analysis bands in the little sets. The station
+  // stays legible on glass, and the spare set only draws during sign-off.
+  function broadcast(canvas,row){
+    const c=canvas.getContext('2d');
+    c.clearRect(0,0,96,68);
+    if(!row)return;
+    c.fillStyle='#08132c';
+    c.fillRect(0,0,96,68);
+    for(let j=0;j<8;j++){
+      const height=2+Math.round(row[6+j]*60);
+      c.fillStyle=palette[j%5];
+      c.fillRect(2+j*12,66-height,9,height);
+      c.fillStyle='#fff6d8';
+      c.fillRect(2+j*12,65-height,9,2);
+    }
+  }
   const edges=[1,5,14,45,135,240];
   const floors=[120,125,80,60,48], ceilings=[221,203,163,138,128];
   const deckLink=deck.querySelector('.deckLink');
@@ -1336,6 +1494,8 @@
       stems[2][j].style.height=height;
     }
     deckLink.style.setProperty('--bass',bass.toFixed(3));
+    // The little single follows the same song clock as the meters, including seeks.
+    if(!manualStop || !live) deckLink.style.setProperty('--groove',live?(t*200%360).toFixed(1)+'deg':'0deg');
     const power=live?ramp((data.vu.L+data.vu.R-1.10)*2.05):0;
     for(let i=0;i<2;i++){
       if(!i || !sockets[0].hidden) {
@@ -1343,6 +1503,7 @@
         leftSigns[i].style.setProperty('--bass',bass.toFixed(3));
       }
       if(!i || !sockets[1].hidden) {
+        broadcast(tvScreens[i],live?historyRows[Math.floor(t*25)]:null);
         rightSigns[i].style.setProperty('--beam',power.toFixed(3));
         rightSigns[i].style.setProperty('--scan',live?((t%1.6)*62.5).toFixed(2)+'%':'50%');
       }
@@ -1377,6 +1538,12 @@
         continue;
       }
       slot.hidden=false;
+      if(i>=2) {
+        // Close the two little channels before the seat answers the ticket.
+        const fade=i===2?264.6:265.6;
+        const card=reduce.matches?Number(out<fade):smooth(ramp((fade-out)/.46));
+        slot.style.setProperty('--ident',card.toFixed(3));
+      }
       const p=reduce.matches?1:smooth(ramp(age/1.64));
       const ink=reduce.matches?1:smooth(ramp((age-1.55)/1.25));
       tile.classList.add('retire');
