@@ -12,6 +12,7 @@
   const runningTime=269.7926530612245;
   const showPosition=()=>Math.max(0,(Date.now()-showAt)/1000);
   let armed=false, pendingCue=null, showTimer, sharedIntro=false, prefaceDue=false;
+  let requestedChapter=null;
   // Only the second completed WAI programme sends a one-use continuation.
   // Reloading, sharing or choosing the guest link directly still cues native Play.
   const follow=bell && ['sound','muted'].includes(params.get('next')) &&
@@ -391,6 +392,7 @@
       Math.abs(now-pendingSeek.from)<1 ? pendingSeek.to : now;
     const to=delta?Math.min(duration,Math.max(0,base+delta)):0;
     pendingSeek={at,from:now,to};
+    if(party)requestedChapter=to;
     player.seekTo(to,true);
     if(!delta) player.playVideo();
     sync(true);
@@ -450,6 +452,7 @@
     armed=false;
     cancelRepeat();
     if(weather.open)backToSong(false);
+    requestedChapter=at==='shared'?showPosition():at;
     if(!player){
       pendingCue=at;
       mount(false);
@@ -464,8 +467,11 @@
     requested=true;
     if(carryMute){player.mute();carryMute=false;}
     frameShow();
-    player.seekTo(to,true);
-    player.playVideo();
+    // Seeking an already playing YouTube video continues playback. Avoid a
+    // competing Play during buffering, and don't seek a fresh start to zero.
+    const playing=player.getPlayerState()===1;
+    if(started || to>=1)player.seekTo(to,true);
+    if(!playing)player.playVideo();
     if(showAt)showStatus();
   }
   function inviteLink(){
@@ -578,11 +584,12 @@
         onAutoplayBlocked({target}){ mutedStart(target); },
         onError(){
           if(stopped) return;
+          const wanted=Math.floor(requestedChapter??lastPlayed);
           unavailable('This video couldn’t play here.');
           // A buffering seek or a reset to zero on error is not a played position.
           const next=document.createElement('a');
-          next.href='https://www.youtube.com/watch?v='+playId+(lastPlayed?'&t='+lastPlayed+'s':'');
-          next.textContent=lastPlayed?'Continue on YouTube at '+clock(lastPlayed)+' ↗':'Watch on YouTube ↗';
+          next.href='https://www.youtube.com/watch?v='+playId+(wanted?'&t='+wanted+'s':'');
+          next.textContent=wanted?'Continue on YouTube at '+clock(wanted)+' ↗':'Watch on YouTube ↗';
           notice.append(' ',next);
         }
       }});
@@ -633,6 +640,22 @@
     climb(null,-1);
     if(bank) signs(null,null,-1);
     notice.textContent = message;
+    if(party){
+      // Keep the native link close to the failed player. No second iframe or
+      // automatic retry. A guest can still open either moment on the original.
+      race.classList.add('noPlayer','still');
+      notice.classList.add('offAir');
+      el('rack').before(notice);
+      const options=document.createElement('span');
+      for(const [name,at] of [['First million',firstHit-4],['Two million',secondHit-12]]){
+        const link=document.createElement('a');
+        link.href='https://www.youtube.com/watch?v='+id+'&t='+Math.floor(at)+'s';
+        link.textContent=name+' ↗';
+        options.append(link);
+      }
+      notice.before(options);
+      options.className='outside';
+    }
   }
   function setLarge(on) {
     deck.classList.toggle('large',on);
@@ -2120,7 +2143,10 @@
       if ([1,2,3].includes(state)) {
         const now=player.getCurrentTime();
         if(Number.isFinite(now)) t=Math.max(0,Math.min(now,bank.duration-.001));
-        if(current===playId && state===1 && t!=null) lastPlayed=Math.floor(t);
+        if(current===playId && state===1 && t!=null){
+          lastPlayed=Math.floor(t);
+          if(requestedChapter!==null && Math.abs(t-requestedChapter)<3)requestedChapter=null;
+        }
       }
 
     } else label='Connecting';
