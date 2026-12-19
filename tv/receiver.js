@@ -95,6 +95,7 @@ const certificates=new Map([
  ['BuoZUM4UUXA',{page:deliaPage,note:'At 2:52, watch the letters on the wall.'}],
  ['SiqugjPkEEs',{page:deliaPage,note:'The android void · Emotion in the environment'}],
  ['LwFjXyjbsyk',{page:'locker/claudia-kira-virtual-sounds.html',category:'AI as wife',alias:'AI wife'}],
+ ['2n2b_j8cyCY',{page:'films.html?q=2n2b_j8cyCY',category:'The Dark Android'}],
  ['VwCxiTVqrqY',{page:'films.html?q=VwCxiTVqrqY',category:'AI girlfriend'}]
 ]);
 function certificate(id){
