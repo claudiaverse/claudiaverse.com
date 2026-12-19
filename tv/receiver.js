@@ -89,6 +89,33 @@ const premium=c=>c.n===133&&c.hint==='@wickedai';
 const stationSeed=c=>c.former??c.n;
 // An embed refusal affects this viewing session. Only reviewed catalogue flags persist.
 const denied=new Set();
+// Editorial recognition belongs to an upload, never an entire artist or title.
+const certificates=new Map([
+ ['BuoZUM4UUXA','Still Running · Lyrics on screen'],
+ ['SiqugjPkEEs','The android void · Emotion in the environment']
+]);
+function certificate(id){
+ const box=el('certification'),reason=certificates.get(id);
+ box.replaceChildren();box.hidden=!reason;
+ if(!reason)return;
+ const a=node('a','✓ Keeper certified');
+ a.href='https://claudia.locker/locker/delia-alesia-dashko-sappy-alien.html#v-'+id;
+ a.target='_blank';a.rel='noopener noreferrer';
+ box.append(a,node('span',reason));
+}
+// Random crosses channels. Random start on the slate stays on this channel.
+// Count an upload once even if the schedule and several stations carry it.
+function randomFilm(){
+ const here=list[idx<0?onAir:idx]?.id;
+ const choices=new Map();
+ for(const c of bank)for(const [i,x] of c.shows.entries()){
+  if(x.id===here||denied.has(x.id))continue;
+  if(!choices.has(x.id)||c===active)choices.set(x.id,{c,i});
+ }
+ if(!choices.size){notice('No other films available right now.');return}
+ const {c,i}=Array.from(choices.values())[Math.floor(Math.random()*choices.size)];
+ manual(()=>{if(c===active)start(i);else selectChannel(c,true,i);reveal()});
+}
 function playableFrom(index,step=1){
  for(let n=0;n<list.length;n++){
   const i=((index+n*step)%list.length+list.length)%list.length;
@@ -126,6 +153,7 @@ function showNow(){
 function paint(i){
  const x=list[i],next=list[playableFrom(i+1)];
  el('name').textContent=x.title;
+ certificate(x.id);
  const maker=makerCredit(x.by),runtime=x.seconds?lengthText(x.seconds):'';
  if(consolePanel)consolePanel.credit(x,maker,runtime);
  else el('maker').textContent=[maker,x.note,runtime].filter(Boolean).join(' · ');
@@ -569,6 +597,7 @@ function selectChannel(c,play=false,i=0){
   }
   const r=node('button','','show'),t=node('span');
   t.append(node('b',x.title),node('small',makerCredit(x.by)));
+   if(certificates.has(x.id))t.append(node('em','✓ Keeper certified','seal'));
   consolePanel?.sign(r,x.by);
   r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
   r.onclick=()=>manual(()=>{start(j);reveal()});
@@ -733,6 +762,7 @@ async function init(){
  el('off').onclick=stop;
  el('back').onclick=()=>manual(()=>start((idx<0?onAir:idx)-1,0,0,-1));
  el('forward').onclick=()=>manual(()=>start((idx<0?onAir:idx)+1));
+ el('random').onclick=randomFilm;
  el('restart').onclick=()=>start(idx<0?onAir:idx);
  setupSpots();
  const n=Number(new URL(location.href).searchParams.get('ch'));

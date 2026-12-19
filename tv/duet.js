@@ -6,6 +6,45 @@ window.StationDuet=(()=>{
  const get=id=>document.getElementById(id);
  const pad=get('transport'),label=get('readout'),canvas=get('vuRail'),listen=get('listen-now');
  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+ const covers=new Set(['1oEPRGE4S7w','ITGpO9ZisXE','3I7EX4MoADI','c4xcABrCkhg']);
+ // A one-octave display of the mix, including vocals. One nibble per
+ // pitch class from C to B per 40 ms, derived from the matching performance.
+ function keyboard(id,signal,refresh){
+   if(!covers.has(id))return;
+   const cabinet=get('cabinet');
+   let keys,strip,notes,ms,last=-1;
+   fetch('keys.json?v=1',{credentials:'omit',signal}).then(r=>r.ok?r.json():null).then(data=>{
+     if(signal.aborted||!data?.[id])return;
+     const [length,text]=data[id],raw=atob(text);
+     if(!Number.isSafeInteger(length)||length<=0||raw.length!==6*Math.ceil(length/40))return;
+     ms=length;notes=raw;refresh();
+   }).catch(()=>{});
+   return (t,duration)=>{
+     if(!keys){
+       strip=cabinet.querySelector('.dw-piano');
+       if(!strip)return;
+       const bed=strip.querySelector('.dw-keys');
+       const alert=document.createElement('b');
+       alert.className='siren';alert.textContent='Red alert';
+       strip.prepend(alert);
+       strip.title='Vendula Subert · Keys follow the strongest pitches in the full mix, including voices.';
+       keys=Array.from({length:12},(_,i)=>{
+         const k=document.createElement('i');
+         k.className=[1,3,6,8,10].includes(i)?'sharp':'white';
+         return k;
+       });
+       bed.replaceChildren(...keys);
+       strip.classList.add('override');
+     }
+     const frame=notes&&Number.isFinite(t)&&Math.abs(duration-ms/1000)<=1.1&&t*1000<ms?Math.floor(t*25):-1;
+     if(frame===last)return;
+     last=frame;
+     keys.forEach((key,n)=>{
+       const v=frame<0?0:(notes.charCodeAt(frame*6+(n>>1))>>(n%2?0:4))&15;
+       key.style.setProperty('--touch',(v/15).toFixed(3));
+     });
+   };
+ }
  let listings,lockers={},current;
  function programme(map){
    listings=map;
@@ -98,6 +137,14 @@ window.StationDuet=(()=>{
  // Editorial mask/answers on the faceplate only. Never blank the video,
  // actual controls, captions or the four independent scope panes.
  function answer(id,t,remaining){
+   if(covers.has(id))return ['red',t<3?'Human input':t<8?'Override':'Keys live'];
+   if(id==='BuoZUM4UUXA'){
+     if(t<2)return ['wait','Reboot'];
+     if(t>=37.6&&t<41.4)return ['back','DEL ▮'];
+     if(t>=153&&t<160)return ['back','DEL▮IA'];
+     if(t>=167&&t<176)return ['last',''];
+     if(t>=176&&t<180)return ['back','Name saved'];
+   }
    if(id==='FOBLP2u5JS8'){
      if(t>=168.45)return ['last','▮'];
      if(t>=131.84&&t<135.6)return ['back','Still here.'];
@@ -118,6 +165,7 @@ window.StationDuet=(()=>{
  function cue(id){
    const abort=new AbortController();
    let bank,player,closed=false,request,timer,last='',shared=false,previous;
+   const piano=keyboard(id,abort.signal,refresh);
    clear('waiting','Tuning');
    function cancel(){cancelAnimationFrame(request);clearTimeout(timer)}
    function update(p){
@@ -134,12 +182,14 @@ window.StationDuet=(()=>{
        mode='idle';line=bank===undefined?'Tuning':'Player clock';
      }else if(calm.matches){mode='calm';line='On air'}
      if(mode){
+       piano?.();
        if(last!==line){clear(mode,line);last=line}
        return;
      }
      const i=Math.min(bank.bytes.length-2,2*Math.floor(p.time*25)),bytes=bank.bytes;
      if(i===last)return;
      last=i;
+     piano?.(p.time,p.duration);
      const lr=bytes.charCodeAt(i);
      // A transient and its short decay are a function of the preceding
      // recording frames, so a seek lands on exactly the same gesture.
@@ -195,6 +245,7 @@ window.StationDuet=(()=>{
      share(){shared=true;cancel();return {update,detached,moving:()=>!!bank&&!calm.matches}},
      update:tick,
      destroy(){
+       piano?.();
        closed=true;cancel();abort.abort();listen.onclick=null;
        document.removeEventListener('visibilitychange',refresh);
        calm.removeEventListener('change',refresh);
