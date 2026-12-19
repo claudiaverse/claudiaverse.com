@@ -21,8 +21,11 @@ const anchor=Date.UTC(2026,11,16,11); // 06:00 Toronto, station clock
 let list=[],run=0,idx=-1,onAir=-1,previousStart=0,player,frame,ready=false,token=0;
 const rows=[];
 let bank,active,star,filter='all',skipTimer,failures=0;
+const byNumber=new Map();
 const mainChannel=()=>active.n===63;
 const premium=c=>c.n===133&&c.hint==='@wickedai';
+// The original number sets each station's colours, texture and break rotation.
+const stationSeed=c=>c.former??c.n;
 // An embed refusal affects this viewing session. Only reviewed catalogue flags persist.
 const denied=new Set();
 function playableFrom(index,step=1){
@@ -196,7 +199,7 @@ function afterFilm(i){
  if(mainChannel())return ({2:'id',5:'coffee',9:'shirt',14:'id',17:'id'})[i+1]||'';
  if(i===0)return 'id';
  if((i+1)%3!==0)return '';
- return ['coffee','shirt','id'][(Math.floor(i/3)+active.n)%3];
+ return ['coffee','shirt','id'][(Math.floor(i/3)+stationSeed(active))%3];
 }
 const totalTime=k=>intermissions[k]?.seconds||0;
 const spotName=k=>intermissions[k]?.title||'';
@@ -370,6 +373,13 @@ const node=(tag,str,cls)=>{
 };
 const count=(n,noun)=>n+' '+noun+(n===1?'':'s');
 const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const channelHint=c=>c.clue?c.hint+' · '+c.clue:c.hint;
+function channelMatch(term){
+ const digits=term.match(/^(?:ch(?:annel)?)?(\d+)$/);
+ const exact=digits&&byNumber.get(Number(digits[1]));
+ if(exact)return c=>c===exact;
+ return c=>!term||normalize('CH '+c.n+' '+c.name+' '+channelHint(c)+(premium(c)?' Half Million Club 500K Premium':'')).includes(term);
+}
 function intro(){
  if(premium(active))return notice('Premium · No station breaks. YouTube may still show ads.');
  notice(mainChannel()?'Start the set from the top, or drop in on the Toronto schedule.':'Pick a film or start the channel. The programme repeats after the last film.');
@@ -386,8 +396,8 @@ const signatures={
  924:['#ffce80','#eb5a42','rings']
 };
 function theme(host,c){
- const h=c.n*137.508%360;
- const [a,b,print]=signatures[c.n]||['hsl('+h+' 85% 75%)','hsl('+(h+65)+' 76% 50%)',['dots','wave','grid','rings','scan','slash','pulse'][c.n%7]];
+ const seed=stationSeed(c),h=seed*137.508%360;
+ const [a,b,print]=signatures[seed]||['hsl('+h+' 85% 75%)','hsl('+(h+65)+' 76% 50%)',['dots','wave','grid','rings','scan','slash','pulse'][seed%7]];
  host.style.setProperty('--station',a);host.style.setProperty('--echo',b);host.dataset.print=print;
 }
 const compactDial=matchMedia('(max-width:1080px)');
@@ -402,10 +412,11 @@ function hideDial(){
 }
 function filterDial(){
  const term=normalize(el('findDial').value),buttons=[...el('presets').children];
+ const matches=channelMatch(term);
  let first,current;
  for(const [i,b] of buttons.entries()){
   const c=bank[i];
-  b.hidden=!!term&&!normalize('CH '+c.n+' '+c.name+' '+c.hint).includes(term);
+  b.hidden=!matches(c);
   b.tabIndex=-1;
   if(b.hidden)continue;
   first??=b;
@@ -518,7 +529,7 @@ function selectChannel(c,play=false,i=0){
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
- s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':c.hint;
+ s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':channelHint(c);
  el('bell-direct').hidden=mainChannel();
  el('single-link').hidden=c.n!==924;
  for(const b of el('presets').children){
@@ -550,7 +561,7 @@ function draw(){
  const container=el('cards');container.replaceChildren();container.scrollTop=0;
  for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
  const groups=bank.filter(c=>filter==='all'||c.kind===filter);
- const matched=groups.filter(c=>!term||normalize(c.name+' '+c.hint+(premium(c)?' Half Million Club 500K Premium':'')).includes(term)||term===String(c.n)||term==='ch'+c.n);
+ const matched=groups.filter(channelMatch(term));
  matched.sort((a,b)=>Number(premium(b))-Number(premium(a)));
  const found=new Map();
  function open(c,i){
@@ -573,7 +584,7 @@ function draw(){
   const a=node('div','','tileTop');
   a.append(node('b','CH '+c.n),node('span',count(c.shows.length,'film')+'   ▶'));
   if(premium(c))b.classList.add('club-tile');
-  b.append(a,node('strong',c.name),node('small',premium(c)?'Premium · Half Million Club':c.hint));
+  b.append(a,node('strong',c.name),node('small',premium(c)?'Premium · Half Million Club':channelHint(c)));
   if(c===active){b.setAttribute('aria-current','true');a.firstElementChild.prepend('✓ ')}
   b.onclick=()=>open(c);container.append(b);
  }
@@ -589,11 +600,11 @@ function draw(){
  if(!matched.length&&!found.size)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
 async function init(){
- const [res,channels]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=film112')]);
+ const [res,channels]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=dial19')]);
  if(!channels.ok)throw Error('Channels unavailable');
  const eligible=x=>!tv.youtubeOnly(x.id)&&x.embeddable!==false;
  // Keep reserved numbers out of tuning, search and direct links until assigned.
- const reserved=new Set([64,65,66,67,68,69]);
+ const reserved=new Set([64,65,66,67,68,69,128]);
  const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(c=>({...c,shows:c.shows.filter(eligible)})).filter(c=>c.shows.length);
  // WAI spells 924 on a telephone. Curate whole performances from the dial
  // without duplicating catalogue rows, shorts or similarly named originals.
@@ -608,8 +619,13 @@ async function init(){
  const data=(await res.json()).filter(eligible);
  consolePanel?.programme(showsById);
  if(!data.length||!data.every(x=>tv.valid(x.id)&&Number.isInteger(x.seconds)&&x.seconds>0))throw Error('invalid schedule');
- bank=[{n:63,kind:'feature',name:'Channel 63',hint:'The house set · Toronto time',shows:data},...lineup];
+ const house={n:63,kind:'feature',name:'Channel 63',hint:'The house set · Toronto time',shows:data};
+ bank=[house,...lineup].sort((a,b)=>a.n-b.n);
  if(!bank.every(c=>c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');
+ // One dial entry per station. Old bookmarks and exact number searches
+ // resolve to the new number without creating extra channels or repeat plays.
+ for(const c of bank)byNumber.set(c.n,c);
+ for(const c of bank)if(c.former!=null&&!byNumber.has(c.former))byNumber.set(c.former,c);
  el('total').textContent=String(bank.length);
  star=bank.find(premium);
  if(star){
@@ -626,11 +642,11 @@ async function init(){
  for(const b of el('tabs').children)b.onclick=()=>{filter=b.dataset.kind;draw()};
  el('lower').onclick=()=>change(-1);el('higher').onclick=()=>change(1);
  el('now').onclick=showNow;
- const bellIndex=bank[0].shows.findIndex(x=>x.id==='s8Fh_LgNX3A');
+ const bellIndex=house.shows.findIndex(x=>x.id==='s8Fh_LgNX3A');
  const playBell=()=>{
   if(bellIndex<0||denied.has('s8Fh_LgNX3A')){window.open('https://youtu.be/s8Fh_LgNX3A','_blank','noopener');return}
   if(!inBreak&&list[idx]?.id==='s8Fh_LgNX3A'){reveal();return}
-  selectChannel(bank[0],true,bellIndex);
+  selectChannel(house,true,bellIndex);
  };
  el('bell-direct').onclick=playBell;
  el('start').onclick=()=>{if(mainChannel())playBell();else start(0);el('guide').scrollTop=0};
@@ -648,7 +664,7 @@ async function init(){
  el('restart').onclick=()=>start(idx<0?onAir:idx);
  setupSpots();
  const n=Number(new URL(location.href).searchParams.get('ch'));
- selectChannel(bank.find(c=>c.n===n)||bank[0]);setInterval(tick,1000);
+ selectChannel(byNumber.get(n)||house);setInterval(tick,1000);
  for(const b of document.querySelectorAll('button:disabled:not(.show)'))b.disabled=false;
 
 }

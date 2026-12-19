@@ -66,7 +66,7 @@ body:has(dialog[open]){overflow:hidden}
 .category .tileTop b{color:var(--red)}.category{background:linear-gradient(135deg,#2b1c29,#1d1926)}
 .tile[aria-current]{border-color:var(--cyan)}.tile:hover,.hit:hover{border-color:var(--ink);background:#29263d}
 .tile strong{font-size:19px;line-height:1.15}.tile small,.hit small{color:var(--dim);line-height:1.35}
-.hit,#cards h3,.empty{grid-column:1/-1}.hit{display:grid;grid-template-columns:63px minmax(0,1fr);gap:3px 10px}.hit small{grid-column:2}.empty{padding:18px 0}
+.hit,#cards h3,.empty{grid-column:1/-1}.hit{display:grid;grid-template-columns:68px minmax(0,1fr);gap:3px 10px}.hit small{grid-column:2}.empty{padding:18px 0}
 @media(max-width:980px){.band{gap:9px}.band button{padding-inline:10px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:710px){.band{flex-wrap:wrap;margin:11px 0;padding-bottom:6px;gap:6px}#presets{order:3;width:100%;gap:3px}#presets button{font-size:13px;padding:8px}.private{display:none}nav{gap:5px 15px}.rail{gap:10px}#guide{overflow-anchor:none}.dirTop{padding:12px 12px 0}#cards{padding-inline:12px}#tabs button{padding:8px 10px;font-size:13px}.tile{padding:12px}.tile strong{font-size:17px}#slate{padding-bottom:50px}#slate small{font-size:10px}.choose{gap:6px}.choose button{padding-inline:8px}}
 @media(max-width:540px){#cards{grid-template-columns:1fr}.tile{gap:4px}#directory{height:94dvh}#close{padding:9px 13px}#presets{scrollbar-width:none}.brand b{font-size:20px}}
@@ -246,9 +246,9 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
 #findDial{width:100%;border:1px solid #474351;background:#0e0d18;color:var(--ink);font:500 14px/1.3 DM,sans-serif;border-radius:7px;padding:10px 11px}
 #findDial::placeholder{color:#b2adbd}
 #presets{display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;align-items:stretch;flex:1 1 auto;order:0;width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-snap-type:none;scrollbar-width:thin;scrollbar-color:#524a64 transparent;padding:0 5px 0 0}
-#presets button{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;flex:none;gap:4px;width:100%;max-width:none;text-align:left;min-height:42px;white-space:normal;padding:8px 6px;border-radius:6px;border:1px solid transparent;background:none;font:650 14px/1.24 DM,sans-serif;scroll-snap-align:none}
+#presets button{display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;flex:none;gap:4px;width:100%;max-width:none;text-align:left;min-height:42px;white-space:normal;padding:8px 6px;border-radius:6px;border:1px solid transparent;background:none;font:650 14px/1.24 DM,sans-serif;scroll-snap-align:none}
 #presets button span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
-#presets button b{font:var(--mono);font-size:11px;letter-spacing:0}
+#presets button b{font:var(--mono);font-size:11px;letter-spacing:0;white-space:nowrap}
 #presets button[aria-pressed=true] b:before{content:none}
 #presets button[aria-pressed=true]{background:color-mix(in srgb,var(--station) 12%,#100e1c);border-color:color-mix(in srgb,var(--station) 47%,#181623);color:var(--ink);box-shadow:inset 3px 0 var(--station)}
 #presets button[aria-pressed=true] b{color:var(--station)}
