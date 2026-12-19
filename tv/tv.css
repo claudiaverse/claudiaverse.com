@@ -457,3 +457,22 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
 #notice{margin:7px 0 11px}
 .spotsBar~.links{margin-top:10px}
 @media(max-width:740px){.screen .links :is(button,a){min-height:41px;display:inline-flex;align-items:center}}
+
+/* The drawer and directory share the same channel order. */
+.dirTools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.dirTools #tabs{margin:0}
+.channelOrder{display:flex;flex:none;padding:3px;gap:3px;border:1px solid #403c50;border-radius:8px;background:#0e0d18}
+.channelOrder button{flex:1;min-width:0;min-height:31px;padding:4px 7px;border:0;border-radius:5px;background:none;color:#c5bfd4;font:700 13px/1.15 DM,sans-serif;white-space:nowrap}
+.channelOrder button:hover{color:var(--ink);background:#272436}
+.channelOrder button[aria-pressed=true]{background:var(--cyan);color:#0d1420}
+.channelOrder button:focus-visible{outline-color:var(--ink);outline-offset:0}
+.dirTools .channelOrder{width:215px}
+.viewPeriod{flex:none;color:var(--dim);font:600 11px/1.25 DM,sans-serif;text-align:center;margin-block:-3px}
+.viewTally{font:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#c1bacf}
+#presets button:has(.viewTally){row-gap:1px;padding-block:6px}
+#presets .viewTally{grid-column:2;line-height:1.25}
+#presets button[aria-pressed=true] .viewTally{color:var(--ink)}
+.tile .viewTally{margin-top:auto;padding-top:3px;color:var(--cyan);font-size:12px}
+@media(max-width:1080px){.channelOrder button{min-height:36px}}
+@media(max-width:555px){.dirTools .channelOrder{width:100%}.dirTools{gap:6px}#results{letter-spacing:.02em}}
+@media(max-height:540px){.dirTools{margin-top:0;gap:5px}.channelOrder button{min-height:27px}#dialPane{gap:5px}}
