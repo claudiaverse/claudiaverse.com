@@ -159,6 +159,15 @@
 #installHelp img{border-radius:18px}
 #installHelp small{display:block;font:700 12px var(--mono);letter-spacing:.08em;color:var(--ice);margin:14px 0 5px}
 #installHelp h2{font:400 clamp(25px,6vw,34px)/1.17 var(--face);text-transform:uppercase;margin:0}
+.guidePicker{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:14px;font-size:14px;color:var(--ice)}
+#guideDevice{flex:1 1 146px;min-width:0;max-width:100%;font:700 16px DM,Arial,sans-serif;background:#192b40;color:#fff5df;border:1px solid #527883;border-radius:8px;padding:8px;min-height:44px}
+@media(max-height:640px){
+  #installHelp{padding:16px}
+  #installHelp img{width:44px;height:44px;border-radius:11px}
+  #installHelp small{margin-top:7px}
+  #installHelp #homeSteps{margin:10px 0}
+  #installHelp #homeSteps li{padding-block:6px;font-size:15px}
+}
 #installHelp p{margin:10px 0}
 #homeSteps{padding:0;list-style:none;counter-reset:step}
 #homeSteps li{padding:9px 0 9px 34px;position:relative;counter-increment:step;border-top:1px solid #354355}

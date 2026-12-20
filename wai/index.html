@@ -18,9 +18,9 @@
 <meta name="theme-color" content="#090d11">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="single.css?v=26prism">
-<link rel="stylesheet" href="party.css?v=31home">
+<link rel="stylesheet" href="party.css?v=32guide">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=31home"></script>
+<script defer src="single.js?v=32guide"></script>
 </head>
 <body>
 <header>
@@ -45,8 +45,14 @@
     <img src="wai-192.png" width="72" height="72" alt="">
     <small>DECKWAVE.FM &nbsp; / &nbsp; WAI</small>
     <h2 id="installTitle">Add to Home Screen</h2>
-    <p>Open the watch party from the WAI icon.</p>
-    <ol id="homeSteps"></ol>
+    <label class="guidePicker">Show steps for
+      <select id="guideDevice" aria-controls="homeSteps">
+        <option value="ios">iPhone or iPad</option>
+        <option value="android">Android</option>
+        <option value="desktop">Computer</option>
+      </select>
+    </label>
+    <ol id="homeSteps" aria-live="polite" aria-atomic="true"></ol>
     <button type="button" id="nativeInstall" hidden>Install WAI</button>
     <p class="listenNote">For screen-off listening, open the song in the YouTube app with Premium.</p>
   </dialog>

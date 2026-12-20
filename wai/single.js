@@ -521,33 +521,46 @@
   function setupInstall(){
     const help=el('installHelp'), native=el('nativeInstall'), buttons=document.querySelectorAll('.saveWai');
     const standalone=matchMedia('(display-mode: standalone)');
+    // Device hints only select the first guide. The browser decides whether
+    // a native prompt is available, and anyone can switch the manual steps.
+    const device=el('guideDevice');
     const ios=/iP(ad|hone|od)/.test(navigator.userAgent) ||
       (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-    const android=/Android/i.test(navigator.userAgent);
-    const mac=/Mac/.test(navigator.platform);
-    const steps=ios ? [
-      'In Safari, tap Share. You may need to open the page menu first.',
-      'Choose Add to Home Screen. If it’s missing, scroll to Edit Actions.',
-      'Turn on Open as Web App if offered, then tap Add.'
-    ] : android ? [
-      'Open this page in Chrome and tap the ⋮ menu.',
-      'Choose Add to Home screen or look under Install and create shortcut.',
-      'Tap Install or Add to confirm.'
-    ] : [
-      'In Chrome or Edge, look for the install icon in the address bar or Install in the browser menu.',
-      mac ? 'In Safari, choose File → Add to Dock.' : 'If your browser doesn’t offer installation, bookmark this page for quick access.'
-    ];
-    for(const step of steps){
-      const li=document.createElement('li');
-      li.textContent=step;
-      el('homeSteps').append(li);
+    device.value=ios ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : 'desktop';
+    const guides={
+      ios:[
+        'Tap Share in the toolbar or page menu.',
+        'Choose Add to Home Screen. If it’s missing, look under Edit Actions.',
+        'Turn on Open as Web App if offered, then tap Add.'
+      ],
+      android:[
+        'Open the browser menu.',
+        'Choose Install or Add to Home screen. You may find it under Install and create shortcut.',
+        'Confirm to add the WAI icon.'
+      ],
+      desktop:[
+        'Look for the install icon in the address bar or open the browser menu.',
+        'Choose Install or Install page as app. On a Mac, you may see File → Add to Dock.',
+        'If installation isn’t available, bookmark the watch party.'
+      ]
+    };
+    function showGuide(){
+      el('installTitle').textContent=device.value==='desktop'?'Install WAI':'Add to Home Screen';
+      el('homeSteps').replaceChildren(...guides[device.value].map(step=>{
+        const li=document.createElement('li');
+        li.textContent=step;
+        return li;
+      }));
     }
-    if(!ios && !android)el('installTitle').textContent='Install WAI';
+    device.addEventListener('change',showGuide);
+    showGuide();
+    if(device.value==='desktop'){
+      for(const button of buttons)button.querySelector('span').textContent='Install WAI';
+    }
     let offer=null, installed=false;
     function update(){
       for(const button of buttons){
         button.hidden=installed || standalone.matches || navigator.standalone===true;
-        if(!ios && !android)button.querySelector('span').textContent='Install WAI';
       }
       native.hidden=!offer;
     }
