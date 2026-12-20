@@ -639,16 +639,52 @@
         link.querySelector('.songAt').textContent=at?clock(at):'';
       }
     }
-    for(const link of links)link.addEventListener('click',()=>{
-      position();
-      cancelRepeat();
-      if(armed || pendingCue!==null)cancelShow();
-      if(weather.open)backToSong(false);
-      clearTimeout(startTimer);
-      if(player && [1,3].includes(player.getPlayerState()))player.pauseVideo();
-    });
+    // A link opens elsewhere. Only refresh the timestamp, never pause the party.
+    for(const link of links)link.addEventListener('click',position);
     // Reuse the display clock. No hidden player or separate audio stream.
     updateListening=position;
+  }
+
+  // Read the published letter in place. Leave the iframe, clock and sound alone.
+  const mail=document.querySelector('.fanmail'), letter=el('fanLetter'), paper=el('letterPaper');
+  if(!bell && letter?.showModal){
+    let loading=false;
+    async function readLetter(){
+      if(loading || paper.querySelector('.letter'))return;
+      loading=true;
+      const status=paper.querySelector('[role=status]');
+      status.textContent='Opening Bell’s letter…';
+      try{
+        const response=await fetch(mail.href,{mode:'same-origin'});
+        if(!response.ok)throw Error('Letter unavailable');
+        // Parse inertly so the signature resolves against the letter's directory.
+        const template=document.createElement('template');
+        template.innerHTML=await response.text();
+        const article=template.content.querySelector('article');
+        const heading=document.createElement('h2');
+        heading.textContent=article.querySelector('h1').textContent;
+        const body=article.querySelector('.letter');
+        body.querySelector('.signature').src=new URL('astra-bell.png',response.url);
+        paper.replaceChildren(article.querySelector('.clip'),heading,article.querySelector('header p'),body);
+      }catch{
+        const retry=document.createElement('button');
+        retry.type='button';
+        retry.textContent='Try again';
+        retry.onclick=readLetter;
+        status.replaceChildren('Couldn’t load the letter. ',retry);
+      }finally{loading=false;}
+    }
+    mail.addEventListener('click',event=>{
+      if(event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+      event.preventDefault();
+      mail.focus({preventScroll:true});
+      letter.showModal();
+      paper.scrollTop=0;
+      readLetter();
+    });
+    letter.addEventListener('click',event=>{
+      if(event.target===letter)letter.close();
+    });
   }
 
   function inviteLink(){
@@ -685,7 +721,7 @@
     if(showAt){
       el('showTime').hidden=false;
       el('joinShow').onclick=()=>{
-        if(showPosition()>=runningTime){location.assign('./');return;}
+        if(showPosition()>=runningTime){window.open('./','_blank','noopener');return;}
         if(armed){cancelShow();return;}
         if(Date.now()>=showAt){goCue('shared');return;}
         if(weather.open)backToSong(false);
@@ -862,7 +898,7 @@
   el('size').hidden = false;
   el('size').onclick = () => setLarge(!deck.classList.contains('large'));
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && deck.classList.contains('large')) setLarge(false);
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]') && deck.classList.contains('large')) setLarge(false);
   });
   const share = el('share');
   if (navigator.clipboard?.writeText) {

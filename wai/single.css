@@ -661,6 +661,27 @@ header{padding:14px 0;gap:16px}
 .fanmail strong{display:block;margin-top:3px;font:normal clamp(22px,4vw,34px)/1.15 Georgia,serif;letter-spacing:-.03em}
 .fanmail span:last-child{margin-left:auto;font-size:25px}
 .wide .fanmail{max-width:94%}
+html:has(#fanLetter[open]){overflow:hidden}
+#fanLetter{color-scheme:light;color:#112f3a;background:#fff7e5;width:min(94vw,690px);max-width:none;max-height:88vh;max-height:88dvh;padding:0;border:0;border-radius:15px 5px 15px 5px;box-shadow:0 20px 80px #0009;overflow:hidden}
+#fanLetter:not([open]){display:none}
+#fanLetter[open]{display:flex;flex-direction:column}
+#fanLetter::backdrop{background:#020b13bd}
+#fanLetter form{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:6px 10px 6px clamp(15px,4vw,32px);color:#a4efe6;background:#103440;font:700 clamp(11px,2vw,13px) var(--mono);text-transform:uppercase;letter-spacing:.05em}
+#fanLetter button{min-height:44px;padding:0 14px;border:none;border-radius:24px;color:#10282d;background:#ffa66e;font:800 15px DM,Arial,sans-serif}
+#fanLetter button:hover{background:#ffc69e}
+#fanLetter button span{font:24px/1 Arial,sans-serif}
+#letterPaper{min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(20px,5vw,48px);font:clamp(18px,2.4vw,21px)/1.53 Georgia,serif}
+#letterPaper:focus-visible,#letterPaper a:focus-visible{outline:3px solid #bd5125;outline-offset:-3px}
+#letterPaper .clip{float:right;width:clamp(48px,14vw,92px);margin:0 0 6px 8px}
+#letterPaper h2{margin:0;font:normal clamp(29px,7vw,55px)/1.06 Georgia,serif;letter-spacing:-.055em}
+#letterPaper a{color:#126660;text-decoration:underline;text-underline-offset:.17em}
+#letterPaper a:hover{color:#af4022}
+#letterPaper>p{padding:10px 0 18px;border-bottom:1px solid #a5b5a2;font:500 15px/1.4 DM,Arial,sans-serif;color:#245560}
+#letterPaper p{margin:0 0 1em;text-wrap:pretty}
+#letterPaper .salute,#letterPaper .close{font-style:italic}
+#letterPaper .close{margin-bottom:0}
+#letterPaper .signature{width:200px;max-width:85%;height:auto;display:block;margin:0 0 22px -4px}
+#letterPaper .ps{padding-top:1em;border-top:1px solid #a5b5a2;margin-bottom:0;font-size:.93em}
 
 /* The speaker carries the star. The operator carries the eye. */
 #transmission .origin,#transmission .return{display:flex;flex-flow:row;align-items:center;justify-content:space-between;gap:6px;padding:5px clamp(7px,1vw,14px)}
