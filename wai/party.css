@@ -144,3 +144,56 @@
   .party #race #marquee{max-width:72%}
   .party #race .record b{font-size:12px}
 }
+
+/* The watch party is installable on its own, independent of the station. */
+.partyTools,#takeAlong,.continueSong{display:flex;align-items:center;gap:6px}
+#bill .partyTools #invite{border-radius:22px 5px 5px 22px}
+#bill .partyTools:has(.saveWai[hidden]) #invite{border-radius:24px}
+.saveWai,#nativeInstall{font:800 15px/1.12 DM,Arial,sans-serif;color:#121421;background:var(--gold);border:0;min-height:44px;padding:6px 16px 6px 9px;border-radius:5px 24px 24px 5px}
+.saveWai img{border-radius:8px}
+.saveWai:hover,#nativeInstall:hover{color:var(--ink);background:#fff2c7}
+#installHelp{background:#101927;color:#fff5df;border:1px solid #527883;border-radius:24px 6px 24px 6px;width:min(410px,94vw);padding:24px;box-shadow:0 16px 60px #000b}
+#installHelp::backdrop{background:#03060bda}
+#installHelp form{position:absolute;top:9px;right:9px}
+#installHelp form button{width:44px;height:44px;border-radius:50%;font-size:23px}
+#installHelp img{border-radius:18px}
+#installHelp small{display:block;font:700 12px var(--mono);letter-spacing:.08em;color:var(--ice);margin:14px 0 5px}
+#installHelp h2{font:400 clamp(25px,6vw,34px)/1.17 var(--face);text-transform:uppercase;margin:0}
+#installHelp p{margin:10px 0}
+#homeSteps{padding:0;list-style:none;counter-reset:step}
+#homeSteps li{padding:9px 0 9px 34px;position:relative;counter-increment:step;border-top:1px solid #354355}
+#homeSteps li:before{content:counter(step);position:absolute;left:0;text-align:center;background:var(--ice);color:#0a141f;border-radius:50%;width:23px;font:800 14px/23px DM,Arial,sans-serif}
+#installHelp .listenNote,#backgroundNote{color:#bed4e4;font-size:14px}
+#installHelp .listenNote{border-top:1px solid #354355;padding-top:14px;margin-bottom:0}
+#backgroundNote{margin:-12px 0 18px}
+#nativeInstall{width:100%;border-radius:22px;padding-inline:12px;margin-bottom:16px}
+.songAt{font:700 13px var(--mono);color:var(--ice)}
+.songAt:empty,#takeAlong{display:none}
+.actions .youtube{flex-wrap:wrap}
+@media(max-width:940px){
+  #bill .pressing{display:none}
+  #bill #invite,.saveWai{padding-inline:11px;font-size:14px}
+}
+@media(max-width:760px){
+  #bill:has(.saveWai:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+  #bill .partyTools{gap:5px}
+  #bill .partyTools button{padding:4px 7px;gap:5px;font-size:clamp(12px,3.4vw,15px);flex:1 0 auto}
+  #bill .saveWai img{width:26px;height:26px}
+  #bill .partyTools #invite{max-width:none}
+  #takeAlong{display:flex;gap:5px;padding:1px 0 6px}
+  .continueSong,#takeAlong .saveWai{min-width:0;min-height:44px;gap:5px;flex:1;font:800 clamp(12px,3.4vw,15px)/1.12 DM,Arial,sans-serif;justify-content:center;padding:4px 7px}
+  #takeAlong .saveWai{color:var(--gold);background:#241e23;border:1px solid #916643}
+  .continueSong{background:#131c2d;border:1px solid #385574;border-radius:22px 5px 5px 22px;flex:1.22}
+  #takeAlong svg{flex-shrink:0}
+  #takeAlong span{text-wrap:balance;text-align:center}
+  .continueSong .songAt{font-size:12px}
+  #takeAlong:has(.saveWai[hidden]) .continueSong{border-radius:22px}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:745px){
+  /* Keep the start button clear of the bottom edge on short phones. */
+  body:has(#installWai:not([hidden])) #weather.intro .cueClock{padding-bottom:clamp(30px,calc(210px - 25svh),72px)}
+}
+@media(max-width:355px){
+  #bill .saveWai img{display:none}
+  #takeAlong .saveWai svg{display:none}
+}

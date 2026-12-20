@@ -11,11 +11,16 @@
 <meta property="og:url" content="https://claudiaverse.com/wai/">
 <link rel="canonical" href="https://claudiaverse.com/wai/">
 <link rel="icon" href="../assets/on-air.svg">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="wai-touch.png">
+<meta name="apple-mobile-web-app-title" content="WAI">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#090d11">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="single.css?v=26prism">
-<link rel="stylesheet" href="party.css?v=29engine">
+<link rel="stylesheet" href="party.css?v=31home">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=30handoff"></script>
+<script defer src="single.js?v=31home"></script>
 </head>
 <body>
 <header>
@@ -30,8 +35,21 @@
       <strong>Working as Intended</strong>
     </div>
     <div class="pressing" hidden><b>0</b><i></i><b>1M</b><i></i><b>2M</b></div>
-    <button id="invite" type="button" aria-haspopup="dialog">Watch together <span>↗</span></button>
+    <div class="partyTools">
+      <button id="invite" type="button" aria-haspopup="dialog">Watch together <span>↗</span></button>
+      <button id="installWai" class="saveWai" type="button" hidden><img src="wai-192.png" width="30" height="30" alt=""><span>Add to Home Screen</span></button>
+    </div>
   </section>
+  <dialog id="installHelp" aria-labelledby="installTitle">
+    <form method="dialog"><button aria-label="Close installation guide" autofocus>×</button></form>
+    <img src="wai-192.png" width="72" height="72" alt="">
+    <small>DECKWAVE.FM &nbsp; / &nbsp; WAI</small>
+    <h2 id="installTitle">Add to Home Screen</h2>
+    <p>Open the watch party from the WAI icon.</p>
+    <ol id="homeSteps"></ol>
+    <button type="button" id="nativeInstall" hidden>Install WAI</button>
+    <p class="listenNote">For screen-off listening, open the song in the YouTube app with Premium.</p>
+  </dialog>
   <dialog id="invitation" aria-labelledby="inviteTitle">
     <form method="dialog"><button aria-label="Close invitation">×</button></form>
     <small>DECKWAVE.FM &nbsp; / &nbsp; Seat 63</small>
@@ -231,6 +249,13 @@
         </button>
       </div>
     </div>
+    <div id="takeAlong" hidden>
+      <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" class="continueSong" aria-describedby="backgroundNote">
+        <svg viewBox="0 0 24 18" width="20" aria-hidden="true"><rect y="1" width="24" height="16" rx="5" fill="#ff5645"/><path d="M10 5.5 16 9 10 12.5Z" fill="white"/></svg>
+        <span>Continue on YouTube</span><b class="songAt"></b>
+      </a>
+      <button type="button" class="saveWai" hidden><svg viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 11h8M12 7v8m-1 4h2"/></svg><span>Add to Home Screen</span></button>
+    </div>
     <section id="replay" hidden aria-label="Between plays">
       <div class="breakDoors">
       <a id="tuneIn" href="https://claudiaverse.tv/">
@@ -320,10 +345,11 @@
     <div><h1>Working as Intended</h1><p><a href="https://www.youtube.com/channel/UCuGsK1xCq4F_tItoW8-CkZQ">Telosapien</a> <span>·</span> <b id="videoEdition">Official Original</b></p></div>
     <div class="actions">
       <a class="covers" href="/tv/?ch=924" aria-label="Covers on Channel 924, Working as Intended"><b>CH 924</b> Covers &#8594;</a>
-      <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" class="youtube"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="0" y="1" width="24" height="16" rx="5" fill="#ff5645"/><path d="M10 5.5 16 9 10 12.5Z" fill="white"/></svg>Watch on YouTube</a>
+      <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" class="youtube"><svg viewBox="0 0 24 18" aria-hidden="true"><rect x="0" y="1" width="24" height="16" rx="5" fill="#ff5645"/><path d="M10 5.5 16 9 10 12.5Z" fill="white"/></svg><span id="youtubeAction">Watch on YouTube</span><b class="songAt"></b></a>
       <button id="share" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 12 4-4M6 9l-2 2a4 4 0 0 0 5 6l3-3M14 11l2-2a4 4 0 0 0-5-6L8 6"/></svg><span aria-live="polite">Copy link</span></button>
     </div>
   </div>
+  <p id="backgroundNote" hidden>For screen-off listening, continue in the YouTube app with Premium.</p>
   <section id="afterParty" aria-label="View history" hidden>
     <div class="sleeveNote"><span>On the record &nbsp; / &nbsp; Telosapien</span><a href="?party=off#deck">Classic player ↗</a></div>
     <p>Congratulations, Telosapien. From the first play to the second platinum record, the applause is yours.</p>

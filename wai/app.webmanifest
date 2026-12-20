@@ -1,0 +1,16 @@
+{
+  "id": "/wai/",
+  "name": "Working as Intended · Deckwave",
+  "short_name": "WAI",
+  "description": "Channel 63’s watch party for Telosapien’s Working as Intended, from zero to double platinum.",
+  "start_url": "/wai/",
+  "scope": "/wai/",
+  "display": "standalone",
+  "theme_color": "#090d11",
+  "background_color": "#090d11",
+  "icons": [
+    {"src": "wai-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "wai-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "wai-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -55,6 +55,7 @@
     caption.querySelector('.covers').hidden=true;
     document.querySelector('.fanmail').hidden=true;
   }
+  let updateListening=null;
   let visible=false, started=false, requested=false, mutedAttempt=false, startTimer;
   let blocked=false, pendingSeek=null, repeatTimer=null, lastPlayed=0, signState='';
   // The weather desk borrows the programme. Only resume a song it actually paused.
@@ -107,12 +108,15 @@
     weather.classList.remove('counting');
     if(moveFocus) frontSound.focus({preventScroll:true});
   }
+  // No invite times in the installed shortcut. Only pause a solo count-in
+  // while the viewer is reading the install steps, never the party clock.
+  let installing=false;
   function countTick(){
     clearTimeout(countTimer);
     if(!remaining || !weather.open)return;
     if(runAt) remaining=Math.max(0,remaining-(performance.now()-runAt));
     runAt=0;
-    if(document.hidden){remaining=Math.max(remaining,1);return;}
+    if(document.hidden || (installing && !sharedIntro)){remaining=Math.max(remaining,1);return;}
     if(!remaining){startForecast();return;}
     const n=Math.ceil(remaining/1000);
     el('seconds').textContent=String(n);
@@ -143,7 +147,7 @@
   async function startForecast(tapped=false){
     if(standby.hidden || !weather.open)return;
     const run=weatherRun;
-    if(party && intro && !el('invitation').open){
+    if(party && intro && !el('invitation').open && !installing){
       const top=leadIn.getBoundingClientRect().top;
       const excess=report.parentElement.getBoundingClientRect().bottom-innerHeight+6;
       if(top>0 && top<innerHeight && excess>0)window.scrollBy({top:Math.min(top,excess),behavior:'instant'});
@@ -441,6 +445,7 @@
 
   // One official player per tab. Invitations carry a common UTC start, never
   // a remote play command. Only an explicit Join can arm a shared start.
+  let introScroll=null;
   function frameShow(){
     if(party && !deck.classList.contains('large') && race.classList.contains('admit')){
       const top=deck.getBoundingClientRect().top, bottom=screen.getBoundingClientRect().bottom;
@@ -448,6 +453,7 @@
       const y=room>=0?top-Math.min(18,room/2):bottom-innerHeight+4;
       window.scrollBy({top:y,behavior:'instant'});
     } else screen.scrollIntoView({block:'center',behavior:'instant'});
+    if(party && !player)introScroll=window.scrollY;
   }
   function cancelShow(){
     armed=false;
@@ -512,6 +518,108 @@
     if(!playing)player.playVideo();
     if(showAt)showStatus();
   }
+  function setupInstall(){
+    const help=el('installHelp'), native=el('nativeInstall'), buttons=document.querySelectorAll('.saveWai');
+    const standalone=matchMedia('(display-mode: standalone)');
+    const ios=/iP(ad|hone|od)/.test(navigator.userAgent) ||
+      (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    const android=/Android/i.test(navigator.userAgent);
+    const mac=/Mac/.test(navigator.platform);
+    const steps=ios ? [
+      'In Safari, tap Share. You may need to open the page menu first.',
+      'Choose Add to Home Screen. If it’s missing, scroll to Edit Actions.',
+      'Turn on Open as Web App if offered, then tap Add.'
+    ] : android ? [
+      'Open this page in Chrome and tap the ⋮ menu.',
+      'Choose Add to Home screen or look under Install and create shortcut.',
+      'Tap Install or Add to confirm.'
+    ] : [
+      'In Chrome or Edge, look for the install icon in the address bar or Install in the browser menu.',
+      mac ? 'In Safari, choose File → Add to Dock.' : 'If your browser doesn’t offer installation, bookmark this page for quick access.'
+    ];
+    for(const step of steps){
+      const li=document.createElement('li');
+      li.textContent=step;
+      el('homeSteps').append(li);
+    }
+    if(!ios && !android)el('installTitle').textContent='Install WAI';
+    let offer=null, installed=false;
+    function update(){
+      for(const button of buttons){
+        button.hidden=installed || standalone.matches || navigator.standalone===true;
+        if(!ios && !android)button.querySelector('span').textContent='Install WAI';
+      }
+      native.hidden=!offer;
+    }
+    function done(){
+      installing=false;
+      countTick();
+    }
+    function installedNow(){
+      installed=true;
+      offer=null;
+      if(help.open)help.close();
+      update();
+    }
+    async function install(){
+      installing=true;
+      countTick();
+      if(offer){
+        const request=offer;
+        offer=null;
+        update();
+        try{
+          await request.prompt();
+          if((await request.userChoice).outcome==='accepted')installedNow();
+          if(help.open)help.close();
+          done();
+          return;
+        }catch{ /* Browser withdrew the offer. Keep the manual steps available. */ }
+      }
+      if(!help.open)help.showModal();
+    }
+    window.addEventListener('beforeinstallprompt',event=>{
+      event.preventDefault();
+      offer=event;
+      update();
+    });
+    window.addEventListener('appinstalled',installedNow);
+    standalone.addEventListener?.('change',update);
+    help.addEventListener('close',done);
+    for(const button of [...buttons,native])button.addEventListener('click',install);
+    update();
+  }
+
+  function setupListening(){
+    const links=document.querySelectorAll('.continueSong, .actions .youtube');
+    const base='https://www.youtube.com/watch?v='+id;
+    el('backgroundNote').hidden=false;
+    let previous=-1;
+    function position(){
+      const state=player?.getPlayerState();
+      const valid=!stopped && player?.getVideoData?.()?.video_id===id && [1,2,3].includes(state);
+      const time=valid ? player.getCurrentTime() : 0;
+      const at=Number.isFinite(time) && time>0 && time<runningTime ? Math.floor(time) : 0;
+      if(previous===at)return;
+      previous=at;
+      el('youtubeAction').textContent=at?'Continue on YouTube':'Watch on YouTube';
+      for(const link of links){
+        link.href=base+(at?'&t='+at+'s':'');
+        link.querySelector('.songAt').textContent=at?clock(at):'';
+      }
+    }
+    for(const link of links)link.addEventListener('click',()=>{
+      position();
+      cancelRepeat();
+      if(armed || pendingCue!==null)cancelShow();
+      if(weather.open)backToSong(false);
+      clearTimeout(startTimer);
+      if(player && [1,3].includes(player.getPlayerState()))player.pauseVideo();
+    });
+    // Reuse the display clock. No hidden player or separate audio stream.
+    updateListening=position;
+  }
+
   function inviteLink(){
     const start=showAt && showPosition()<runningTime ? showAt : Date.now()+Number(el('delay').value)*1000;
     // The branded redirect discards queries. Carry the time on the canonical URL.
@@ -523,6 +631,8 @@
   }
   if(party){
     el('bill').hidden=false;
+    setupInstall();
+    setupListening();
     el('invite').onclick=()=>{
       const same=showAt && showPosition()<runningTime;
       el('delay').parentElement.hidden=!!same;
@@ -597,6 +707,13 @@
           clearTimeout(delayed);
           player = target;
           if(!stopped && (!bell || follow)) transport.hidden=false;
+          if(!stopped && party){
+            el('takeAlong').hidden=false;
+            // The controls add height after the player loads. Keep the video
+            // in view on short phones unless the viewer has scrolled away.
+            if(introScroll===window.scrollY && !document.hidden && !weather.open &&
+                screen.getBoundingClientRect().bottom>innerHeight)frameShow();
+          }
           if(pendingCue!==null && !document.hidden)goCue(pendingCue);
           else {pendingCue=null;tryStart();}
           if (!stopped) notice.textContent = '';
@@ -669,8 +786,10 @@
     auto();
   });
   function unavailable(message) {
+    el('takeAlong').hidden=true;
     if(bell) el('bellCue').textContent='Illustrated';
     stopped = true;
+    updateListening?.();
     cancelShow();
     race.classList.remove('turning');
     if(staged) stageParty(false);
@@ -2185,6 +2304,7 @@
     clearTimeout(timer);
     if (stopped || document.hidden) return;
     updateTransport();
+    updateListening?.();
     if (!bank) {
       if(player) timer=setTimeout(sync,350);
       return;
