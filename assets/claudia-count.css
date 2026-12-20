@@ -1,0 +1,73 @@
+/* The counter is also a disclosure. Its initial reading works without scripts. */
+.cc-roll {--cc-lit:#85f3db;--cc-pen:#ff7153;--cc-ink:#fff2d4;--cc-shadow:#0c151d;
+  --cc-face:Headline,Impact,sans-serif;--cc-type:ui-monospace,Consolas,monospace;
+  container-type:inline-size;margin:clamp(18px,2.4vw,36px) auto 0;color:var(--cc-ink);
+  background:var(--cc-shadow);border:1px solid #446068;border-radius:8px;overflow:hidden;
+  box-shadow:inset 0 1px #ffffff12;text-align:left}
+.cc-roll.cc-wall {--cc-lit:#92ffad;--cc-pen:#ff963e;--cc-shadow:#101b17;--cc-face:var(--stencil);
+  border-radius:0;border-inline:0;border-color:#527661;margin:0}
+.cc-roll summary {display:block;list-style:none;padding:0;cursor:pointer;color:inherit;background:none;border:0}
+.cc-roll summary::-webkit-details-marker,.cc-roll summary::after,.cc-roll summary::before {display:none}
+.cc-roll summary:focus-visible {outline:3px solid var(--cc-lit);outline-offset:-4px}
+.cc-roll .cc-line {display:flex;justify-content:space-between;align-items:center;
+  gap:clamp(16px,2.2cqw,38px);max-width:1370px;margin:auto;padding:20px clamp(16px,2.5cqw,32px)}
+.cc-roll .cc-read {flex:none;display:grid;gap:5px;justify-items:center;min-width:118px;
+  background:repeating-linear-gradient(#ffffff06 0 1px,transparent 1px 4px),#070e10;
+  color:var(--cc-lit);border:1px solid #5b7370;border-radius:5px;box-shadow:inset 0 3px 9px #0008;
+  padding:8px 15px 9px;font:700 10px/1 var(--cc-type);letter-spacing:.17em;text-transform:uppercase}
+.cc-roll .cc-read b {color:inherit;font:800 clamp(30px,3.1cqw,48px)/1 var(--cc-type);
+  letter-spacing:.03em;text-shadow:0 0 18px #8cffe457;font-variant-numeric:tabular-nums}
+.cc-roll .cc-title {flex:1;display:grid;gap:8px}
+.cc-roll .cc-title small {color:var(--cc-lit);font:700 11px/1.25 var(--cc-type);
+  text-transform:uppercase;letter-spacing:.13em;display:flex;align-items:center;gap:10px}
+.cc-roll .cc-title small::before {content:"";width:33px;height:11px;background:repeating-linear-gradient(115deg,var(--cc-lit) 0 3px,transparent 3px 6px)}
+.cc-roll .cc-steps {font:400 clamp(25px,2.65cqw,41px)/1.27 var(--cc-face);text-transform:uppercase;
+  text-wrap:balance;word-spacing:.035em}
+.cc-wall .cc-steps {font-weight:400;letter-spacing:.015em}
+.cc-roll .cc-steps s {position:relative;display:inline-block;color:#a8b7b5;text-decoration:none;font-size:.77em;margin-inline:.06em}
+.cc-roll .cc-steps s::after {content:"";height:.105em;border-radius:2em;position:absolute;inset:48% -6% auto;
+  background:var(--cc-pen);transform:rotate(-18deg);box-shadow:0 1px 1px #0009}
+.cc-roll .cc-steps strong {color:var(--cc-lit);font-weight:inherit;white-space:nowrap}
+.cc-roll .cc-check {flex:none;display:flex;align-items:center;gap:12px;white-space:nowrap;
+  font:700 13px/1.3 var(--cc-type);color:var(--cc-ink)}
+.cc-roll .cc-check::after {content:"+";display:grid;place-items:center;width:29px;height:29px;
+  border:1px solid var(--cc-lit);border-radius:50%;color:var(--cc-lit);font:500 21px/1 var(--cc-type)}
+.cc-roll[open] .cc-check::after {content:"−"}
+.cc-roll summary:hover .cc-check::after {color:var(--cc-shadow);background:var(--cc-lit)}
+.cc-roll .cc-details {max-width:1370px;margin:auto;border-top:1px dashed #65837c;
+  padding:18px clamp(16px,2.5cqw,32px) 21px;display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:22px}
+.cc-roll .cc-details p {margin:0;font:500 15px/1.52 system-ui,sans-serif;color:#e0e8e0;max-width:75ch}
+.cc-roll .cc-details a {text-decoration:underline;color:var(--cc-lit);text-underline-offset:3px}
+.cc-roll .cc-details b {display:block;color:var(--cc-ink);font:800 16px/1.35 var(--cc-type)}
+.cc-roll .cc-details time {display:block;color:#bac9c6;margin-top:6px;font:500 13px/1.4 var(--cc-type)}
+.cc-roll .cc-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cc-roll.cc-burst {--cc-lit:#ffce53;border-color:#ffce53}
+@container (max-width:820px) {
+  .cc-roll .cc-line {display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:10px 17px;padding-block:18px}
+  .cc-roll .cc-read {grid-row:1/3;min-width:95px;padding-inline:11px}
+  .cc-roll .cc-title {gap:5px}
+  .cc-roll .cc-check {gap:8px;font-size:12px}
+  .cc-roll .cc-check::after {height:20px;width:20px;font-size:17px}
+  .cc-roll .cc-details {grid-template-columns:1fr;gap:14px}
+}
+@container (max-width:510px) {
+  .cc-roll .cc-line {grid-template-columns:auto 1fr;gap:14px}
+  .cc-roll .cc-read {grid-row:2;display:flex;min-width:0;gap:7px;padding:7px;font-size:9px}
+  .cc-roll .cc-read b {font-size:21px}
+  .cc-roll .cc-title {grid-row:1;grid-column:1/-1;gap:9px}
+  .cc-roll .cc-steps {font-size:clamp(22px,6.7cqw,30px);line-height:1.36}
+  .cc-roll .cc-check {justify-self:end;font-size:11px;gap:5px}
+  .cc-roll .cc-details p {font-size:14px}
+}
+@container (max-width:355px) {
+  .cc-roll .cc-read {display:grid;gap:3px;padding:6px 10px}
+  .cc-roll .cc-line {gap:11px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .cc-roll summary:hover s::after {animation:cc-strike .21s ease-out both}
+  .cc-roll summary:hover s:nth-child(2)::after {animation-delay:.09s}
+  .cc-roll summary:hover s:nth-child(3)::after {animation-delay:.18s}
+  .cc-roll summary:hover s:nth-child(n+4)::after {animation-delay:.27s}
+  @keyframes cc-strike {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+}
+@media (forced-colors:active) {.cc-roll .cc-steps s {text-decoration:line-through}}
