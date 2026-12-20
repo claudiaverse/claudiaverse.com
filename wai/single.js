@@ -64,8 +64,8 @@
   const leadIn=el('leadIn'), frontSound=el('frontSound');
   const standby=el('standby');
   let countTimer, remaining=0, runAt=0, weatherRun=0;
-  // One choice for the next player only. Skipping before choosing sound
-  // leaves YouTube's own volume and mute settings alone.
+  // Keep the outgoing sound choice until the next player actually plays.
+  // A skip during standby still leaves YouTube's own settings alone.
   let handoffSound=null;
   let intro=!bell && !showAt && !location.hash && params.get('intro')!=='0';
   function setLead(active){
@@ -169,7 +169,7 @@
   function backToSong(resume) {
     const opening=intro;
     // Read the final state even if a native volumechange is still queued.
-    if(opening && (handoffSound!==null || report.muted || !report.volume))rememberSound();
+    if(opening && (handoffSound!==null || report.currentTime>0 || report.muted || !report.volume))rememberSound();
     if(sharedIntro){
       // The invite's song time never moves, even if a guest skips the forecast.
       sharedIntro=false;
@@ -281,8 +281,8 @@
 
   function updateTransport() {
     if(!player || stopped) return;
-    const silent=player.isMuted() || player.getVolume?.()===0;
-    const waiting=blocked && !started;
+    const silent=songSilent();
+    const waiting=blocked && player.getPlayerState()!==1;
     const state=waiting?'Ready':silent?'Muted':'Sound on';
     const action=waiting?'Play with sound':silent?'Turn sound on':'Mute';
     if(sound.dataset.state!==state) {
@@ -347,7 +347,7 @@
            player.getVideoData()?.video_id!==id) return;
         if(!toBell) { jump(0); return; }
         const guest=new URL(el('byName').href);
-        guest.searchParams.set('next',player.isMuted() || player.getVolume?.()===0?'muted':'sound');
+        guest.searchParams.set('next',songSilent()?'muted':'sound');
         location.assign(guest);
         return;
       }
@@ -359,20 +359,37 @@
     tick();
   }
   window.addEventListener('pagehide',cancelRepeat);
+  function songSilent(){
+    return player.isMuted() || player.getVolume?.()===0;
+  }
   function enableSound(){
     player.unMute();
     if(player.getVolume?.()===0) player.setVolume(60);
   }
-  function takeSoundChoice(){
+  function applySoundChoice(){
+    if(handoffSound==='sound')enableSound();
+    if(handoffSound==='muted')player.mute();
+  }
+  function confirmSoundChoice(){
+    // The iframe can restore a different mute state between Ready and Playing.
+    // Correct that first frame once. Later changes belong to the listener.
     const choice=handoffSound;
     handoffSound=null;
-    if(choice==='sound')enableSound();
-    if(choice==='muted')player.mute();
-    return choice;
+    if(choice==='sound' && songSilent())enableSound();
+    if(choice==='muted' && !player.isMuted())player.mute();
   }
-  function mutedStart(target) {
-    if(weather.open)return;
-    if((bell && !follow) || started || stopped || document.hidden || !visible) return;
+  function startBlocked(target) {
+    if(weather.open || stopped || document.hidden || (bell && !follow))return;
+    if(handoffSound==='sound'){
+      // A browser refusal isn't a request for a silent song. Keep the
+      // playhead in place and let the next tap start it with sound.
+      clearTimeout(startTimer);
+      blocked=true;
+      updateTransport();
+      if(visible && !showAt)sound.scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(started || !visible)return;
     if(mutedAttempt) { blocked=true; updateTransport(); return; }
     mutedAttempt=true;
     target.mute();
@@ -383,15 +400,12 @@
     if(weather.open || showAt || pendingCue!==null)return;
     if((bell && !follow) || !player || started || requested || stopped || !visible || document.hidden) return;
     requested=true;
-    const choice=takeSoundChoice();
-    if(choice==='muted')mutedAttempt=true;
+    applySoundChoice();
+    if(handoffSound==='muted')mutedAttempt=true;
     player.playVideo();
     startTimer=setTimeout(()=>{
       if(started || mutedAttempt || ![-1,5].includes(player.getPlayerState()))return;
-      // A slow start isn't a refusal. If the browser really blocks sound,
-      // onAutoplayBlocked still makes the normal muted attempt.
-      if(choice==='sound'){blocked=true;updateTransport();}
-      else mutedStart(player);
+      startBlocked(player);
     },2300);
   }
   function auto() {
@@ -402,9 +416,12 @@
   }
   sound.onclick=()=>{
     if(!player || stopped) return;
-    if(player.isMuted() || player.getVolume?.()===0 || (blocked && !started)) {
+    const needsPlay=(!started || blocked) && player.getPlayerState()!==1;
+    const turnOn=songSilent() || (blocked && needsPlay);
+    if(handoffSound!==null || needsPlay)handoffSound=turnOn?'sound':'muted';
+    if(turnOn){
       enableSound();
-      if(!started && player.getPlayerState()!==1) player.playVideo();
+      if(needsPlay)player.playVideo();
     } else player.mute();
     updateTransport();
   };
@@ -421,6 +438,7 @@
     const to=delta?Math.min(duration,Math.max(0,base+delta)):0;
     pendingSeek={at,from:now,to};
     if(party)requestedChapter=to;
+    if(!delta && player.getPlayerState()===0)handoffSound=songSilent()?'muted':'sound';
     player.seekTo(to,true);
     if(!delta && player.getPlayerState()!==1) player.playVideo();
     sync(true);
@@ -509,7 +527,7 @@
     const to=at==='shared'?showPosition():at;
     pendingSeek=null;
     requested=true;
-    takeSoundChoice();
+    applySoundChoice();
     frameShow();
     // Seeking an already playing YouTube video continues playback. Avoid a
     // competing Play during buffering, and don't seek a fresh start to zero.
@@ -738,6 +756,7 @@
             if(!started && !bell){player.pauseVideo();return;}
             backToSong(false);
           }
+          if(data===1 && !stopped && handoffSound!==null)confirmSoundChoice();
           if(!bell && data===1 && !stopped && player.getVideoData()?.video_id===id) playingWAI=true;
           if(bell && data===1 && !stopped){
             el('bellCue').textContent='Illustrated';
@@ -755,7 +774,7 @@
           if(data===0) repeatAfterEnd();
           else cancelRepeat();
         },
-        onAutoplayBlocked({target}){ mutedStart(target); },
+        onAutoplayBlocked({target}){ startBlocked(target); },
         onError(){
           if(stopped) return;
           const wanted=Math.floor(requestedChapter??lastPlayed);
@@ -783,7 +802,7 @@
   // Direct Bell visits leave the first play to YouTube. Only follow the
   // completed pair in a visible tab, respecting the departing mute state.
   if(follow) {
-    if(params.get('next')==='muted')handoffSound='muted';
+    handoffSound=params.get('next');
     el('bellCue').textContent='Up next · Press Play if needed';
     observer?.observe(screen);
     if(!observer) visible=true;
