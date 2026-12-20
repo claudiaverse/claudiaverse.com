@@ -964,9 +964,9 @@
   el('fromMillion').onclick=()=>countFrom(false);
 
   // The record player is a retrospective, never an input to reading().
-  // The hits are the largest positive low-band changes in the two cue windows
-  // on Telosapien’s 25 Hz meter track (frames 3881 and 6032).
-  const firstHit=155.24, secondHit=241.28;
+  // First bass attack, then the last word before its echoes (25 Hz clock).
+  const firstHit=155.24, secondHit=249.52;
+  const thirdStart=250.32, finalHold=.5;
   const finalNight=utc=>Date.parse('2026-12-18T'+utc+'Z');
   const lastCheck=finalNight('23:03:46');
   const finalReadings=[
@@ -982,7 +982,7 @@
   const timing=[
     [0,published],[firstHit,firstDay],[firstHit+firstHold,firstDay],
     [215,historyPoints.at(-1).at],[229,finalReadings[1].at],
-    [233,finalReadings[2].at],[237,finalReadings[3].at],[secondHit,finalReadings[3].at]
+    [secondHit-6,finalReadings[2].at],[secondHit-4,finalReadings[3].at]
   ];
   const recordPanel=race.querySelector('.readings'), logPanel=el('forecastLog');
   const extras=el('afterParty'), chapters=el('chapters');
@@ -1011,27 +1011,30 @@
   el('zeroCue').onclick=()=>goCue(0);
   el('oneCue').onclick=()=>goCue(firstHit-4);
   el('twoCue').onclick=()=>goCue(secondHit-12);
-  const sections=[
-    ['zeroCue',0,firstHit],['oneCue',firstHit,secondHit],['twoCue',secondHit,266.32]
-  ].map(([key,start,end])=>{
+  const segments=document.querySelectorAll('.pressing i');
+  const sections=['zeroCue','oneCue','twoCue'].map((key,i)=>{
     const button=el(key),fill=document.createElement('span');
     fill.className='fill';
     fill.setAttribute('aria-hidden','true');
     fill.textContent=button.textContent;
     button.append(fill);
-    return {fill,start,end};
+    return {fill,segment:segments[i],start:i*firstRecord};
   });
+  function fillMillions(views){
+    for(const {fill,segment,start} of sections){
+      const fraction=ramp((views-start)/firstRecord);
+      const value=(fraction*100).toFixed(4)+'%';
+      if(fill.style.getPropertyValue('--travel')===value)continue;
+      fill.style.setProperty('--travel',value);
+      segment.style.setProperty('--travel',value);
+    }
+  }
   function partyClock(t,state){
     const pos=!started?0:state===0?bank.duration:t??0;
-    for(const {fill,start,end} of sections){
-      const fraction=reduce.matches?Number(pos>=end):ramp((pos-start)/(end-start));
-      const value=(Math.floor(1000*fraction)/10)+'%';
-      if(fill.style.getPropertyValue('--travel')!==value)fill.style.setProperty('--travel',value);
-    }
     const both=pos>=secondHit;
     race.classList.toggle('turning',state===1 && !manualStop && !reduce.matches);
     race.classList.toggle('both',both);
-    race.classList.toggle('secondHit',both && pos<251);
+    race.classList.toggle('secondHit',both && pos<secondHit+3.6);
     race.classList.toggle('armOne',pos>=firstHit-4 && pos<firstHit);
     race.classList.toggle('armTwo',pos>=secondHit-4 && !both);
     const milestone=pos>=266.32?'I saved you a seat. Front row, seat 63.':
@@ -1039,14 +1042,20 @@
       pos>=firstHit?'First million. The first record turns.':'';
     if(el('celebrate').textContent!==milestone)el('celebrate').textContent=milestone;
     if(both){
-      if(pos<250)plot(2000037,finalNight('23:02:27'),'Checked');
-      else plot(2000040,lastCheck,'Checked');
+      // Preserve both December 18 readings. Only the interval after the
+      // award check is interpolated, never the next million itself.
+      if(pos<thirdStart){plot(2000037,finalNight('23:02:27'),'Checked');return;}
+      const share=ramp((pos-thirdStart)/(bank.duration-finalHold-thirdStart));
+      if(share===0)plot(2000040,lastCheck,'Checked');
+      else if(share===1 || checked===2000040)plot(checked,observed,'Checked');
+      else plot(2000040+Math.floor((checked-2000040)*share),
+                lastCheck+(observed-lastCheck)*share,'Replay');
       return;
     }
     // Hold on the actual sampled value during the last few seconds.
-    if(pos>=237){plot(1999830,finalReadings[3].at,'Checked');return;}
+    if(pos>=secondHit-4){plot(1999830,finalReadings[3].at,'Checked');return;}
     let i=1;
-    while(timing[i][0]<pos)i++;
+    while(i<timing.length-1 && timing[i][0]<pos)i++;
     const [begin,a]=timing[i-1], [end,b]=timing[i];
     const at=a+(b-a)*((pos-begin)/(end-begin));
     let j=1;
@@ -1067,10 +1076,15 @@
     ];
   }
   function plot(views,at,phase) {
-    const night=staged && at>=historyPoints.at(-1).at;
-    const key=phase+views+'/'+Math.floor(at/(night?1000:86400000));
+    const night=staged && at>=historyPoints.at(-1).at && at<=lastCheck;
+    const key=phase+(reduce.matches?'still':'')+views+'/'+Math.floor(at/(night?1000:86400000));
     if(key===lastReadout) return;
     lastReadout=key;
+    if(staged){
+      // Reduced motion steps through the milestones and the checked finish.
+      const settled=Math.floor(views/firstRecord)*firstRecord;
+      fillMillions(reduce.matches && phase==='Replay'?settled:views);
+    }
     const date=night?new Date(at).toISOString().slice(11,19)+' UTC':dayLabel.format(at);
     const extra=Math.min(views,target)-(fromZero?0:firstRecord);
     progress.value=extra;
@@ -1089,7 +1103,7 @@
       el('raceDate').dateTime=night?new Date(at).toISOString():new Date(at).toISOString().slice(0,10);
     }
     progress.setAttribute('aria-valuetext',phase+', '+date+', '+(approx?'about ':'')+formatted+' views');
-    race.classList.toggle('rewind',replaying);
+    race.classList.toggle('rewind',replaying && views<target);
   }
   function climb(t=playbackTime,state=playbackState) {
     playbackTime=t;
@@ -1383,7 +1397,8 @@
     const arrival=staged?hit:first?firstCue:from?liveCue.at:2.36;
     const age=now-arrival;
     const hold=first?firstHold:staged?8.7:3.1;
-    const early=!!row && now>=from && now<251 && age<hold;
+    const lightsOut=staged?secondHit+3.6:251;
+    const early=!!row && now>=from && now<lightsOut && age<hold;
     const platinum=first && age>=0 && age<hold;
     race.classList.toggle('firstHit',platinum);
     const ticketTime=playing && now>=140.4 && now<145.1;
@@ -1396,7 +1411,7 @@
       platinum?'One million!':first && age<0?'First pressing':
       platinumLabel || 'Two million views';
     if(marquee.textContent!==message) marquee.textContent=message;
-    if(received) houseLights(now<251?row:null,age,first);
+    if(received) houseLights(now<lightsOut?row:null,age,first);
     race.classList.toggle('reserved',ticketTime||home);
     const flight=early && age<(first?0:.44);
     if(!flight && !call.hidden) call.removeAttribute('style');
@@ -1439,10 +1454,10 @@
     if(t<firstHit+firstHold)return 'One million!';
     if(t<215)return platinumLabel || 'Platinum';
     if(t<229.35)return 'December 18';
-    if(t<233)return 'Bell goes live';
+    if(t<secondHit-6)return 'Bell goes live';
     if(t<secondHit)return '170 to go';
-    if(t<246)return 'Two million!';
-    if(t<251)return 'Double Platinum';
+    if(t<secondHit+2)return 'Two million!';
+    if(t<secondHit+4)return 'Double Platinum';
     return 'Thank you, Telosapien';
   }
 
@@ -1457,7 +1472,7 @@
     const delta=target-row.views;
     el('remaining').textContent=number(hit?row.views:delta);
     el('suffix').textContent=hit?'YouTube views':delta===1?'view to go':'views to go';
-    el('edition').textContent=hit?'Double Platinum':'Road to Double Platinum';
+    el('edition').textContent=staged?'Watch party':hit?'Double Platinum':'Road to Double Platinum';
     checkpoint(at,row.views);
     forecast=hit?null:project(at,row.views);
     markForecasts(forecast && Date.now()<forecast.eta);

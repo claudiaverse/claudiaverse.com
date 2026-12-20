@@ -46,9 +46,11 @@
 #celebrate{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .billing strong,#invitation h2{font:400 clamp(26px,2.65vw,40px)/1.12 var(--face);letter-spacing:.015em;color:#fff4da}
 .pressing{display:flex;flex:1;max-width:45%;gap:8px;align-items:center;font:700 15px/1 var(--mono);color:var(--gold)}
-.pressing b:first-child,.pressing b:nth-of-type(2){color:var(--ice)}
-.pressing i{height:9px;flex:1;background:repeating-linear-gradient(90deg,var(--ice) 0 7px,transparent 7px 10px)}
-.pressing i:last-of-type{background:repeating-linear-gradient(90deg,var(--gold) 0 7px,transparent 7px 10px)}
+.pressing b:first-child,.pressing b:nth-of-type(2){color:#a2ceff}
+.pressing b:nth-of-type(3){color:#8bffda}
+.pressing i{height:9px;flex:1;background:linear-gradient(to right,#a2ceff var(--travel,0%),#324057 0);mask:repeating-linear-gradient(90deg,black 0 7px,transparent 7px 10px)}
+.pressing i:nth-of-type(2){background:linear-gradient(to right,#8bffda var(--travel,0%),#324057 0)}
+.pressing i:last-of-type{background:linear-gradient(to right,var(--gold) var(--travel,0%),#324057 0)}
 #invite,#joinShow,#copyInvite,#enterShow{display:inline-flex;align-items:center;justify-content:center;background:var(--ice);color:#060e1b;border:0;border-radius:6px 24px 24px 6px;font:800 15px/1.14 DM,Arial,sans-serif;min-height:44px;padding:9px 20px}
 #invite span{font-size:20px}
 #invite:hover,#joinShow:hover,#copyInvite:hover,#enterShow:hover{background:#fff4db}
@@ -100,6 +102,11 @@
 #zeroCue{--tone:#a2ceff}
 #oneCue{--tone:#8bffda}
 #twoCue{--tone:#ffd698}
+#chapters #oneCue,#chapters #twoCue{white-space:nowrap}
+#race:not(.firstReached) #zeroCue .fill,#race:not(.both) #oneCue .fill{filter:saturate(.6) brightness(.82)}
+#race.firstReached #zeroCue .fill:after,#race.both #oneCue .fill:after{content:"★";position:absolute;right:3px;top:1px;font:11px/1 Arial,sans-serif;color:#112240}
+#race.secondHit #oneCue{box-shadow:0 0 9px #8bffda91}
+#race.both #twoCue{box-shadow:inset 0 -3px 0 #ffd69866}
 #chapters button .fill{position:absolute;inset:0;display:grid;place-items:center;padding:3px;text-align:center;background:var(--tone);color:#090e21;clip-path:inset(0 calc(100% - var(--travel,0%)) 0 0)}
 #race #chapters #spin{--tone:#ceb9ff;inset:auto;color:#0a1326;background:var(--tone);gap:5px}
 #chapters #spin:before{content:"Ⅱ";font:900 14px/1 var(--mono)}

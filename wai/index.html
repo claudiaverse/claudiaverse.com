@@ -20,9 +20,9 @@
 <meta name="theme-color" content="#090d11">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="single.css?v=34letter">
-<link rel="stylesheet" href="party.css?v=32guide">
+<link rel="stylesheet" href="party.css?v=35encore">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=34letter"></script>
+<script defer src="single.js?v=35encore"></script>
 </head>
 <body>
 <header>
@@ -36,7 +36,7 @@
       <span>Telosapien <i>★</i> <b class="millionLabel">2M </b>Watch party</span>
       <strong>Working as Intended</strong>
     </div>
-    <div class="pressing" hidden><b>0</b><i></i><b>1M</b><i></i><b>2M</b></div>
+    <div class="pressing" hidden aria-hidden="true"><b>0</b><i></i><b>1M</b><i></i><b>2M</b><i></i><b>3M</b></div>
     <div class="partyTools">
       <button id="invite" type="button" aria-haspopup="dialog">Watch together <span>↗</span></button>
       <button id="installWai" class="saveWai" type="button" hidden><img src="wai-192.png" width="30" height="30" alt=""><span>Add to Home Screen</span></button>
@@ -205,8 +205,8 @@
     <div class="record two" aria-hidden="true"><b>2M</b></div>
     <div id="chapters" role="group" aria-label="Watch party highlights" hidden>
       <button type="button" id="zeroCue">From zero</button>
-      <button type="button" id="oneCue" title="Play the approach to the first million">First million</button>
-      <button type="button" id="twoCue" title="Replay the final weather bulletin time and the second million">Two million</button>
+      <button type="button" id="oneCue" title="Play from just before one million">1M → 2M</button>
+      <button type="button" id="twoCue" title="Play the second million and the climb toward three million">2M → 3M</button>
     </div>
     <button id="spin" type="button">Pause records</button>
   </section>
@@ -382,7 +382,7 @@
     <summary>How the records count</summary>
     <p>Earlier guesses replays our December 18 predictions for two million views in the order we made them. Each point pairs a check with the time we thought the record would fall. Drag the line or use the arrow keys to look back. Playback picks up the next guess with the song.</p>
     <p>The line follows <a href="https://www.youtube.com/watch?v=Z6_ENp_fO_Y" target="_blank" rel="noopener noreferrer">Telosapien’s original upload</a>. Cyan marks the first million. The platinum section grows toward the second record. The <a href="./">watch party</a> plays both milestones in one song. The <a href="?party=off#deck">classic player</a> also lets you start at one million.</p>
-    <p>Replay estimates views and UTC dates between snapshots. We start at zero by convention on November 2 and draw a straight line to the earliest count. The ≈ marks an estimate. The party holds the first million for nine seconds, then stretches out the last evening. The second celebration lands on the first reading over the line. The exact crossing time is unknown. The checked total stays separate.</p>
+    <p>Replay estimates views and UTC dates between snapshots. We start at zero by convention on November 2 and draw a straight line to the earliest count. The ≈ marks an estimate. The party holds the first million for nine seconds, then stretches out the last evening. Claudia’s last word brings up the first reading over two million. The outro replays the climb to the latest checked count. The third bar shows how much of the next million the video has earned. The exact crossing time is unknown. The checked total stays separate.</p>
     <p>We estimated the first crossing between <a href="https://www.aimusicpreneur.com/ai-music-news/claudia-open-ai-pop-singer-anabology-fan-music-videos-2026/" target="_blank" rel="noopener noreferrer">900,195 on November 27</a> and <a href="https://petunia-and-i.co.uk/blog/lyric-led-ai-songs-working-as-intended-meomuru" target="_blank" rel="noopener noreferrer">1,085,778 on November 30</a>. December readings include the Channel 63 archive and <a href="https://attention.gallery/" target="_blank" rel="noopener noreferrer">attention.gallery</a>. Only a confirmed YouTube count lights the second disc.</p>
   </details>
   <details id="log" hidden>
