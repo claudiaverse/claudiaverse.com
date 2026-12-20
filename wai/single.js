@@ -63,7 +63,9 @@
   const leadIn=el('leadIn'), frontSound=el('frontSound');
   const standby=el('standby');
   let countTimer, remaining=0, runAt=0, weatherRun=0;
-  let carryMute=false;
+  // One choice for the next player only. Skipping before choosing sound
+  // leaves YouTube's own volume and mute settings alone.
+  let handoffSound=null;
   let intro=!bell && !showAt && !location.hash && params.get('intro')!=='0';
   function setLead(active){
     leadIn.hidden=!weather.open;
@@ -82,10 +84,16 @@
     frontSound.classList.toggle('audible',action==='Mute');
   }
   for(const name of ['playing','pause','volumechange','ended']) report.addEventListener(name,leadLabel);
+  function rememberSound(){
+    if(intro && weather.open && standby.hidden)
+      handoffSound=report.muted || !report.volume ? 'muted' : 'sound';
+  }
+  report.addEventListener('volumechange',rememberSound);
   el('frontSkip').onclick=()=>backToSong(true);
   frontSound.onclick=()=>{
     report.muted=!(report.paused || report.muted || !report.volume);
     if(!report.volume)report.volume=1;
+    rememberSound();
     if(report.paused)report.play().catch(leadLabel);
     leadLabel();
   };
@@ -118,6 +126,7 @@
     if(!preface && (armed || pendingCue!==null))cancelShow();
     weather.open=true;
     setLead(intro);
+    if(intro)handoffSound=null;
     ++weatherRun;
     report.pause();
     report.currentTime=0;
@@ -141,6 +150,7 @@
     }
     stopCount();
     if(tapped && !report.volume)report.volume=1;
+    if(tapped)rememberSound();
     leadLabel();
     try { await report.play(); }
     catch(err) {
@@ -154,11 +164,11 @@
 
   function backToSong(resume) {
     const opening=intro;
+    // Read the final state even if a native volumechange is still queued.
+    if(opening && (handoffSound!==null || report.muted || !report.volume))rememberSound();
     if(sharedIntro){
       // The invite's song time never moves, even if a guest skips the forecast.
       sharedIntro=false;
-      carryMute=report.muted || !report.volume;
-      intro=false;
       if(resume)el('showTime').scrollIntoView({block:'nearest'});
     }
     intro=false;
@@ -174,7 +184,6 @@
     if(restoreFocus) summary.focus({preventScroll:true});
     if(opening && resume && !showAt) {
       frameShow();
-      carryMute=report.muted || !report.volume;
       if(!observer)visible=true;
       auto();
     } else if(go && player && !stopped) {
@@ -346,6 +355,17 @@
     tick();
   }
   window.addEventListener('pagehide',cancelRepeat);
+  function enableSound(){
+    player.unMute();
+    if(player.getVolume?.()===0) player.setVolume(60);
+  }
+  function takeSoundChoice(){
+    const choice=handoffSound;
+    handoffSound=null;
+    if(choice==='sound')enableSound();
+    if(choice==='muted')player.mute();
+    return choice;
+  }
   function mutedStart(target) {
     if(weather.open)return;
     if((bell && !follow) || started || stopped || document.hidden || !visible) return;
@@ -359,10 +379,15 @@
     if(weather.open || showAt || pendingCue!==null)return;
     if((bell && !follow) || !player || started || requested || stopped || !visible || document.hidden) return;
     requested=true;
-    if(carryMute){carryMute=false;mutedStart(player);return;}
+    const choice=takeSoundChoice();
+    if(choice==='muted')mutedAttempt=true;
     player.playVideo();
     startTimer=setTimeout(()=>{
-      if (!started && !mutedAttempt && [-1,5].includes(player.getPlayerState())) mutedStart(player);
+      if(started || mutedAttempt || ![-1,5].includes(player.getPlayerState()))return;
+      // A slow start isn't a refusal. If the browser really blocks sound,
+      // onAutoplayBlocked still makes the normal muted attempt.
+      if(choice==='sound'){blocked=true;updateTransport();}
+      else mutedStart(player);
     },2300);
   }
   function auto() {
@@ -374,8 +399,7 @@
   sound.onclick=()=>{
     if(!player || stopped) return;
     if(player.isMuted() || player.getVolume?.()===0 || (blocked && !started)) {
-      player.unMute();
-      if(player.getVolume?.()===0) player.setVolume(60);
+      enableSound();
       if(!started && player.getPlayerState()!==1) player.playVideo();
     } else player.mute();
     updateTransport();
@@ -479,7 +503,7 @@
     const to=at==='shared'?showPosition():at;
     pendingSeek=null;
     requested=true;
-    if(carryMute){player.mute();carryMute=false;}
+    takeSoundChoice();
     frameShow();
     // Seeking an already playing YouTube video continues playback. Avoid a
     // competing Play during buffering, and don't seek a fresh start to zero.
@@ -543,8 +567,14 @@
   function mount(manual) {
     if(loaded) return;
     loaded = true;
-    if(manual && weather.open) backToSong(false);
-    requested = manual;
+    if(manual && weather.open){
+      backToSong(false);
+      frameShow();
+      if(!observer)visible=true;
+    }
+    // A direct click can use native autoplay. A handoff sets sound first.
+    const nativeStart=manual && handoffSound===null;
+    requested = nativeStart;
     const frame = document.createElement('iframe');
     frame.title = bell ? 'By Name (Illustrated) by Astra Bell on YouTube' :
       'Working as Intended (Official Original) by Telosapien on YouTube';
@@ -552,7 +582,7 @@
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.src = 'https://www.youtube-nocookie.com/embed/' + playId + '?' + new URLSearchParams({
-      enablejsapi:1, origin:location.origin, rel:0, playsinline:1, autoplay:manual && !bell?1:0
+      enablejsapi:1, origin:location.origin, rel:0, playsinline:1, autoplay:nativeStart && !bell?1:0
     });
     screen.replaceChildren(frame);
     if(manual) frame.focus({preventScroll:true});
@@ -623,7 +653,7 @@
   // Direct Bell visits leave the first play to YouTube. Only follow the
   // completed pair in a visible tab, respecting the departing mute state.
   if(follow) {
-    carryMute=params.get('next')==='muted';
+    if(params.get('next')==='muted')handoffSound='muted';
     el('bellCue').textContent='Up next · Press Play if needed';
     observer?.observe(screen);
     if(!observer) visible=true;
