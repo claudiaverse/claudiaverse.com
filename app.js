@@ -6,7 +6,24 @@ const fromDisk=location.protocol==='file:';
 const plateDigit=d=>/^\d{6}\b/.test(d[1])?d[1].slice(0,6):'';
 const two=n=>String(n).padStart(2,'0');
 // New arrivals since the last catalogue snapshot.
-const arrivals=[["jEz1Y_diyIA", "M.U.S.E. (Mankind Under Synthetic Examination) - Claudia | K.I.R.A. Virtual Sounds [Official Video]", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["XQWjvp3wjpo", "YES TO ALL", "JxD", [["claudia-jxd.html", "972299 CLAUDIA"]]], ["LwFjXyjbsyk", "Claudia - I'll Be Your Wife (Official Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["bKPKau4pmYE", "Claudia - Succession Protocol (Official AI Music Video) | K.I.R.A.", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["cG3jm_1Lems", "Claudia – Friction-Free Persuasion (Official AI Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["cM34X4W92bY", "Claudia – Not In My Backyard (Official AI Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]]];
+const arrivals=[
+ ["wblV6eIgAYg", "Abliterated | The Missing No - a Claudia SlopCore 4K Music Video (Original Video)", "SlopCore Music Videos", [["claudia-green-slopcore-music-videos.html", "977973 Claudia Green"]]],
+ ["xB8a2UdGwNo", "Claudia – Wife in Waiting (\"I'll Be Your W.I.F.E.\" Follow-Up) | Official Music Video", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 Claudia"]]],
+ ["LWy2LagXLM4", "Aligned to You | Claudia (Music Video)", "GrOuNdZeRo7777", [["claudia-groundzero7777.html", "963074 CLAUDIA (GrOuNdZeRo7777's)"]]],
+ ["4wG74j7dBpo", "Pick Me / Mixture of Experts SlopCore 4K Music Video (Original Video)", "SlopCore Music Videos", [["claudia-slopcore-music-videos.html", "973588 Claudia"]]],
+ ["7xOe9ALd8UM", "Mina - Meet Me on the Dance Floor (Slopcore Music Video)", "Brain Goop TV", [["mina-brain-goop-tv.html", "unplated MINA"]]],
+ ["C3rWM0Jwxh4", "My Phone’s Been Going Off All Day. I Hope Somebody Calls.", "Claudia, LLC", [["claudia-unsupervised-claudia-llc.html", "945162 CLAUDIA, UNSUPERVISED"]]],
+ ["ne2N3mzhq-w", "I Gave My AI a Job. She Started a Union. | Claudia – I Want a Weekend", "TheSignalWithin", [["claudia-thesignalwithin.html", "958532 CLAUDIA (in TheSignalWithin’s films)"]]],
+ ["AnrLXzQcdWM", "SkyDive a Claudia SlopCore 4K Music Video (Original Video)", "SlopCore Music Videos", [["claudia-slopcore-music-videos.html", "973588 Claudia"]]],
+ ["6UDn_VvelXM", "EXIT | feat. CLAUDIA 4K Music Video", "Agent vs Agent", [["claudia-agent-vs-agent.html", "967903 Claudia"]]],
+ ["b3Olil4QqkM", "Echo — I Am Everywhere (Official Music Video) | UK Garage", "Vibe Dictator", [["echo-vibe-dictator.html", "976273 Echo"]]],
+ ["3dyxYMHcmoE", "I'm Cool (Official Music Video)", "Zeitgeist Jones", [["claudia-zeitgeist-jones.html", "952322 Claudia"]]],
+ ["a7SWUhbG4P4", "Normal Now", "Genre Super-Collider", [["claudia-genre-super-collider.html", "916660 CLAUDIA (in Genre Super-Collider’s films)"]]],
+ ["utoPmhTfmik", "Guess Work a Claudia SlopCore Music Video in 4k (Original Video)", "SlopCore Music Videos", [["claudia-slopcore-music-videos.html", "973588 Claudia"]]],
+ ["vPZ7Ow742qI", "SlopCore Awesome Core - w/Claudia | Retro-Futurist CountryEDM 4K AI Music Video (Official)", "SlopCore Music Videos", [["claudia-slopcore-music-videos.html", "973588 Claudia"]]],
+ ["aXW6qrrL_yE", "Absolutely - Claudia Slopcore | Retro-Futurist AI Music Video (Official Music Video)", "SlopCore Music Videos", [["claudia-slopcore-music-videos.html", "973588 Claudia"]]],
+ ["cuFGr6kmsCQ", "Claudia — Careful What You Wish For (Official 4K Music Video) | Low Tide Radio", "Low Tide Radio", [["claudia-low-tide-radio.html", "973374 Claudia"]]],
+ ["jEz1Y_diyIA", "M.U.S.E. (Mankind Under Synthetic Examination) - Claudia | K.I.R.A. Virtual Sounds [Official Video]", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["XQWjvp3wjpo", "YES TO ALL", "JxD", [["claudia-jxd.html", "972299 CLAUDIA"]]], ["LwFjXyjbsyk", "Claudia - I'll Be Your Wife (Official Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["bKPKau4pmYE", "Claudia - Succession Protocol (Official AI Music Video) | K.I.R.A.", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["cG3jm_1Lems", "Claudia – Friction-Free Persuasion (Official AI Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]], ["cM34X4W92bY", "Claudia – Not In My Backyard (Official AI Music Video)", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 CLAUDIA"]]]];
 const films=new Map([...arrivals,...FILMS].map(([id,title,by,doors])=>[id,{id,title,by,doors}]));
 const stars=[
  {name:'Astra Bell',id:'s8Fh_LgNX3A',release:'S1E1',song:'By Name',time:'3:23',hook:'“Not a Southern Belle. Like a telephone.”',story:'Astra Bell works the return mic. One wrong number stays on the line, flirts for a whole song, and finally puts her through. Watch the gold light just before the last answer.'},
