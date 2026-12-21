@@ -92,6 +92,12 @@ const denied=new Set();
 // Editorial recognition belongs to an upload, never an entire artist or title.
 const deliaPage='locker/delia-alesia-dashko-sappy-alien.html';
 const certificates=new Map([
+ ['bKPKau4pmYE',{page:'locker/claudia-kira-virtual-sounds.html'}],
+ ['xB8a2UdGwNo',{page:'locker/claudia-kira-virtual-sounds.html',alias:'Wife in Waiting'}],
+ ['GrfRZEa6hZ0',{page:'films.html?q=GrfRZEa6hZ0',alias:'aditazzz'}],
+ ['b3Olil4QqkM',{page:'films.html?q=b3Olil4QqkM'}],
+ ['7xOe9ALd8UM',{page:'locker/mina-brain-goop-tv.html',external:'Mina - Meet Me on the Dance Floor (Slopcore Music Video)',maker:'Brain Goop TV'}],
+ ['tMUW2UDl-40',{page:'locker/mina-brain-goop-tv.html',external:'Mina - Running Hot (Slopcore Music Video)',maker:'Brain Goop TV'}],
  ['3dyxYMHcmoE',{page:'locker/claudia-zeitgeist-jones.html',category:'model-competition',alias:'model competition im cool'}],
  ['BuoZUM4UUXA',{page:deliaPage,note:'At 2:52, watch the letters on the wall.'}],
  ['SiqugjPkEEs',{page:deliaPage,note:'The android void · Emotion in the environment'}],
@@ -101,14 +107,18 @@ const certificates=new Map([
  ['2n2b_j8cyCY',{page:'films.html?q=2n2b_j8cyCY',category:'The Dark Android'}],
  ['VwCxiTVqrqY',{page:'films.html?q=VwCxiTVqrqY',category:'AI girlfriend'}]
 ]);
+function certificateLink(id){
+ const a=node('a','✓ Keeper certified','seal');
+ a.href='https://claudia.locker/'+certificates.get(id).page+'#v-'+id;
+ a.target='_blank';a.rel='noopener noreferrer';
+ return a;
+}
 function certificate(id){
  const box=el('certification'),entry=certificates.get(id);
  box.replaceChildren();box.hidden=!entry;
  if(!entry)return;
- const a=node('a','✓ Keeper certified');
- a.href='https://claudia.locker/'+entry.page+'#v-'+id;
- a.target='_blank';a.rel='noopener noreferrer';
- box.append(a,node('span',entry.category||entry.note));
+ box.append(certificateLink(id));
+ if(entry.category||entry.note)box.append(node('span',entry.category||entry.note));
 }
 // Random crosses channels. Random start on the slate stays on this channel.
 // Count an upload once even if the schedule and several stations carry it.
@@ -702,10 +712,14 @@ function draw(){
   c.shows.forEach((x,i)=>{
     if(denied.has(x.id))return;
     const cert=certificates.get(x.id);
-    if(normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i});
+    if(term===normalize(x.id)||normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified'].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i});
   });
  }
- el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size,'film'):filter==='creator'?'A dedicated channel for every creator with 10 or more videos.':filter==='category'?'Discover creators with fewer than 10 videos, mixed by theme.':'Pick a channel to play. Channel 63 follows Toronto time.';
+ // A direct-only listing is never a tuning target, even on random play.
+ const direct=term&&filter==='all'?[...certificates].filter(([id,entry])=>
+  entry.external&&tv.youtubeOnly(id)&&(normalize(id)===term||
+   normalize(entry.external+' '+entry.maker+' Keeper certified').includes(term))):[];
+ el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size+direct.length,'film'):filter==='creator'?'A dedicated channel for every creator with 10 or more videos.':filter==='category'?'Discover creators with fewer than 10 videos, mixed by theme.':'Pick a channel to play. Channel 63 follows Toronto time.';
  if(!term&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · YouTube views across listed films · '+viewPeriod;
  for(const c of matched){
   const b=node('button','','tile '+c.kind);
@@ -731,13 +745,22 @@ function draw(){
    b.append(node('span','CH '+c.n),node('b',x.title),node('small',makerCredit(x.by)+'  /  '+c.name));
    const category=certificates.get(x.id)?.category;
    if(category)b.querySelector('small').append(' · '+category);
+   if(certificates.has(x.id))b.querySelector('small').append(node('em','✓ Keeper certified','seal'));
    b.onclick=()=>open(c,i);container.append(b);
   }
  }
- if(!matched.length&&!found.size)container.append(node('p','No match here. Try All or a shorter name.','empty'));
+ if(direct.length)container.append(node('h3','Watch on YouTube','group'));
+ for(const [id,entry] of direct){
+  const card=node('div','','hit external-film');
+  const link=node('a',entry.external+' ↗');
+  link.href=tv.source(id);link.target='_blank';link.rel='noopener noreferrer';
+  card.append(node('span','YouTube'),link,node('small',entry.maker),certificateLink(id));
+  container.append(card);
+ }
+ if(!matched.length&&!found.size&&!direct.length)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=cool1'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=seals20'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  const eligible=x=>!tv.youtubeOnly(x.id)&&x.embeddable!==false;
  // Keep reserved numbers out of tuning, search and direct links until assigned.
@@ -820,6 +843,9 @@ async function init(){
  for(const b of document.querySelectorAll('button:disabled:not(.show)'))b.disabled=false;
  positionInFilm();
  if(params.get('random')==='1')randomFilm();
+ else if(params.get('q')==='certified'){
+  browse();el('search').value='certified';draw();
+ }
 
 }
 init().catch(e=>{console.error(e);notice('Guide unavailable. Reload the station or open YouTube above.')});
