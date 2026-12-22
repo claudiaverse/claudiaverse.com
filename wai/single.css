@@ -661,7 +661,17 @@ header{padding:14px 0;gap:16px}
 .fanmail strong{display:block;margin-top:3px;font:normal clamp(22px,4vw,34px)/1.15 Georgia,serif;letter-spacing:-.03em}
 .fanmail span:last-child{margin-left:auto;font-size:25px}
 .wide .fanmail{max-width:94%}
-html:has(#fanLetter[open]){overflow:hidden}
+html:has(#fanLetter[open],#deckNotes[open]){overflow:hidden}
+#deckNotes{width:min(94vw,760px);max-width:none;max-height:88vh;max-height:88dvh;padding:0;border:1px solid #446472;border-radius:14px;background:#0c171f;color:#f4ecd9;box-shadow:0 20px 80px #0009;overflow:hidden}
+#deckNotes[open]{display:flex;flex-direction:column}
+#deckNotes::backdrop{background:#020b13bd}
+#deckNotes form{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:8px 12px 8px 20px;background:#103440;color:var(--ice);font:700 14px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+#deckNotes button{min-height:44px;padding:0 16px;border:0;border-radius:24px;background:var(--gold);color:#10282d;font:800 15px DM,Arial,sans-serif}
+#deckNotes button:hover{background:#ffe2b8}
+#notesBody{min-height:0;display:flex;flex-direction:column}
+#notesBody pre{margin:0;padding:clamp(16px,4vw,30px);overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--mono);outline-offset:-4px}
+#notesBody [role=status]{padding:20px;margin:0}
+#notesBody button{align-self:flex-start;margin:0 20px 20px}
 #fanLetter{color-scheme:light;color:#112f3a;background:#fff7e5;width:min(94vw,690px);max-width:none;max-height:88vh;max-height:88dvh;padding:0;border:0;border-radius:15px 5px 15px 5px;box-shadow:0 20px 80px #0009;overflow:hidden}
 #fanLetter:not([open]){display:none}
 #fanLetter[open]{display:flex;flex-direction:column}

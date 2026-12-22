@@ -649,6 +649,45 @@
     updateListening=position;
   }
 
+  // A foreground tab can suspend mobile playback. Read both notices in this page.
+  const notesDialog=el('deckNotes');
+  if(notesDialog?.showModal){
+    const body=el('notesBody'), title=el('notesTitle');
+    for(const link of document.querySelectorAll('footer a[aria-controls="deckNotes"]')){
+      async function readNotice(){
+        // Give each request its own container so a late reply cannot replace the next notice.
+        const status=document.createElement('p');
+        status.setAttribute('role','status');
+        status.textContent='Loading…';
+        body.replaceChildren(status);
+        try{
+          const response=await fetch(link.href,{mode:'same-origin'});
+          if(!response.ok || !response.headers.get('content-type')?.startsWith('text/plain'))throw Error('Missing notice');
+          const text=document.createElement('pre');
+          text.tabIndex=0;
+          text.textContent=await response.text();
+          status.replaceWith(text);
+        }catch{
+          status.textContent='Couldn’t load this document.';
+          const retry=document.createElement('button');
+          retry.type='button';
+          retry.textContent='Try again';
+          retry.onclick=readNotice;
+          status.after(retry);
+        }
+      }
+      link.addEventListener('click',event=>{
+        if(event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+        event.preventDefault();
+        link.focus({preventScroll:true});
+        title.textContent=link.textContent;
+        readNotice();
+        notesDialog.showModal();
+      });
+    }
+    notesDialog.addEventListener('click',event=>{if(event.target===notesDialog)notesDialog.close();});
+  }
+
   // Read the published letter in place. Leave the iframe, clock and sound alone.
   const mail=document.querySelector('.fanmail'), letter=el('fanLetter'), paper=el('letterPaper');
   if(!bell && letter?.showModal){

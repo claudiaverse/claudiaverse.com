@@ -19,10 +19,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#090d11">
 <link rel="preload" href="../assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="single.css?v=37snooze">
+<link rel="stylesheet" href="single.css?v=38credits">
 <link rel="stylesheet" href="party.css?v=35encore">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="single.js?v=37snooze"></script>
+<script defer src="single.js?v=38credits"></script>
 </head>
 <body>
 <header>
@@ -402,5 +402,12 @@
     <ol></ol>
   </details>
 </main>
-<footer><span>Claudia created by <a href="https://claudia.gallery/">anabology</a>.</span><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/wai">Player source</a><span>Console inspired by Michael Okuda’s LCARS.</span><a href="../assets/deckwave/NOTICE.txt">Credits</a><a href="../assets/deckwave/LICENSE.txt">AGPL</a></footer>
+<footer><span>Claudia created by <a href="https://claudia.gallery/">anabology</a>.</span><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/wai">Player source</a><span>Console inspired by Michael Okuda’s LCARS.</span><a href="../assets/deckwave/NOTICE.txt" aria-haspopup="dialog" aria-controls="deckNotes">Credits</a><a href="../assets/deckwave/LICENSE.txt" aria-haspopup="dialog" aria-controls="deckNotes">AGPL</a></footer>
+<dialog id="deckNotes" aria-labelledby="notesTitle">
+  <form method="dialog">
+    <span id="notesTitle">Credits</span>
+    <button autofocus>Close <span aria-hidden="true">×</span></button>
+  </form>
+  <div id="notesBody"></div>
+</dialog>
 </body></html>
