@@ -1151,6 +1151,7 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
  #startBell{font-size:12px}
 }
 #startBell:is(:hover,:focus-visible){background:#fff6cb;outline:3px solid #fff}
+#startBell[aria-disabled="true"]{background:var(--ice);border-color:#ccfffa;color:#062021;box-shadow:0 0 20px #82ebe22e;cursor:default}
 @container (height < 355px){
  .cueBug,.cueEnd{display:none}
  .cueClock{grid-row:1/-1;gap:5px}

@@ -88,7 +88,7 @@
   }
   let countTimer, remaining=0, runAt=0, weatherRun=0;
   // Keep the outgoing sound choice until the next player actually plays.
-  // A skip during standby still leaves YouTube's own settings alone.
+  // A skip without an explicit choice leaves YouTube's own settings alone.
   let handoffSound=null;
   let intro=!bell && !showAt && !location.hash && params.get('intro')!=='0';
   function setLead(active){
@@ -150,13 +150,26 @@
     countTimer=setTimeout(countTick,Math.ceil(remaining-next));
   }
   document.addEventListener('visibilitychange',countTick);
-  el('startBell').onclick=()=>startForecast(true);
+  const startBell=el('startBell');
+  function setSoundReady(ready){
+    startBell.setAttribute('aria-disabled',String(ready));
+    startBell.querySelector('span').textContent=ready?'Sound ready':'Enable sound';
+  }
+  // Only the count-in can start the report. A sound tap must never advance it.
+  startBell.onclick=()=>{
+    if(standby.hidden || !weather.open || startBell.getAttribute('aria-disabled')==='true')return;
+    report.muted=false;
+    if(!report.volume)report.volume=1;
+    if(intro)handoffSound='sound';
+    setSoundReady(true);
+  };
   function openForecast(preface=false){
     if(!preface && (armed || pendingCue!==null))cancelShow();
     weather.open=true;
     setLead(intro);
     if(intro)handoffSound=null;
     ++weatherRun;
+    setSoundReady(false);
     report.pause();
     report.currentTime=0;
     report.muted=false;
@@ -170,7 +183,7 @@
     runAt=0;
     countTick();
   }
-  async function startForecast(tapped=false){
+  async function startForecast(){
     if(standby.hidden || !weather.open)return;
     const run=weatherRun;
     if(party && intro && !el('invitation').open && !installing){
@@ -180,12 +193,13 @@
     }
     stopCount();
     drawReport(true,0);
-    if(tapped && !report.volume)report.volume=1;
-    if(tapped)rememberSound();
     leadLabel();
     try { await report.play(); }
     catch(err) {
       if(run!==weatherRun || !weather.open || err.name!=='NotAllowedError')return;
+      // If delayed sound requires another gesture, hold frame zero for
+      // Play with sound instead of spending the opening silently.
+      if(startBell.getAttribute('aria-disabled')==='true'){leadLabel();return;}
       report.muted=true;
       leadLabel();
       try { await report.play(); } catch { leadLabel(); }
