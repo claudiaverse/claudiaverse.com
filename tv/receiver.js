@@ -855,6 +855,17 @@ async function init(){
   for(const p of c.programmes||[c])for(const x of p.shows)showsById.set(x.id,x);
   for(const x of c.requests)requests.set(x.id,x);
  }
+ // HIT spells 448. Use the verified Claudia shortlist and the existing original-upload playback route.
+ const hits=[["Z6_ENp_fO_Y",2007677],["LHZanKHaiRA",449868],["AoNnbz237E0",302767],["LUjmtJy2v_4",295918],["eTArfoeeUcw",277917],["C3fxudvU-UU",216166],["D-VaEIHanQA",214681],["G7megUHUqFo",208087],["70_xOneZPmc",197901],["y5mkdjG9xtA",182975],["vl1OEbharXY",167708],["e7MHObyR5ZY",158234],["JoWrVO47-Xs",133951],["MDZZG7ZuYAQ",118606],["kkwXVExCjg4",110671],["CxhFcC1bMRc",106765],["iTlr3H70dkI",101484]]
+  .map(([id,recorded],rank)=>{
+   const latest=snapshot?.views?.[id];
+   return {show:showsById.get(id),views:Number.isSafeInteger(latest)&&latest>=0?latest:recorded,rank};
+  }).filter(({show,views})=>show&&inRotation(show)&&views>=100000)
+  .sort((a,b)=>b.views-a.views||a.rank-b.rank).map(({show})=>show);
+ if(hits.length&&!lineup.some(c=>c.n===448||c.former===448)){
+  lineup.push({n:448,kind:'category',name:'Greatest Hits',
+   hint:'Dial HIT · Claudia originals with 100,000+ lifetime YouTube views',shows:hits});
+ }
  // LUV on a phone keypad. Keep the original rows and each film’s eligibility.
  const luv=[
   'VwCxiTVqrqY','LwFjXyjbsyk','khEoMchxiGI','JYD3fRPdOUI','TtkxQV1a0h0',
