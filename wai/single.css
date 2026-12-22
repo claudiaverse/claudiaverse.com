@@ -1080,7 +1080,7 @@ header.quiet .mark,header.quiet .tvWord i{filter:saturate(.32)}
 #weather.intro .weatherCopy,#weather.intro .wireLead :is(.beforeFront,.afterFront){display:none!important}
 #weather.intro .airButton,#weather.intro #frontBack{display:none}
 #weather.intro #wireBands{display:none}
-#weather.intro summary .wireLead:after{content:'Astra Bell · 0:15';display:block;margin-top:4px;color:#9ff5ea;font:700 13px/1.2 var(--mono)}
+#weather.intro summary .wireLead:after{content:'Astra Bell · 0:35';display:block;margin-top:4px;color:#9ff5ea;font:700 13px/1.2 var(--mono)}
 @media(max-height:600px) and (orientation:landscape){
   #weather.intro summary{display:none}
   body:has(#weather.intro) header{display:none}

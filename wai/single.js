@@ -59,6 +59,10 @@
   let visible=false, started=false, requested=false, mutedAttempt=false, startTimer;
   let blocked=false, pendingSeek=null, repeatTimer=null, lastPlayed=0, signState='';
   // The weather desk borrows the programme. Only resume a song it actually paused.
+  // The side panels sample the report at 25 Hz, independent of the video frame rate.
+  const reportTicks=883, reportHz=25, standbyMs=3000;
+  const reportWindow=standbyMs+reportTicks*1000/reportHz;
+  const reportLead=Math.ceil(reportWindow/1000+1)*1000; // Allow a full timer tick before the window closes.
   const report=el('frontMovie'), weather=el('weather'), summary=weather.querySelector('summary');
   let fromMusic=false, frontData=null, drawing=0, lastTick=-1;
   const leadIn=el('leadIn'), frontSound=el('frontSound');
@@ -140,7 +144,7 @@
     leadLabel();
     weather.classList.add('counting');
     standby.hidden=false;
-    remaining=3000;
+    remaining=standbyMs;
     runAt=0;
     countTick();
   }
@@ -204,8 +208,8 @@
     }
     if(!frontData && !report.dataset.tried && window.DWMETERS) {
       report.dataset.tried='1';
-      fetch('front-03.bin').then(r=>r.ok?r.arrayBuffer():null).then(bytes=>{
-        if(bytes?.byteLength===375*1536){frontData=new Uint8Array(bytes); drawReport(true);}
+      fetch('front-37.bin').then(r=>r.ok?r.arrayBuffer():null).then(bytes=>{
+        if(bytes?.byteLength===reportTicks*1536){frontData=new Uint8Array(bytes); drawReport(true);}
       }).catch(()=>{});
     }
   }
@@ -222,7 +226,7 @@
   report.addEventListener('ended',()=>{ if(intro || fromMusic) backToSong(true); });
   window.addEventListener('pagehide',()=>{if(weather.open)backToSong(false);});
   function drawReport(force=false) {
-    const n=Math.min(374,Math.floor(report.currentTime*25));
+    const n=Math.min(reportTicks-1,Math.floor(report.currentTime*reportHz));
     if(!force && lastTick===n) return;
     lastTick=n;
     el('frontTime').textContent=clock(report.currentTime);
@@ -498,15 +502,15 @@
     if(stopped){label.disabled=true;return;}
     if(over)return;
     if(armed && left<=0 && !document.hidden){goCue('shared');return;}
-    if(armed && prefaceDue && left<=19000 && left>0 && !document.hidden){
+    if(armed && prefaceDue && left<=reportLead && left>0 && !document.hidden){
       prefaceDue=false;
-      if(left>=18000 && !weather.open && !el('invitation').open){
+      if(left>=reportWindow && !weather.open && !el('invitation').open){
         sharedIntro=intro=true;
         openForecast(true);
         leadIn.scrollIntoView({block:'nearest'});
       }
     }
-    const next=armed && prefaceDue && left>19000?left-19000:left;
+    const next=armed && prefaceDue && left>reportLead?left-reportLead:left;
     showTimer=setTimeout(showStatus,next>0?Math.min(next,1000):1000);
   }
   function goCue(at){
@@ -727,7 +731,7 @@
         if(weather.open)backToSong(false);
         if(player && [1,3].includes(player.getPlayerState()))player.pauseVideo();
         cancelRepeat();
-        prefaceDue=showAt-Date.now()>=18000;
+        prefaceDue=showAt-Date.now()>=reportWindow;
         armed=true;
         mount(false);
         showStatus();
