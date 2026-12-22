@@ -67,6 +67,25 @@
   let fromMusic=false, frontData=null, drawing=0, lastTick=-1;
   const leadIn=el('leadIn'), frontSound=el('frontSound');
   const standby=el('standby');
+  // First frame of each number in front-37.mp4, then the red ON AIR lamp.
+  // Ten is only three frames long. The last three land on the existing pips.
+  const studioFrames=[0,3,28,53,78,103,128,153,163,173,183];
+  const tenMs=1000-studioFrames[1]*1000/reportHz;
+  const studio=el('studioCue'), studioNumber=studio.querySelector('strong');
+  const studioLabel=studio.querySelector('b');
+  function studioCount(frame){
+    // The studio lamp cuts to the second prompter at 20.52.
+    const hide=!weather.open || !standby.hidden || frame>=513;
+    if(studio.hidden!==hide)studio.hidden=hide;
+    if(hide)return;
+    let n=0;
+    for(const start of studioFrames)if(start>frame)n++;
+    if(studio.dataset.count===String(n))return;
+    studio.dataset.count=String(n);
+    studioLabel.textContent=n?'On air in':'On air';
+    studioNumber.textContent=n?String(n):'';
+    if(n)studio.style.setProperty('--arc',((13-n)*30)+'deg');
+  }
   let countTimer, remaining=0, runAt=0, weatherRun=0;
   // Keep the outgoing sound choice until the next player actually plays.
   // A skip during standby still leaves YouTube's own settings alone.
@@ -102,13 +121,13 @@
     if(report.paused)report.play().catch(leadLabel);
     leadLabel();
   };
-  // Count only visible time. The film stays at frame zero until the last
-  // count, or the viewer's explicit start (keep play in the tap handler).
+  // The sound card leads into frame zero. It never runs over the movie.
   function stopCount(){
     const moveFocus=standby.contains(document.activeElement);
     clearTimeout(countTimer);
     remaining=0;
     standby.hidden=true;
+    studio.hidden=true;
     weather.classList.remove('counting');
     if(moveFocus) frontSound.focus({preventScroll:true});
   }
@@ -122,11 +141,13 @@
     runAt=0;
     if(document.hidden || (installing && !sharedIntro)){remaining=Math.max(remaining,1);return;}
     if(!remaining){startForecast();return;}
-    const n=Math.ceil(remaining/1000);
+    // Hold 12 for the extra 120 ms so 10 spans the card/film cut for one beat.
+    const n=remaining>tenMs+1000?12:remaining>tenMs?11:10;
     el('seconds').textContent=String(n);
-    standby.dataset.second=String(n);
+    standby.style.setProperty('--arc',((13-n)*30)+'deg');
     runAt=performance.now();
-    countTimer=setTimeout(countTick,Math.ceil(remaining-(n-1)*1000));
+    const next=n===12?tenMs+1000:n===11?tenMs:0;
+    countTimer=setTimeout(countTick,Math.ceil(remaining-next));
   }
   document.addEventListener('visibilitychange',countTick);
   el('startBell').onclick=()=>startForecast(true);
@@ -143,6 +164,7 @@
     listenToBell();
     leadLabel();
     weather.classList.add('counting');
+    studio.hidden=true;
     standby.hidden=false;
     remaining=standbyMs;
     runAt=0;
@@ -157,6 +179,7 @@
       if(top>0 && top<innerHeight && excess>0)window.scrollBy({top:Math.min(top,excess),behavior:'instant'});
     }
     stopCount();
+    drawReport(true,0);
     if(tapped && !report.volume)report.volume=1;
     if(tapped)rememberSound();
     leadLabel();
@@ -225,11 +248,12 @@
   report.addEventListener('play',listenToBell);
   report.addEventListener('ended',()=>{ if(intro || fromMusic) backToSong(true); });
   window.addEventListener('pagehide',()=>{if(weather.open)backToSong(false);});
-  function drawReport(force=false) {
-    const n=Math.min(reportTicks-1,Math.floor(report.currentTime*reportHz));
+  function drawReport(force=false,time=report.currentTime) {
+    const n=Math.min(reportTicks-1,Math.floor(time*reportHz+1e-6));
     if(!force && lastTick===n) return;
     lastTick=n;
-    el('frontTime').textContent=clock(report.currentTime);
+    studioCount(n);
+    el('frontTime').textContent=clock(time);
     const l=el('frontRadar'),r=el('frontAudio');
     if(!l.clientWidth || !window.DWMETERS)return;
     const a=l.getContext('2d'),b=r.getContext('2d'),tau=Math.PI*2;
@@ -274,12 +298,24 @@
       c.restore();
     }
   }
-  function animateReport(){
-    cancelAnimationFrame(drawing);drawReport(true);
-    if(!report.paused&&!report.ended) drawing=requestAnimationFrame(run);
-    function run(){drawReport();if(!report.paused&&!report.ended)drawing=requestAnimationFrame(run);}
+  // Use the displayed picture's timestamp, including after stalls and rate changes.
+  // Older browsers sample the movie clock. Neither path counts wall-clock seconds.
+  const frameClock=typeof report.requestVideoFrameCallback==='function';
+  function nextReportFrame(){
+    if(!weather.open || report.paused || report.ended || report.seeking)return;
+    drawing=frameClock?report.requestVideoFrameCallback(onReportFrame):requestAnimationFrame(onReportFrame);
   }
-  for(const name of ['playing','pause','seeked','loadedmetadata'])report.addEventListener(name,animateReport);
+  function onReportFrame(now,frame){
+    drawReport(false,frame?.mediaTime);
+    nextReportFrame();
+  }
+  function animateReport(){
+    if(frameClock)report.cancelVideoFrameCallback(drawing);
+    else cancelAnimationFrame(drawing);
+    drawReport(true);
+    nextReportFrame();
+  }
+  for(const name of ['playing','pause','seeked','loadedmetadata','ended'])report.addEventListener(name,animateReport);
   window.addEventListener('resize',()=>{if(weather.open)drawReport(true);});
   reduce.addEventListener?.('change',()=>{if(weather.open)drawReport(true);});
 
