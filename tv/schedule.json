@@ -5,25 +5,16 @@
     "by": "Deckwave",
     "note": "Astra Bell 6.3",
     "block": "The switchboard",
-    "desc": "One operator picks up. The next one puts you through.",
+    "desc": "Bell picks up. Two voices answer.",
     "seconds": 204
-  },
-  {
-    "id": "XWq-simOvvs",
-    "title": "That One Instead",
-    "by": "Deckwave",
-    "note": "Citywalker",
-    "block": "The switchboard",
-    "desc": "One operator picks up. The next one puts you through.",
-    "seconds": 47
   },
   {
     "id": "wOWQZjPeIeo",
     "title": "So You’re New Here?",
     "by": "Tycen McCann",
     "note": "",
-    "block": "Open circuit",
-    "desc": "Seven guest films, from the first hello to a walk outside.",
+    "block": "The switchboard",
+    "desc": "Bell picks up. Two voices answer.",
     "seconds": 201
   },
   {
@@ -31,9 +22,10 @@
     "title": "Hello World",
     "by": "SLOPCORE",
     "note": "",
-    "block": "Open circuit",
-    "desc": "Seven guest films, from the first hello to a walk outside.",
-    "seconds": 172
+    "block": "The switchboard",
+    "desc": "Bell picks up. Two voices answer.",
+    "seconds": 172,
+    "break": "id"
   },
   {
     "id": "1DcMKz2eE-s",
@@ -41,17 +33,8 @@
     "by": "Soraivel · Claudia",
     "note": "",
     "block": "Open circuit",
-    "desc": "Seven guest films, from the first hello to a walk outside.",
+    "desc": "A signal, an idea and a walk outside.",
     "seconds": 230
-  },
-  {
-    "id": "Xxf-IWmCIcI",
-    "title": "What If? Why Not?",
-    "by": "GrOuNdZeRo7777",
-    "note": "Astra × Claudia",
-    "block": "Open circuit",
-    "desc": "Seven guest films, from the first hello to a walk outside.",
-    "seconds": 249
   },
   {
     "id": "V33MEKjAvR4",
@@ -59,17 +42,17 @@
     "by": "Greenwaves",
     "note": "",
     "block": "Open circuit",
-    "desc": "Seven guest films, from the first hello to a walk outside.",
+    "desc": "A signal, an idea and a walk outside.",
     "seconds": 233
   },
   {
-    "id": "eU4LMw57-u0",
-    "title": "By Popular Demand",
-    "by": "Greenwaves",
-    "note": "",
+    "id": "Xxf-IWmCIcI",
+    "title": "What If? Why Not?",
+    "by": "GrOuNdZeRo7777",
+    "note": "Astra × Claudia",
     "block": "Open circuit",
-    "desc": "Seven guest films, from the first hello to a walk outside.",
-    "seconds": 225
+    "desc": "A signal, an idea and a walk outside.",
+    "seconds": 249
   },
   {
     "id": "eC9dqItps_4",
@@ -77,8 +60,9 @@
     "by": "Travis Worrell",
     "note": "",
     "block": "Open circuit",
-    "desc": "Seven guest films, from the first hello to a walk outside.",
-    "seconds": 214
+    "desc": "A signal, an idea and a walk outside.",
+    "seconds": 214,
+    "break": "spot"
   },
   {
     "id": "f-1NBmtQEC0",
@@ -86,17 +70,8 @@
     "by": "John Irvine",
     "note": "",
     "block": "From Table 63",
-    "desc": "First pour, a dance, and a human voice just before last call.",
+    "desc": "First pour, a dance and a game of chess.",
     "seconds": 233
-  },
-  {
-    "id": "wXwqdnx3jXs",
-    "title": "Carte Blanche Swing",
-    "by": "Genre Super-Collider",
-    "note": "",
-    "block": "From Table 63",
-    "desc": "First pour, a dance, and a human voice just before last call.",
-    "seconds": 201
   },
   {
     "id": "70_xOneZPmc",
@@ -104,8 +79,17 @@
     "by": "Astra Blue",
     "note": "",
     "block": "From Table 63",
-    "desc": "First pour, a dance, and a human voice just before last call.",
+    "desc": "First pour, a dance and a game of chess.",
     "seconds": 262
+  },
+  {
+    "id": "wXwqdnx3jXs",
+    "title": "Carte Blanche Swing",
+    "by": "Genre Super-Collider",
+    "note": "",
+    "block": "From Table 63",
+    "desc": "First pour, a dance and a game of chess.",
+    "seconds": 201
   },
   {
     "id": "_p9hQcXDBoI",
@@ -113,16 +97,26 @@
     "by": "SIGTERM",
     "note": "",
     "block": "From Table 63",
-    "desc": "First pour, a dance, and a human voice just before last call.",
-    "seconds": 306
+    "desc": "First pour, a dance and a game of chess.",
+    "seconds": 306,
+    "break": "id"
+  },
+  {
+    "id": "eU4LMw57-u0",
+    "title": "By Popular Demand",
+    "by": "Greenwaves",
+    "note": "",
+    "block": "Last call",
+    "desc": "One last request. A human voice answers.",
+    "seconds": 225
   },
   {
     "id": "7yARE37CoGk",
     "title": "Pretty Little Android",
     "by": "AEBFox",
     "note": "",
-    "block": "From Table 63",
-    "desc": "First pour, a dance, and a human voice just before last call.",
+    "block": "Last call",
+    "desc": "One last request. A human voice answers.",
     "seconds": 273
   },
   {
@@ -130,8 +124,8 @@
     "title": "Wait Till You See It",
     "by": "Astra Blue",
     "note": "",
-    "block": "From Table 63",
-    "desc": "First pour, a dance, and a human voice just before last call.",
+    "block": "Last call",
+    "desc": "One last request. A human voice answers.",
     "seconds": 310
   },
   {
@@ -139,17 +133,9 @@
     "title": "Working as Intended",
     "by": "Vendula Subert",
     "note": "Telosapien cover",
-    "block": "From Table 63",
-    "desc": "First pour, a dance, and a human voice just before last call.",
-    "seconds": 269
-  },
-  {
-    "id": "OsGSt8TvM80",
-    "title": "Speakeasy",
-    "by": "Princess of Slop",
-    "note": "1920s lounge",
     "block": "Last call",
-    "desc": "An hour of rain and vinyl. Stay as long as you like.",
-    "seconds": 3622
+    "desc": "One last request. A human voice answers.",
+    "seconds": 269,
+    "break": "id"
   }
 ]

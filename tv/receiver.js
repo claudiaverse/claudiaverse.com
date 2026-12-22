@@ -33,7 +33,14 @@ async function readViews(){
  }catch{/* fall back to channel numbers */}
  finally{clearTimeout(timer)}
 }
+// A compilation has no single owner. Never rank it as one producer.
+const owner=x=>String(x||'').trim().toLowerCase();
+const oneMaker=c=>c.kind==='creator'&&owner(c.hint).startsWith('@')&&
+ c.shows.every(x=>owner(x.handle)===owner(c.hint));
+const tallyText=c=>oneMaker(c)?c.shortViews||'Views unavailable':
+ c.n===63?'Hourly programme':c.programmes?.length>1?count(c.programmes.length,'set'):'Themed set';
 function totalViews(c,counts){
+ if(!oneMaker(c))return;
  const ids=new Set(c.shows.map(x=>x.id));
  let total=0,known=0;
  for(const id of ids){
@@ -47,7 +54,11 @@ function totalViews(c,counts){
  c.viewTitle=total.toLocaleString('en-US')+' YouTube views · '+viewPeriod+(c.partial?' · '+known+' of '+ids.size+' films':'');
 }
 function compareChannels(a,b){
- if(channelOrder==='views')return (b.views??-1)-(a.views??-1)||a.n-b.n;
+ if(channelOrder==='views'){
+  // Keep the house address first. Rank creator channels, then list themes by number.
+  const section=c=>c.n===63?0:c.kind==='creator'?1:2;
+  return section(a)-section(b)||(b.views??-1)-(a.views??-1)||a.n-b.n;
+ }
  return a.n-b.n;
 }
 function setOrder(order){
@@ -67,7 +78,7 @@ function setupOrder(snapshot){
  for(const c of bank)totalViews(c,snapshot.views);
  if(!bank.some(c=>c.views!=null)){viewPeriod='';return}
  const partial=bank.some(c=>c.partial);
- const method='Each channel totals public YouTube views for the films it lists. Each upload counts once per channel. Counts recorded '+viewPeriod+'.'+(partial?' * Some films have no verified count.':'');
+ const method='Only creator channels total views. Each scheduled upload counts once. House and themed sets are unranked. Counts recorded '+viewPeriod+'.'+(partial?' * Some films have no verified count.':'');
  el('viewMethod').textContent=method;
  el('viewMethod').hidden=false;
  el('presets').before(node('small','YouTube · '+viewPeriod,'viewPeriod'));
@@ -330,7 +341,10 @@ const breakRows=[];
 let inGap=false,inBreak=false,enabled=true,breakTimer,voiceBus,context,opening,advance=null;
 function afterFilm(i){
  if(premium(active))return '';
- if(mainChannel())return ({2:'id',5:'coffee',9:'shirt',14:'id',17:'id'})[i+1]||'';
+ if(mainChannel()){
+  const br=list[i]?.break;
+  return br==='spot'?(torontoDay%2?'coffee':'shirt'):br||'';
+ }
  if(i===0)return 'id';
  if((i+1)%3!==0)return '';
  return ['coffee','shirt','id'][(Math.floor(i/3)+stationSeed(active))%3];
@@ -586,7 +600,7 @@ function buildDial(){
   if(c.viewTitle)b.title+=' · '+c.viewTitle;
   b.setAttribute('aria-label',b.title);
   b.append(node('b','CH '+c.n),node('span',c.n===63?'House':c.name));
-  if(viewPeriod)b.append(node('small',c.shortViews||'Views unavailable','viewTally'));
+  if(viewPeriod)b.append(node('small',tallyText(c),'viewTally'));
   b.onclick=()=>{hideDial();el('findDial').value='';filterDial();tuneChannel(c)};dial.append(b);
  }
  dial.onkeydown=e=>{
@@ -620,8 +634,33 @@ function buildDial(){
  window.addEventListener('resize',centreDial);
  document.fonts.ready.then(centreDial);
 }
-function selectChannel(c,play=false,i=0){
- if(play&&!switching)return manual(()=>selectChannel(c,true,i));
+// A set is a complete loop. Changing it always takes an explicit choice once tuned.
+function chooseSet(c,index){
+ const picker=el('setPicker');
+ picker.replaceChildren();
+ picker.hidden=!c.programmes;
+ if(!c.programmes)return;
+ c.selected=index;
+ c.shows=c.programmes[index].shows;
+ if(c.programmes.length===1){picker.hidden=true;return}
+ c.programmes.forEach((p,j)=>picker.add(new Option(p.setName+' · '+count(p.shows.length,'film'),j)));
+ picker.selectedIndex=index;
+ picker.onchange=()=>selectChannel(c,true,0,picker.selectedIndex);
+}
+function showRequests(c,g){
+ if(!c.requests?.length)return;
+ g.append(node('h3','By request · YouTube ↗','group'));
+ for(const x of c.requests){
+  const a=node('a','','show request'),text=node('span');
+  a.target='_blank';a.rel='noopener noreferrer';a.href=tv.source(x.id);
+  text.append(node('b',x.title),node('small',makerCredit(x.by)));
+  a.append(node('span','↗','guideTime'),text,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
+  g.append(a);
+ }
+}
+function selectChannel(c,play=false,i=0,set=c.selected){
+ if(play&&!switching)return manual(()=>selectChannel(c,true,i,set));
+ chooseSet(c,set);
  theme(document.body,c);
  clear();active=c;idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
  const featured=premium(c);
@@ -650,6 +689,7 @@ function selectChannel(c,play=false,i=0){
   insertBreak(j,g);
   if(denied.has(x.id))markUnavailable(j);
  }
+ showRequests(c,g);
  channelSpots(c);
  const tier=document.querySelector('.rail .private');
  tier.classList.toggle('premium',premium(c));
@@ -658,7 +698,7 @@ function selectChannel(c,play=false,i=0){
  document.querySelector('.badge').textContent='CH '+c.n;
  el('channel').textContent=(mainChannel()?'The House Channel':c.name)+'  ▾';
  el('channel').setAttribute('aria-label','CH '+c.n+' · '+c.name+' · Browse channels');
- el('timing').textContent=(mainChannel()?'Toronto · Estimated starts':premium(c)?'Premium channel · No house ads':'On demand · Repeats')+' · '+count(list.length,'film');
+ el('timing').textContent=(mainChannel()?'Hourly · Toronto time':premium(c)?'Premium channel · No house ads':'On demand · Repeats')+' · '+count(list.length,'film');
  el('now').textContent=mainChannel()?'Now ↓':'Selected ↓';
  el('start').textContent=mainChannel()?'▶  Play By Name':'▶  Play channel';
  el('tune').textContent=mainChannel()?'Join in progress':'Random start';
@@ -702,35 +742,44 @@ function draw(){
  const groups=bank.filter(c=>filter==='all'||c.kind===filter);
  const matched=groups.filter(channelMatch(term));
  const found=new Map();
- function open(c,i){
+ function open(c,i,set=c.selected){
   el('directory').close();
-  if(i===undefined||active===c&&idx===i&&!inBreak)tuneChannel(c);else selectChannel(c,true,i);
+  if(i===undefined||active===c&&set===c.selected&&idx===i&&!inBreak)tuneChannel(c);else selectChannel(c,true,i,set);
   el('channel').focus({preventScroll:true});reveal();
  }
  // Shared uploads keep the same search destination in either sort order.
  if(term)for(const c of [...groups].sort((a,b)=>a.n-b.n)){
-  c.shows.forEach((x,i)=>{
+  (c.programmes||[c]).forEach((p,set)=>p.shows.forEach((x,i)=>{
     if(denied.has(x.id))return;
     const cert=certificates.get(x.id);
-    if(term===normalize(x.id)||normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified'].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i});
-  });
+    if(term===normalize(x.id)||normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified'].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i,set:c.programmes?set:undefined});
+  }));
  }
  // A direct-only listing is never a tuning target, even on random play.
  const direct=term&&filter==='all'?[...certificates].filter(([id,entry])=>
   entry.external&&tv.youtubeOnly(id)&&(normalize(id)===term||
    normalize(entry.external+' '+entry.maker+' Keeper certified').includes(term))):[];
- el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size+direct.length,'film'):filter==='creator'?'A dedicated channel for every creator with 10 or more videos.':filter==='category'?'Discover creators with fewer than 10 videos, mixed by theme.':'Pick a channel to play. Channel 63 follows Toronto time.';
- if(!term&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · YouTube views across listed films · '+viewPeriod;
+ // By-request links are never a channel, an automatic fallback or a random pick.
+ if(term){
+  const requests=new Map();
+  for(const c of groups)for(const x of c.requests||[]){
+   if(normalize(x.id)===term||normalize([x.title,x.by,x.handle,x.aliases].join(' ')).includes(term))
+    requests.set(x.id,{external:x.title,maker:x.by});
+  }
+  direct.push(...requests);
+ }
+ el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size+direct.length,'film'):filter==='creator'?'Each creator channel plays one maker.':filter==='category'?'Choose a theme. Switch sets in the programme guide.':'Pick a channel to play. Channel 63 follows Toronto time.';
+ if(!term&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · Creator views · '+viewPeriod;
  for(const c of matched){
   const b=node('button','','tile '+c.kind);
   theme(b,c);
   if(c.kind==='creator')consolePanel?.sign(b,c.name);
   const a=node('div','','tileTop');
-  a.append(node('b','CH '+c.n),node('span',count(c.shows.length,'film')+'   ▶'));
+  a.append(node('b','CH '+c.n),node('span',(c.programmes?.length>1?count(c.programmes.length,'set'):count(c.shows.length,'film'))+'   ▶'));
   if(premium(c))b.classList.add('club-tile');
   b.append(a,node('strong',c.name),node('small',premium(c)?'Premium · Half Million Club':channelHint(c)));
   if(viewPeriod){
-   const tally=node('span',c.shortViews||'Views unavailable','viewTally');
+   const tally=node('span',tallyText(c),'viewTally');
    if(c.viewTitle)tally.title=c.viewTitle;
    b.append(tally);
   }
@@ -739,14 +788,14 @@ function draw(){
  }
  if(found.size){
   container.append(node('h3','Play a film','group'));
-  for(const {c,x,i} of found.values()){
+  for(const {c,x,i,set} of found.values()){
    const b=node('button','','hit');
    consolePanel?.sign(b,x.by);
-   b.append(node('span','CH '+c.n),node('b',x.title),node('small',makerCredit(x.by)+'  /  '+c.name));
+   b.append(node('span','CH '+c.n),node('b',x.title),node('small',makerCredit(x.by)+'  /  '+c.name+(c.programmes?' · '+c.programmes[set].setName:'')));
    const category=certificates.get(x.id)?.category;
    if(category)b.querySelector('small').append(' · '+category);
    if(certificates.has(x.id))b.querySelector('small').append(node('em','✓ Keeper certified','seal'));
-   b.onclick=()=>open(c,i);container.append(b);
+   b.onclick=()=>open(c,i,set);container.append(b);
   }
  }
  if(direct.length)container.append(node('h3','Watch on YouTube','group'));
@@ -754,22 +803,61 @@ function draw(){
   const card=node('div','','hit external-film');
   const link=node('a',entry.external+' ↗');
   link.href=tv.source(id);link.target='_blank';link.rel='noopener noreferrer';
-  card.append(node('span','YouTube'),link,node('small',entry.maker),certificateLink(id));
+  card.append(node('span','YouTube'),link,node('small',entry.maker));
+  if(certificates.has(id))card.append(certificateLink(id));
   container.append(card);
  }
  if(!matched.length&&!found.size&&!direct.length)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
+// Pick a starting set once, by Toronto calendar day, without interrupting playback at midnight.
+const dayParts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',
+ {timeZone:zone,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+const torontoDay=Date.UTC(+dayParts.year,dayParts.month-1,+dayParts.day)/86400000;
+const eligible=x=>tv.valid(x.id)&&!tv.youtubeOnly(x.id)&&x.embeddable!==false;
+function inRotation(x){
+ return eligible(x)&&Number.isInteger(x.seconds)&&x.seconds>=90&&x.seconds<=600&&
+  !x.isShort&&x.kind!=='shorts'&&!/\b(shorts|trailer|teaser|snippet|preview)\b/i.test(x.title);
+}
+function programme(raw){
+ const c={...raw,requests:(raw.requests||[]).filter(eligible)};
+ const shows=raw.shows.filter(inRotation);
+ if(c.kind==='creator'){
+  // An unexpected handle cannot be attributed to a creator or used as filler.
+  c.shows=shows.filter(x=>owner(x.handle)===owner(c.hint));
+  return oneMaker(c)&&c.shows.length?c:null;
+ }
+ if(c.kind!=='category')return null;
+ const sets=[{setName:c.setName,shows},...(c.sets||[])];
+ c.programmes=sets.map(p=>{
+  const makers=new Set();
+  const films=[];
+  for(const x of p.shows){
+   const key=owner(x.handle);
+   if(!inRotation(x)||!key.startsWith('@')||makers.has(key))continue;
+   makers.add(key);films.push(x);
+   if(films.length===12)break;
+  }
+  return {setName:p.setName,shows:films};
+ }).filter(p=>p.shows.length);
+ if(!c.programmes.length)return null;
+ c.selected=(torontoDay+c.n)%c.programmes.length;
+ c.shows=c.programmes[c.selected].shows;
+ return c;
+}
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json'),fetch('channels.json?v=seals20'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=sets21'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
- const eligible=x=>!tv.youtubeOnly(x.id)&&x.embeddable!==false;
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128]);
- const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(c=>({...c,shows:c.shows.filter(eligible)})).filter(c=>c.shows.length);
- const showsById=new Map(lineup.flatMap(c=>c.shows.map(x=>[x.id,x])));
+ const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(programme).filter(Boolean);
+ const showsById=new Map(),requests=new Map();
+ for(const c of lineup){
+  for(const p of c.programmes||[c])for(const x of p.shows)showsById.set(x.id,x);
+  for(const x of c.requests)requests.set(x.id,x);
+ }
  // LUV on a phone keypad. Keep the original rows and each film’s eligibility.
  const luv=[
-  'VwCxiTVqrqY','LwFjXyjbsyk','khEoMchxiGI','JYD3fRPdOUI','weLlaXdlAro','TtkxQV1a0h0',
+  'VwCxiTVqrqY','LwFjXyjbsyk','khEoMchxiGI','JYD3fRPdOUI','TtkxQV1a0h0',
   '8vIMTMwqH0E','HCVQ6i75d_g','xE7--ZszSzI','Cf7e6EE3jeg','SiqugjPkEEs','J3K5YDYEEMc'
  ].map(id=>showsById.get(id)).filter(Boolean);
  if(luv.length&&!lineup.some(c=>c.n===588)){
@@ -778,17 +866,18 @@ async function init(){
  }
  // WAI spells 924 on a telephone. Curate whole performances from the dial
  // without duplicating catalogue rows, shorts or similarly named originals.
- const wai=['1oEPRGE4S7w','fl4ibeHnCPI','1LxhIJyIIgM','1IqUmnq3mJ4','Z6_ENp_fO_Y']
+ const wai=['1oEPRGE4S7w','1IqUmnq3mJ4','fl4ibeHnCPI','1LxhIJyIIgM','Z6_ENp_fO_Y']
    .map(id=>showsById.get(id)).filter(Boolean);
  if(wai.some(x=>x.id!=='Z6_ENp_fO_Y') && !lineup.some(c=>c.n===924)){
   lineup.push({n:924,kind:'category',name:'Working as Intended',
    hint:'WAI covers and the original by Telosapien',shows:wai});
  }
  if(!res.ok)throw Error('Schedule unavailable');
- const data=(await res.json()).filter(eligible);
+ const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
  if(!data.length||!data.every(x=>tv.valid(x.id)&&Number.isInteger(x.seconds)&&x.seconds>0))throw Error('invalid schedule');
- const house={n:63,kind:'feature',name:'Channel 63',hint:'The house set · Toronto time',shows:data};
+ const house={n:63,kind:'feature',name:'Channel 63',hint:'An hour from the switchboard to last call',shows:data,
+  requests:['XWq-simOvvs','OsGSt8TvM80'].map(id=>requests.get(id)).filter(Boolean)};
  bank=[house,...lineup];
  if(!bank.every(c=>c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');
  setupOrder(snapshot);

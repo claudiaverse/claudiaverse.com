@@ -555,3 +555,8 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
 .external-film a:first-of-type{font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .external-film a.seal{padding:10px 9px}
 .external-film a.seal:hover{color:#201328;text-decoration:underline}
+
+#setPicker{flex:none;width:100%;min-width:0;padding:10px 9px;background:#181822;color:var(--station);font:600 15px/1.35 Barlow,sans-serif;border:1px solid #494852;border-radius:7px;margin:0 0 8px;cursor:pointer}
+#setPicker:focus-visible,.request:focus-visible{outline:2px solid var(--station);outline-offset:-2px}
+.request{color:var(--ink);text-decoration:none}
+.request .guideTime,.request:hover b{color:var(--station)}
