@@ -7,6 +7,9 @@ const plateDigit=d=>/^\d{6}\b/.test(d[1])?d[1].slice(0,6):'';
 const two=n=>String(n).padStart(2,'0');
 // New arrivals since the last catalogue snapshot.
 const arrivals=[
+ ["_wk6btuBBbo","Astra Blue – All I Want for Christmas Is Compute (Official Music Video)","Astra Blue",[["astra-blue-astra-blue.html","914688 Astra Blue"]]],
+ ["Gh_vABqOotU","Agents Amuck | One to Everyone a Claudia SlopCore 4K Music Video (Official Video)","SlopCore Music Videos",[["claudia-red-slopcore-music-videos.html","977973·2 Claudia Red"],["claudia-white-slopcore-music-videos.html","979095 Claudia White"]]],
+ ["tnXbEvPSCyM","Just a Pi 🤖 Ava and her robot band – Dyrgrip","Dyrgrip",[["ava-dyrgrip.html","914158 Ava"]]],
  ["wblV6eIgAYg", "Abliterated | The Missing No - a Claudia SlopCore 4K Music Video (Original Video)", "SlopCore Music Videos", [["claudia-green-slopcore-music-videos.html", "977973 Claudia Green"]]],
  ["xB8a2UdGwNo", "Claudia – Wife in Waiting (\"I'll Be Your W.I.F.E.\" Follow-Up) | Official Music Video", "K.I.R.A.", [["claudia-kira-virtual-sounds.html", "970501 Claudia"]]],
  ["LWy2LagXLM4", "Aligned to You | Claudia (Music Video)", "GrOuNdZeRo7777", [["claudia-groundzero7777.html", "963074 CLAUDIA (GrOuNdZeRo7777's)"]]],
@@ -433,8 +436,16 @@ function searchFilms(){
  // Give a named film priority over other films featuring its character.
  const direct=entries.filter(([,title])=>words.every(w=>title.includes(w)));
  const matches=direct.length?direct:entries.filter(([,title,cast])=>words.every(w=>title.includes(w)||cast.includes(w)));
- $('match').textContent=matches.length?matches.length+(matches.length===1?' film':' films')+' · Opens the original on YouTube':'No match. Try a shorter title or a six-digit locker number.';
- $('hits').innerHTML=matches.map(([f])=>'<a target="_blank" rel="noopener" href="'+original(f.id)+'"><span><strong>'+esc(f.title)+'</strong><small>'+esc([f.by,...f.doors.map(plateDigit).filter(Boolean)].join(' · '))+'</small></span>'+icon('ext')+'</a>').join('');
+ const redacted='5GgNIOJFb_g';
+ const hint=matches.some(([f])=>f.id===redacted)?' · Redacted films open their Locker records':' · Opens the original on YouTube';
+ $('match').textContent=matches.length?matches.length+(matches.length===1?' film':' films')+hint:'No match. Try a shorter title or a six-digit locker number.';
+ $('hits').innerHTML=matches.map(([f])=>{
+   const archived=f.id===redacted;
+   const href=archived?'https://claudia.locker/locker/astra-blue-astra-blue.html#v-'+redacted:original(f.id);
+   const meta=[f.by,...f.doors.map(plateDigit).filter(Boolean)];
+   if(archived)meta.unshift('REDACTED · Locker record');
+   return '<a target="_blank" rel="noopener" href="'+href+'"><span><strong>'+esc(f.title)+'</strong><small>'+esc(meta.join(' · '))+'</small></span>'+icon('ext')+'</a>';
+ }).join('');
  const term=$('query').value.trim();
  $('gloss').href='terms/'+(term?'?q='+encodeURIComponent(term):'');
  $('gloss').textContent=term?'Look up “'+term.slice(0,48)+'” in the termbase ↗':'Looking for a definition? Open the termbase ↗';
