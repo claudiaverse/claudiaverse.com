@@ -7,6 +7,12 @@ const plateDigit=d=>/^\d{6}\b/.test(d[1])?d[1].slice(0,6):'';
 const two=n=>String(n).padStart(2,'0');
 // New arrivals since the last catalogue snapshot.
 const arrivals=[
+ ["-s0eMpGovOE","RUN IT BACK","Deckwave",[["astra-bell-deckwave.html","971161 Astra Bell · Claudia Verse"]]],
+ ["NSmW249AP4U","SIGTERM — NOTHING TO HIDE","SIGTERM",[["checkmate-sigterm.html","933631 CHECKMATE"]]],
+ ["sC6aYb_IgvM","Ready?","DJ SHO",[["kaida-dj-sho.html","918101 Kaida"]]],
+ ["cWfuMUWXxes","Can't Keep Me Out of Your Streams (Official Music Video | Black Period | Claudia | Slopcore)","Prompt Riot",[["claudiaai-prompt-riot.html","933906 ClaudiaAI"]]],
+ ["rjikMGZupo0","computers can be your friends ＜3","JxD",[["claudia-jxd.html","972299 Claudia"]]],
+ ["X0ehDo7a_pM","Now What? (Same Girl, New Song) | Claudia | AI music video","Direct the Machine",[["y2y2r-direct-the-machine.html","948876 Y2Y2R"]]],
  ["_wk6btuBBbo","Astra Blue – All I Want for Christmas Is Compute (Official Music Video)","Astra Blue",[["astra-blue-astra-blue.html","914688 Astra Blue"]]],
  ["Gh_vABqOotU","Agents Amuck | One to Everyone a Claudia SlopCore 4K Music Video (Official Video)","SlopCore Music Videos",[["claudia-red-slopcore-music-videos.html","977973·2 Claudia Red"],["claudia-white-slopcore-music-videos.html","979095 Claudia White"]]],
  ["tnXbEvPSCyM","Just a Pi 🤖 Ava and her robot band – Dyrgrip","Dyrgrip",[["ava-dyrgrip.html","914158 Ava"]]],
@@ -443,6 +449,7 @@ function searchFilms(){
    const archived=f.id===redacted;
    const href=archived?'https://claudia.locker/locker/astra-blue-astra-blue.html#v-'+redacted:original(f.id);
    const meta=[f.by,...f.doors.map(plateDigit).filter(Boolean)];
+   if(f.id==='rjikMGZupo0')meta.unshift('Rapid flashing lights, especially at 4:16');
    if(archived)meta.unshift('REDACTED · Locker record');
    return '<a target="_blank" rel="noopener" href="'+href+'"><span><strong>'+esc(f.title)+'</strong><small>'+esc(meta.join(' · '))+'</small></span>'+icon('ext')+'</a>';
  }).join('');
