@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station directory · ClaudiaVerse TV</title>
+<meta name="description" content="Watch ClaudiaVerse TV, find the original films on Deckwave, meet the makers and find our social accounts.">
+<meta name="theme-color" content="#120e21">
+<link rel="icon" href="../assets/on-air.svg">
+<style>
+@font-face{font-family:Word;src:url(../assets/barlow.woff2) format("woff2");font-weight:900;font-style:italic;font-display:swap}
+@font-face{font-family:DM;src:url(../assets/sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Anton;src:url(../assets/anton.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--paper:#fff7df;--hot:#ff744f;--aqua:#49e8f5;--muted:#c4bdd2;--line:#e6dfff33;--deep:#120e21}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 50% 0,#302346bb,transparent 53%),#0f0b19;font:16px/1.35 DM,system-ui,sans-serif}
+main{width:min(100% - 32px,540px);margin:auto;padding:clamp(20px,4vh,40px) 0 24px}
+a{display:flex;align-items:center;text-decoration:none;color:inherit;min-height:44px}
+a:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+a:hover .dest,a:hover strong{text-decoration:underline;text-underline-offset:4px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}
+h1,h2{margin:0}
+h1 a{font:italic 900 clamp(23px,7.3vw,34px)/1 Word,Impact,sans-serif;letter-spacing:-.028em}
+h1 img{width:1.16em;margin-right:.23em}
+h1 span{color:var(--hot)}
+h1 em{color:var(--aqua)}
+h1 b{background:var(--aqua);font:inherit;color:var(--deep);font-size:.81em;padding:.04em .2em .06em .15em;margin-left:.09em;transform:skew(-7deg);border-radius:2px}
+.cap,h2,.signal{font:700 11px/1.3 'Courier New',monospace;text-transform:uppercase;letter-spacing:.13em}
+.cap{color:var(--muted);text-align:right}
+.set{border:1px solid #fae6c8;border-radius:21px;padding:8px;display:grid;grid-template-columns:1fr clamp(39px,10vw,56px);gap:9px;background:linear-gradient(165deg,#ffefd0,#e3c5a6 62%,#c2a084);box-shadow:0 4px #896d5d,0 10px 23px #0005,inset 0 -2px #9d735b;transition:transform .18s}
+.set:hover{transform:translateY(-2px)}
+.tube{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 86% 28%,#782964,#2c1b53 51%,#11112a);border-radius:15px;border:4px solid #29232d;box-shadow:inset 0 0 13px #070620,0 1px 1px #ffebce;display:flex;flex-direction:column;justify-content:center;padding:18px 15px 19px;min-height:143px}
+.tube:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#180e340a 0 2px,#100a282e 2px 3px);z-index:-1}
+.signal{color:var(--aqua);letter-spacing:.12em}
+.tube strong{font:400 clamp(35px,11vw,56px)/1.1 Anton,Impact,sans-serif;margin:7px 0 6px;letter-spacing:-.02em}
+.tube small{font-size:13px;font-weight:600}
+.waves{width:47%;height:auto;position:absolute;right:-3%;top:50%;transform:translateY(-50%);z-index:-2}
+.panel{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:9px;padding:5px 0}
+.light{border-radius:100%;background:#ff533f;box-shadow:0 0 0 2px #4f352d,0 0 7px #ff4919;width:6px;height:6px}
+.dial{background:repeating-conic-gradient(#a3a09b 0 4deg,#211d22 4deg 16deg);width:85%;aspect-ratio:1;border:2px solid #342730;border-radius:50%;box-shadow:0 2px 1px #603514b5;display:grid;place-items:center}
+.dial:before{content:"";width:75%;height:75%;border-radius:50%;background:linear-gradient(119deg,transparent 43%,#2b2835 44% 54%,transparent 55%),linear-gradient(50deg,#887e76,#fcf4d8)}
+.vent{flex:1;width:69%;background:repeating-linear-gradient(#493b3c 0 3px,#efc998 3px 6px);border-radius:2px}
+.nav,.network{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:19px}
+.nav a,.network a{min-width:0;position:relative;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#251e35;gap:8px}
+.nav a{align-items:flex-start;flex-direction:column;gap:3px}
+.nav a:hover,.network a:hover{border-color:var(--aqua);background:#332846}
+.nav strong{font-size:clamp(15px,4.35vw,19px);letter-spacing:-.022em}
+.nav small{color:var(--muted);font-size:13px}
+.arrow{width:14px;height:14px;flex:none;margin-left:auto;color:var(--muted)}
+.nav .arrow{position:absolute;top:16px;right:12px;color:var(--aqua)}
+h2{display:flex;align-items:center;gap:10px;margin:24px 0 5px;color:var(--hot)}
+h2:after{content:"";height:1px;background:var(--line);flex:1}
+.network{margin:0;gap:0 18px}
+.network a{background:none;font-weight:650;font-size:15px;border-width:0 0 1px;border-radius:0;padding:9px 1px;min-height:48px}
+.network .arrow{width:12px;height:12px}
+footer{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 5px;color:var(--muted);font-size:13px;padding:11px 0 0}
+footer a{color:var(--aqua);display:inline-flex;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:424px){.nav a{padding:11px 10px}.nav .arrow{width:12px;right:9px;top:15px}.network{gap:0 8px}.network a{font-size:14px}.cap{font-size:10px;letter-spacing:.09em}.tube{padding:13px 11px;min-height:125px}}
+@media(max-width:370px){.nav .arrow,.network .arrow{display:none}.nav small{font-size:12px}.network a{font-size:13px}.cap{font-size:9px}.tube small{font-size:12px}.waves{opacity:.72}.set{gap:6px}}
+@media(max-width:300px){.cap,.panel{display:none}.nav,.network,.set{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.set{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><a href="https://claudiaverse.com/" aria-label="ClaudiaVerse TV home"><img src="../assets/on-air.svg" alt="">CLAUDIA<span>VERSE</span><em>.</em><b>TV</b></a></h1>
+<div class="cap">Station<br>directory</div>
+</header>
+<a href="https://claudiaverse.tv/" class="set" aria-label="Watch ClaudiaVerse TV">
+<div class="tube">
+<svg class="waves" viewBox="0 0 152 152" fill="none" aria-hidden="true">
+<g stroke-width="2.9"><circle cx="76" cy="76" r="72" stroke="#4addec" opacity="0.26"/><circle cx="76" cy="76" r="66" stroke="#5cc7fa" opacity="0.38"/><circle cx="76" cy="76" r="60" stroke="#897fff" opacity="0.50"/><circle cx="76" cy="76" r="54" stroke="#e866b7" opacity="0.62"/><circle cx="76" cy="76" r="48" stroke="#ff6254" opacity="0.74"/><circle cx="76" cy="76" r="42" stroke="#ff9661" opacity="0.86"/><circle cx="76" cy="76" r="36" stroke="#ffe9b9" opacity="0.98"/></g>
+<circle cx="76" cy="76" r="28" fill="#fff5d8"/><path d="M69 61 91 76 69 91Z" fill="#321a50" stroke="#321a50" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+<span class="signal">Channel 63</span>
+<strong>Watch TV</strong>
+<small>Turn the dial. Find a film.</small>
+</div>
+<span class="panel" aria-hidden="true"><span class="light"></span><span class="dial"></span><span class="vent"></span></span>
+</a>
+<nav class="nav" aria-label="Watch and make">
+<a href="https://www.youtube.com/@deckwave-app"><strong>Original films</strong><small>Deckwave on YouTube</small><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://claudia.locker/"><strong>Find a Claudia</strong><small>The Locker</small><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://claudiaverse.com/studio/"><strong>Make a video</strong><small>Start in the studio</small><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://claudiaverse.com/skills/"><strong>House skills</strong><small>Tools &amp; character sheets</small><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+</nav>
+<h2>Find us around the dial</h2>
+<nav class="network" aria-label="Channels and community">
+<a href="https://www.youtube.com/@ClaudiaverseTV"><span class="dest">TV on YouTube</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://www.reddit.com/r/claudiaverse/"><span class="dest">r/Claudiaverse</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://www.instagram.com/claudiaversetv/"><span class="dest">Instagram</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://www.tiktok.com/@claudiaversetv"><span class="dest">TikTok</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://bsky.app/profile/claudiaversetv.bsky.social"><span class="dest">Bluesky</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://www.threads.com/@claudiaversetv"><span class="dest">Threads</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://soundcloud.com/claudiaverse"><span class="dest">SoundCloud</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://www.reddit.com/user/claudiaverse/"><span class="dest">u/ClaudiaVerse</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://x.com/ClaudiaVerseTV"><span class="dest">X · Claudia Verse</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+<a href="https://x.com/deckwave"><span class="dest">X · Deckwave</span><svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+</nav>
+<footer><span>Independent fan TV</span> · <span>Claudia by <a href="https://claudia.gallery/">anabology</a></span></footer>
+</main>
+</body>
+</html>
