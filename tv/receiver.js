@@ -854,7 +854,7 @@ function draw(){
  const term=normalize(el('search').value);
  const container=el('cards');container.replaceChildren();container.scrollTop=0;
  for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
- const termsQuery=['ccby','creativecommonsattribution'].includes(term)?'CC BY':['cc0','creativecommonszero'].includes(term)?'CC0':'';
+ const termsQuery=['ccby','ccby40','creativecommonsattribution'].includes(term)?'CC BY':['cc0','cczero','publicdomain','creativecommonszero'].includes(term)?'CC0':'';
  const openMode=filter==='open'||(filter==='all'&&(termsQuery!==''||['creativecommons','openfilms'].includes(term)));
  const find=openMode&&(termsQuery||['open','openfilms','creativecommons'].includes(term))?'':term;
  const groups=bank.filter(c=>openMode||filter==='all'||c.kind===filter);
@@ -875,7 +875,7 @@ function draw(){
   (c.programmes||[c]).forEach((p,set)=>p.shows.forEach((x,i)=>{
     if(denied.has(x.id)||((c.library||c.n===386)&&found.has(x.id)))return;
     const cert=certificates.get(x.id),terms=filmTerms.get(x.id);
-    const words=[x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified',x.topic,terms].filter(Boolean).join(' ');
+    const words=[x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified',x.topic,terms,resources.get(x.id)?.[2]].filter(Boolean).join(' ');
     if(openMode?openMatch(terms,words+' '+x.id):term===normalize(x.id)||normalize(words).includes(term))
      found.set(x.id,{c,x,i,set:c.programmes?set:undefined});
   }));
@@ -897,6 +897,7 @@ function draw(){
  if(!term&&!openMode&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · Creator views · '+viewPeriod;
  if(openMode){
   el('results').textContent=count(found.size+(shortMatch?1:0),'film')+' · CC BY requires credit. CC0 credit is optional.';
+  if(term==='ccby40')el('results').textContent+=' Showing all CC BY films. Check each source for the version.';
   const bar=node('div','','open-links');
   bar.append(openLink(openLibrary+'licences.html','Film terms & credits'),openLink(openLibrary+'open.html','Character kits & code'));
   container.append(bar);
@@ -939,6 +940,10 @@ function draw(){
    if(category)b.querySelector('small').append(' · '+category);
    if(certificates.has(x.id))b.querySelector('small').append(node('em','✓ Keeper certified','seal'));
    if(filmTerms.has(x.id))b.querySelector('small').append(creditTag(x.id));
+   else if(resources.has(x.id)){
+    const [,type,label]=resources.get(x.id);
+    b.querySelector('small').append(node('em',(type==='Character'?'Kit':type)+' · '+label,'kit-tag'));
+   }
    b.onclick=()=>open(c,i,set);
    if(openMode){
     const pair=node('div','','open-pair');
@@ -1122,7 +1127,7 @@ async function init(){
  el('search').oninput=draw;
  el('close').onclick=()=>el('directory').close();
  for(const b of el('tabs').children)b.onclick=()=>{
-  if(b.dataset.kind!=='open'&&/^(ccby|cc0|creativecommons|creativecommonsattribution|creativecommonszero|openfilms)$/.test(normalize(el('search').value)))el('search').value='';
+  if(b.dataset.kind!=='open'&&/^(ccby|ccby40|cc0|cczero|publicdomain|creativecommons|creativecommonsattribution|creativecommonszero|openfilms)$/.test(normalize(el('search').value)))el('search').value='';
   filter=b.dataset.kind;draw()
  };
  el('lower').onclick=()=>change(-1);el('higher').onclick=()=>change(1);
