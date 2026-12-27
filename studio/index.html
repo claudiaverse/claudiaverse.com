@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make Your Own Damn Music Video · ClaudiaVerse Studio</title>
+<meta name="description" content="Bring a song. Cut a 12-second scene, plan a full video, estimate the cost and make a local edit with stills, performance footage or ComfyUI.">
+<link rel="canonical" href="https://claudiaverse.com/studio/">
+<meta property="og:title" content="Make Your Own Damn Music Video · ClaudiaVerse Studio">
+<meta property="og:description" content="A director’s guide and a shot list you can play against your own song. No upload.">
+<meta property="og:image" content="https://claudiaverse.com/skills/bell-studio.png">
+<link rel="icon" href="../assets/on-air.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<header><div class="bar wrap">
+<a class="logo" href="../"><img width="35" height="35" src="../assets/on-air.svg" alt="">CLAUDIAVERSE</a>
+<div class="links"><a href="#board">Shot list</a><a href="#cost">Cost</a><a href="../skills/">Skills</a><a href="../tv/">TV ↗</a></div>
+</div></header>
+<main id="main">
+<div class="studioLead wrap">
+<div class="covertext">
+<div class="slug"><i></i> Studio &nbsp; / &nbsp; For makers</div>
+<h1>Make your own <br><em>damn music</em> <br>video.</h1>
+<p>Start with two pictures and twelve seconds of your song. Let’s see if we can make somebody miss a train.</p>
+<div class="tools"><a href="#start" class="solid">Start the guide ↓</a><a class="link" href="#board">Open the shot list</a></div>
+</div>
+<figure id="demo">
+<div class="monitor">
+<img src="../skills/bell-studio.png" alt="Astra Bell glances past the studio microphone." fetchpriority="high" width="1672" height="941">
+<img id="reverse" src="../assets/citywalker.png" alt="Citywalker looks down beside a rainy train window." width="828" height="462" hidden>
+<span class="mark">A / B / A</span><span id="clock">00:00:00</span>
+</div>
+<div class="demoControls" hidden>
+<button id="play" aria-label="Play the silent example">▶</button>
+<div class="reel" aria-label="Jump to a shot" role="group">
+<button class="selected" data-cut="0">01 · Bell</button><button data-cut="1">02 · Train</button><button data-cut="2">03 · Bell</button>
+</div></div>
+<figcaption><b>Silent study · 12 seconds</b><span id="reading">Who’s she looking at?</span></figcaption>
+</figure>
+</div>
+<nav class="chapters" aria-label="Production guide"><div class="wrap">
+<a href="#start">01 &nbsp;Set up</a><a href="#story">02 &nbsp;Direct</a><a href="#board">03 &nbsp;Cut</a><a href="#motion">04 &nbsp;Move</a><a href="#cost">05 &nbsp;Budget</a><a href="#finish">06 &nbsp;Print it</a>
+</div></nav>
+<noscript><p class="wrap">The guide works without JavaScript. Enable it to play the example, edit the board and calculate costs.</p></noscript>
+<section class="wrap chapter" id="start">
+<div class="sectionTitle"><div class="slug">01 / Set up</div><h2>What have you got?</h2>
+<p>Use a song you made or have permission to put to picture. A recording and a pair of photos are enough for the first cut.</p></div>
+<div class="copy">
+<h3>Put the recording in charge.</h3>
+<p>Pick the exact take. Name your folder after it. Put the untouched full mix in <code>01-song/</code>, portraits and location references in <code>02-look/</code>, numbered shots in <code>03-shots/</code> and dated exports in <code>04-cuts/</code>. Keep a text file with the sources, credits and permissions. Save your editing project at the top.</p>
+<p>Have a vocal stem? Line its first sample up with the mix, including any silence. Keep it as a guide. If all you have is a stereo song, you can still shoot a performance or tell the whole story without showing a mouth.</p>
+<h3>Choose where the work happens.</h3>
+<div class="routes">
+<details open><summary>At home <span>Phone, laptop or GPU</span></summary>
+<p>Install <a href="https://kdenlive.org/download/">Kdenlive</a>, or open the editor you know. Start a 16:9 project at 1280 × 720, 25 fps for this exercise. Add your recording and photos to the Project Bin. Put the mix at zero on A1 and lock it. Pictures go on V1. A phone camera and window light will get you through the entire guide.</p>
+<p>If your computer can generate video locally, try <a href="#wan">one image-to-video shot</a> after the stills cut. No generation hardware is needed for the shot list.</p></details>
+<details><summary>Rent a GPU <span>One batch at a time</span></summary>
+<p>Finish the timing at home. Pick a private GPU workspace that supports your chosen ComfyUI workflow. Check the hourly rate, disk fees and how to end billing first. Transfer only permitted inputs for one shot. Time setup, two attempts and download, then <a href="#cost">price the keepers</a>.</p>
+<p>Save the workflow, model versions, seeds and selected clips locally. Check the downloads before ending the instance. Verify what storage remains billed. The edit stays on your machine.</p></details>
+<details><summary>Hybrid <span>Buy the difficult shot</span></summary>
+<p>Film hands, signs and rooms yourself. Try a hosted generator for the one movement you cannot stage. Check what the service can keep and what the people in your references agreed to. Use a silent stand-in or a prop if the song or face must stay home. Download the result, mute it and cut it over your original mix.</p></details>
+</div>
+</div></section>
+<section class="wrap chapter" id="story">
+<div class="sectionTitle"><div class="slug">02 / Direct</div><h2>She’s listening.</h2>
+<p>Play the little cut above. The last picture of Bell is exactly the first one. All we changed was what you saw in between.</p>
+<figure class="portrait"><img loading="lazy" src="../assets/citywalker.png" width="828" height="462" alt="The reverse shot of Citywalker beside the rain-streaked window."><figcaption>02 &nbsp; / &nbsp; Give the listener a close-up.</figcaption></figure></div>
+<div class="copy"><h3>Try the same trick with your song.</h3>
+<p>Pick a line that sounds different the second time around. Play twelve seconds twice. First, mark the breath, the word that matters and the little space after it. Then put the headphones down. What did somebody do because they heard that line?</p>
+<ol class="beats">
+<li><b>0–4 s</b><span>Hold on the singer as she looks past the mic. Leave room on the side she looks toward.</span></li>
+<li><b>4–8 s</b><span>Cut to the listener. A coat still on. The last train reflected in the glass. Let the song carry across the cut.</span></li>
+<li><b>8–12 s</b><span>Come back to the exact same glance. Now there’s somebody at the other end of it.</span></li>
+</ol>
+<p>Make a second version with the train shot two beats later. Show both at normal speed. Ask who was listening. If the answer is unclear, change the cut before you buy more motion.</p>
+<h3>Give the whole song a change of heart.</h3>
+<p>Here’s one five-minute map. These are story turns. Split each into as many shots as the performance asks for.</p>
+<dl class="map">
+<dt>0:00</dt><dd>Overture. A red studio lamp and a train signal come on together.</dd>
+<dt>0:24</dt><dd>Verse. The singer dedicates the song to an empty chair.</dd>
+<dt>1:08</dt><dd>Hook. The listener hears it through a single earbud.</dd>
+<dt>1:40</dt><dd>Second verse. The doors open. She stays on the platform.</dd>
+<dt>2:34</dt><dd>Bridge. Her thumb hovers over the call button. Give the solo to the hand.</dd>
+<dt>3:18</dt><dd>Last chorus. A phone rings in the booth. The singer turns the mic toward it.</dd>
+<dt>4:36</dt><dd>Outro. The train leaves. The chair is still empty. You can hear her now. Roll credits inside the tail, out at 5:00.</dd>
+</dl>
+<p>For an instrumental, let a recurring sound own the cut. Every time the high guitar answers, we see what the listener does next.</p>
+</div></section>
+<section id="board" class="bench">
+<div class="wrap"><div class="slug">03 / Cut &nbsp; · &nbsp; Local tool</div>
+<h2>Make a shot list you can hear.</h2>
+<p class="lede">Choose a mix to start a blank timeline, or try a sample. Press play and mark a cut whenever the picture needs to change. Each row holds one shot, a decision and its next fix.</p>
+<p class="credit">With thanks to <a href="https://www.reddit.com/r/Aimusicvideo/comments/1yu9pb7/comment/19uqqefsovri8/">u/SongFilm</a>. Their <a href="https://github.com/songfilm-ai/songfilm">SongFilm</a> studio and <a href="https://github.com/songfilm-ai/mvdirector">mvdirector</a> engine inspired the still-before-motion checks and the idea of saving each shot’s progress in a single file.</p>
+<div id="editor" hidden>
+<div class="desk">
+<div class="tools">
+<button class="solid" id="choose">Choose a mix</button><input hidden id="track" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac">
+<button class="ghost" id="demo12">12s study</button><button class="ghost" id="demo300">5 min story</button>
+<button class="link" id="load">Open saved list</button><button class="link" id="clear">Clear cuts</button><input hidden id="upload" type="file" accept=".json,application/json">
+</div>
+<p id="source"></p><p id="progress"></p>
+<audio id="song" controls preload="metadata" hidden aria-label="Your local mix"></audio>
+<div id="segments" aria-hidden="true"></div>
+<input id="playhead" type="range" step="1" min="0" max="299" value="0" aria-label="Song position, in frames">
+<div class="scrub"><span id="pos"></span><button class="ghost" id="split">+ Cut here</button></div>
+</div>
+<div class="columns" aria-hidden="true"><span>Shot / jump</span><span>Ends at</span><span>What changes? &nbsp; / &nbsp; Take, timing or repair</span><span>Decision</span></div>
+<div id="rows"></div>
+<div class="tools output"><button class="solid" id="save">Save list ↓</button><button class="ghost" id="csv">CSV ↓</button><button class="ghost" id="concat">Stills edit ↓</button><button class="link" id="undo" disabled>Undo cut</button></div>
+<p id="note" role="status"></p>
+<p class="fine">Your audio and notes stay in this tab. Matching lengths keep your cuts. Clear cuts starts fresh at the same length. Save a JSON list before leaving. Reopen it and choose the same mix to reconnect. The list includes timing and notes, never audio. CSV is for a spreadsheet. Stills edit gives you a timing file for FFmpeg.</p>
+</div>
+<details id="render"><summary>Turn the shot list into a local MP4 <span>Stills + FFmpeg</span></summary>
+<div><p>Use your own images. Start with a 12-second WAV for the study. For a full song use its matching list. In a fresh folder, save the recording as <code>mix.wav</code> and export one 1280 × 720 RGB PNG per row, named just like the shot buttons, including leading zeroes. Use the same image twice for the returning glance, with its two different filenames.</p>
+<p>Choose <strong>Stills edit</strong> above. Place <code>cut.ffconcat</code> in that folder. Install <a href="https://ffmpeg.org/download.html">FFmpeg</a> with libx264 and AAC support. Open a terminal in the folder and check <code>ffmpeg -version</code>. Then run this one line for the current board.</p>
+<pre><code id="command"></code></pre>
+<button class="link" id="copy" hidden>Copy command</button><span id="copied" role="status"></span>
+<p>The <a href="https://ffmpeg.org/ffmpeg-formats.html#concat-1">concat file</a> sets the still durations. Its repeated last file closes the final hold. The command stops at the board’s end and refuses to overwrite <code>rough.mp4</code>. If you change the timing, download a fresh list and copy the updated command. Watch once, then replace the stills that need motion in your editor.</p></div>
+</details>
+<noscript>For a manual edit put the photos on V1, in order, for four seconds each. Trim the last image to the end of the selected music. Follow step 06 to export.</noscript>
+</div></section>
+<section id="motion" class="wrap chapter">
+<div class="sectionTitle"><div class="slug">04 / Move</div><h2>Spend motion where it matters.</h2><p>Let the platform clock stand still. Spend the take on the moment she decides to stay.</p>
+<a class="link" href="../skills/#references">Open the cast sheets ↗</a></div>
+<div class="copy">
+<h3>Lock one face, one room, one prop.</h3>
+<p>Pick front, three-quarter and profile views you can use. Write down the parting, which ear has the earring and where the window is. Save an empty view of the room and both sides of the phone. Use the same references for the next shot. Check at phone size before marking <strong>Still OK</strong>.</p>
+<p>Film it yourself by fixing the camera, locking focus and marking where the actor stands just outside the frame. Get a clean background, one wide take and the hand close-up. For a generated shot, give the model one movement and a clear end position.</p>
+<blockquote>Locked camera across the platform. Her thumb stops a finger’s width above the call button. Train light crosses the glass from right to left. She looks up as the light leaves. Hold on her face.</blockquote>
+<details id="wan"><summary>Animate a still locally <span>ComfyUI · Wan2.2 5B</span></summary>
+<ol><li>Install <a href="https://docs.comfy.org/installation/desktop/install">Comfy Desktop</a> for your system. Check free disk space for the weights. The <a href="https://docs.comfy.org/tutorials/video/wan/wan2_2">official Wan2.2 guide</a> suggests 8 GB of video memory with offloading for the 5B example. Test a single shot on your machine.</li>
+<li>Open the Template Library and search for <strong>Wan2.2 5B</strong>. Choose the local hybrid workflow. Download the three files in the guide. Under <code>models/</code> put the 5B diffusion model in <code>diffusion_models/</code>, UMT5 in <code>text_encoders/</code> and the Wan2.2 VAE in <code>vae/</code>. Refresh and check the three loader menus.</li>
+<li>Enable <strong>Load Image</strong> if bypassed. Pick your approved still, replace the example prompt and run one draft at the template settings. Check the saved clip’s duration and frame rate. Keep the native playback speed when you bring it into the project. Save the graph, seed, input, model names and take number.</li>
+<li>Out of memory? Close other GPU tasks you own and try a shorter, smaller draft within the template’s limits. Fall back to the still or a filmed insert. Check every node before using private material. An API node can send work off your machine.</li></ol>
+</details>
+<h3>Give the big note a mouth.</h3>
+<p>Play the record on set. Start the camera early. Have the singer sing along through the line and the breath after it. Line up the scratch audio with the master waveform. Mute the camera sound, keep the picture, and check the start and end of the phrase.</p>
+<p>For generated performance, use an audio-driven workflow such as <a href="https://docs.comfy.org/tutorials/video/wan/wan2-2-s2v">Wan2.2 S2V</a>. It uses a separate, larger 14B model. Feed it a permitted portrait and a short vocal excerpt with a half-second of room on either side. Put the output back at the excerpt’s actual start. Trim that extra room only after checking the join.</p>
+<p>Watch once with the mix. Then mute it. On a B, M or P, do the lips meet before they open? Does the jaw stay open through the belt? If a consonant slips, slide the picture one frame and recheck both ends. If the mouth never closes, a timing shift won’t fix it. Try a pickup or cut to the listener. Keep the master where it is.</p>
+<details><summary>Three repairs from our cutting room</summary>
+<ul><li><b>Floating Italian shoe.</b> Track the toe and heel separately. Find the first point of contact. Hold that point against the floor while the weight settles. Check the shadow and the sole for bending.</li>
+<li><b>Backwards wrist.</b> Try the pose yourself. Move the elbow out and let the knuckles show beside the cheek. Check the thumb and the angle through the turn. A mirror flip also changes hair and costume.</li>
+<li><b>The goofy button.</b> Record an actual fingertip depressing a button. Composite the label later. Let the light respond after contact, then cut on the reaction.</li></ul></details>
+</div></section>
+<section class="wrap chapter" id="cost">
+<div class="sectionTitle"><div class="slug">05 / Budget</div><h2>What did you keep?</h2><p>Measure the cost of the seconds that survive the edit. Include every attempt, even the one with the extra hand.</p></div>
+<div class="copy">
+<h3>Price one scene before you order ten.</h3>
+<p>Count each keeper once, even if you reuse it. Enter your bill for the test and how much unique footage made it in. Then estimate how much new footage the full edit needs. Stills, repeats and footage you already own can carry a lot of a song.</p>
+<form id="budget" hidden>
+<div class="fields">
+<label>Test spend ($)<input min="0" max="10000000" type="number" step="any" required id="spend" value="6"></label>
+<label>Usable seconds<input type="number" min="0.01" max="86400" step="any" required id="kept" value="12"></label>
+<label>New seconds in final<input type="number" min="0" max="86400" step="any" required id="new" value="60"></label>
+<label>Full song (minutes)<input type="number" min="0.01" max="1440" step="any" required id="length" value="5"></label>
+<label>Other costs per film ($)<input type="number" min="0" max="10000000" required step="any" id="fixed" value="0"></label>
+<label>Number of films<input type="number" min="1" max="10000" required step="1" id="films" value="1"></label>
+</div><output id="estimate" aria-live="polite"></output>
+</form>
+<p class="fine">Example only. $6 for 12 usable seconds works out to $0.50 per second. At that rate, 60 new seconds in a five-minute edit costs $30, or $6 per finished minute. Include the test shots in the 60 if you use them. Add storage, transfers, electricity, labour or licences once. A chorus close-up can cost more than an empty room.</p>
+</div></section>
+<section class="wrap chapter" id="finish">
+<div class="sectionTitle"><div class="slug">06 / Finish</div><h2>Print it.</h2><p>Give somebody the whole song, with no explanation. Wait until the last note has gone. Ask what they were hoping she’d do.</p></div>
+<div class="copy">
+<h3>From rough cut to release.</h3>
+<ol class="finish"><li><strong>Replace one shot at a time.</strong> Put the chosen take on V2 over its still. Trim to the two cuts. Mute generated sound. Check the join with the shot on either side. Keep the previous edit until the new one works.</li>
+<li><strong>Match the room.</strong> Compare faces on adjacent frames. Match exposure first, then the colour of the light. Watch a hand enter, touch and leave. Check for flashes, missing frames, changing props and hard-to-read titles.</li>
+<li><strong>Give credit on the record.</strong> Identify the song, writers, performers, recording, image sources and collaborators. Log required attribution and changes. Check each use with its owner, including voices and likenesses. Caption the words actually sung. Keep unresolved material out of the public cut.</li>
+<li><strong>Render the full project.</strong> In <a href="https://docs.kdenlive.org/en/getting_started/quickstart.html">Kdenlive</a> choose File → Render. Use MP4 with H.264 picture and AAC audio. Match the project frame rate. Save a new version. Keep the source mix and editable project.</li>
+<li><strong>Watch the exported file.</strong> Try headphones and a phone speaker. Check the first breath, the loudest note, the quietest line and the entire tail. Look at a phone-size frame. Can you read the credits? Is the last sound still there?</li></ol>
+<p>Once you’re happy, publish the cleared cut on your own channel. Made a Claudia? Name her in the description, credit the original creator and <a href="https://claudia.locker/for-makers.html">see how the Locker finds films</a>.</p>
+<div class="last"><strong>Further down the rabbit hole</strong>
+<p>For a larger production, <a href="https://github.com/songfilm-ai/songfilm">SongFilm</a> has a demo mode and per-shot review. Its engine <a href="https://github.com/songfilm-ai/mvdirector/blob/main/docs/pipeline-and-qc.md">mvdirector</a> explains why even a lip-sync score needs a human ear. Live generation needs configured models and workflows. This page runs independently of both projects.</p>
+<p>Explore <a href="../skills/">our free maker kit</a> and <a href="https://claudia.locker/build.html">how other creators work</a>.</p></div>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="logo" href="../"><img width="31" height="31" src="../assets/on-air.svg" alt="">CLAUDIAVERSE</a><a href="#main" class="link">Back to the booth ↑</a>
+<p>ClaudiaVerse Studio by Deckwave. Claudia is an open character by <a href="https://claudia.gallery/use/">anabology</a>. The AI portraits of Astra Bell and Citywalker illustrate the exercise. Bring your own cleared material for your film.</p></div></footer>
+</body></html>
