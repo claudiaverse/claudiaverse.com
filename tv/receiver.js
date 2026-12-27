@@ -105,6 +105,11 @@ const deliaPage='locker/delia-alesia-dashko-sappy-alien.html';
 const friendsFilm='rjikMGZupo0';
 const flashNote='Rapid flashing lights, especially at 4:16.';
 const certificates=new Map([
+ ['sC6aYb_IgvM',{page:'locker/kaida-dj-sho.html',category:'AI as caregiver',alias:'caregiving'}],
+ ['O8fDLLopf5Y',{page:'locker/claudia-slopcore.html'}],
+ ['cWfuMUWXxes',{page:'locker/claudiaai-prompt-riot.html'}],
+ ['Gh_vABqOotU',{page:'locker/claudia-red-slopcore-music-videos.html'}],
+ ['wblV6eIgAYg',{page:'locker/claudia-green-slopcore-music-videos.html'}],
  [friendsFilm,{page:'locker/claudia-jxd.html',note:flashNote}],
  ['bKPKau4pmYE',{page:'locker/claudia-kira-virtual-sounds.html'}],
  ['xB8a2UdGwNo',{page:'locker/claudia-kira-virtual-sounds.html',alias:'Wife in Waiting'}],
@@ -777,12 +782,15 @@ function browse(kind='all',query=''){
 // Open materials in a related project never promote an upload to this list.
 const filmTerms=new Map(Object.entries({
  "XQWjvp3wjpo": "CC BY",
+ "5AeyQVIGay0": "CC BY",
  "1vpsaHaeNCc": "CC BY",
+ "oJXGU2zL3lM": "CC BY",
  "YvnkIz9h87U": "CC BY",
  "27AyHXV22MI": "CC BY",
  "pUlvKVrhF6M": "CC BY",
  "axu5LcHz8ig": "CC BY",
  "ia5JMQQ9NZo": "CC BY",
+ "aLRmcVU2oWw": "CC BY",
  "QhiHMOSBqJs": "CC BY",
  "DNUKI2nPPl8": "CC BY",
  "cjnLn1JCrwQ": "CC BY",
@@ -1059,7 +1067,7 @@ function addFriends(lineup,showsById){
  lineup.push(channel);
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=sets21'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=721c98747a11'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128]);
