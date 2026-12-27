@@ -185,6 +185,7 @@ function paint(i){
  const x=list[i],next=list[playableFrom(i+1)];
  el('name').textContent=x.title;
  certificate(x.id);
+ labelWork(x.id);
  const maker=makerCredit(x.by),runtime=x.seconds?lengthText(x.seconds):'';
  if(consolePanel)consolePanel.credit(x,maker,runtime);
  else el('maker').textContent=[maker,x.note,runtime].filter(Boolean).join(' · ');
@@ -501,9 +502,14 @@ function setupSpots(){
  function followShortcut(){
   const hash=location.hash;
   if(hash==='#privacy')el('privacy').open=true;
-  if(hash!=='#breaks'&&hash!=='#channels')return;
+  const film=/^#film-([A-Za-z0-9_-]{11})$/.exec(hash);
+  if(hash!=='#breaks'&&hash!=='#channels'&&hash!=='#open'&&!film)return;
   history.replaceState(null,'',location.pathname+location.search);
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  if(hash==='#open'||film){
+   browse(hash==='#open'?'open':'all',film?film[1]:'');
+   return;
+  }
   if(hash==='#breaks'&&premium(active))return;
   if(hash==='#breaks')toggle.scrollIntoView({block:'nearest'});
   el(hash==='#breaks'?'spotMenu':'browse').click();
@@ -699,6 +705,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
   t.append(node('b',x.title),node('small',makerCredit(x.by)));
   if(x.topic)t.append(node('span',x.topic,'topic'));
    if(certificates.has(x.id))t.append(node('em','✓ Keeper certified','seal'));
+  if(filmTerms.has(x.id))t.append(creditTag(x.id));
   consolePanel?.sign(r,x.by);
   r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
   r.onclick=()=>manual(()=>{selectFilm(j);reveal()});
@@ -759,18 +766,104 @@ function reveal(){
 function change(step){
  selectChannel(bank[(bank.indexOf(active)+step+bank.length)%bank.length],true);
 }
-function browse(){
+function browse(kind='all',query=''){
+ // The original click listeners pass a MouseEvent.
  hideDial();
- el('search').value='';filter='all';draw();
+ el('search').value=query;filter=kind==='open'?'open':'all';draw();
  openGuide(el('directory'));
  if(!matchMedia('(pointer:coarse)').matches)el('search').focus({preventScroll:true});
+}
+// Per-upload records from claudia.locker/assets/film-licences.json.
+// Open materials in a related project never promote an upload to this list.
+const filmTerms=new Map(Object.entries({
+ "XQWjvp3wjpo": "CC BY",
+ "1vpsaHaeNCc": "CC BY",
+ "YvnkIz9h87U": "CC BY",
+ "27AyHXV22MI": "CC BY",
+ "pUlvKVrhF6M": "CC BY",
+ "axu5LcHz8ig": "CC BY",
+ "ia5JMQQ9NZo": "CC BY",
+ "QhiHMOSBqJs": "CC BY",
+ "DNUKI2nPPl8": "CC BY",
+ "cjnLn1JCrwQ": "CC BY",
+ "-7R0ycqnkW4": "CC BY",
+ "B39fgCPW1SQ": "CC0"
+}));
+const resources=new Map(Object.entries({
+ "f-1NBmtQEC0": [
+  "solenne",
+  "Character",
+  "Solenne"
+ ],
+ "HP1nc4ttqos": [
+  "auto",
+  "Character",
+  "AUTO"
+ ],
+ "GrfRZEa6hZ0": [
+  "chet",
+  "Character",
+  "Chet G.P. Tee"
+ ],
+ "C3fxudvU-UU": [
+  "claudia",
+  "Character",
+  "Claudia"
+ ],
+ "9eWxpWKkhqc": [
+  "until",
+  "Code",
+  "Until Further Notice"
+ ],
+ "1DcMKz2eE-s": [
+  "soraivel",
+  "Data",
+  "Soraivel"
+ ],
+ "pXFR1Gf_OlI": [
+  "pdoom",
+  "Code",
+  "P(doom) video engine"
+ ]
+}));
+const openShort={
+ "title": "Late Checkout",
+ "key": "late-checkout",
+ "maker": "Harmless Research",
+ "seconds": 20,
+ "source": "https://gene.gallery/late-checkout/",
+ "licence": "CC0"
+};
+const openLibrary='https://claudia.locker/';
+function openLink(u,text,cls){
+ const link=node('a',text+' ↗',cls);
+ link.href=u;link.target='_blank';link.rel='noopener noreferrer';
+ return link;
+}
+function creditTag(id){
+ const term=filmTerms.get(id);
+ return term?node('em',term,'open-tag'):null;
+}
+function labelWork(id){
+ const box=el('open-credit'),label=filmTerms.get(id),kit=resources.get(id);
+ box.replaceChildren();box.hidden=!label&&!kit;
+ if(label)box.append(openLink(openLibrary+'licences.html#v-'+id,label+' · Film terms & credit','open-tag'));
+ else if(kit)box.append(openLink(openLibrary+'open.html#'+kit[0],(kit[1]==='Character'?'Character kit':kit[1])+' · '+kit[2],'kit-tag'));
 }
 function draw(){
  const term=normalize(el('search').value);
  const container=el('cards');container.replaceChildren();container.scrollTop=0;
  for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
- const groups=bank.filter(c=>filter==='all'||c.kind===filter);
- const matched=groups.filter(channelMatch(term));
+ const termsQuery=['ccby','creativecommonsattribution'].includes(term)?'CC BY':['cc0','creativecommonszero'].includes(term)?'CC0':'';
+ const openMode=filter==='open'||(filter==='all'&&(termsQuery!==''||['creativecommons','openfilms'].includes(term)));
+ const find=openMode&&(termsQuery||['open','openfilms','creativecommons'].includes(term))?'':term;
+ const groups=bank.filter(c=>openMode||filter==='all'||c.kind===filter);
+ const matched=openMode?[]:groups.filter(channelMatch(term));
+ el('dirTitle').textContent=openMode?'Open films':'All channels';
+ const sort=el('directory').querySelector('.channelOrder');
+ if(sort)sort.classList.toggle('open-sort-hidden',openMode);
+ const openMatch=(licence,text)=>licence&&(!termsQuery||licence===termsQuery)&&(!find||normalize(text).includes(find));
+ const shortMatch=(openMode||(term&&filter==='all'))&&openMatch(openShort.licence,[openShort.title,openShort.maker,'Gene',openShort.licence].join(' '));
  const found=new Map();
  function open(c,i,set=c.selected){
   el('directory').close();
@@ -778,19 +871,21 @@ function draw(){
   el('channel').focus({preventScroll:true});reveal();
  }
  // Shared uploads keep the same search destination in either sort order.
- if(term)for(const c of [...groups].sort((a,b)=>Number(!!a.library||a.n===386)-Number(!!b.library||b.n===386)||a.n-b.n)){
+ if(term||openMode)for(const c of [...groups].sort((a,b)=>Number(!!a.library||a.n===386)-Number(!!b.library||b.n===386)||a.n-b.n)){
   (c.programmes||[c]).forEach((p,set)=>p.shows.forEach((x,i)=>{
     if(denied.has(x.id)||((c.library||c.n===386)&&found.has(x.id)))return;
-    const cert=certificates.get(x.id);
-    if(term===normalize(x.id)||normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified',x.topic].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i,set:c.programmes?set:undefined});
+    const cert=certificates.get(x.id),terms=filmTerms.get(x.id);
+    const words=[x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified',x.topic,terms].filter(Boolean).join(' ');
+    if(openMode?openMatch(terms,words+' '+x.id):term===normalize(x.id)||normalize(words).includes(term))
+     found.set(x.id,{c,x,i,set:c.programmes?set:undefined});
   }));
  }
  // A direct-only listing is never a tuning target, even on random play.
- const direct=term&&filter==='all'?[...certificates].filter(([id,entry])=>
+ const direct=!openMode&&term&&filter==='all'?[...certificates].filter(([id,entry])=>
   entry.external&&tv.youtubeOnly(id)&&(normalize(id)===term||
    normalize(entry.external+' '+entry.maker+' Keeper certified').includes(term))):[];
  // By-request links are never a channel, an automatic fallback or a random pick.
- if(term){
+ if(term&&!openMode){
   const requests=new Map();
   for(const c of groups)for(const x of c.requests||[]){
    if(normalize(x.id)===term||normalize([x.title,x.by,x.handle,x.aliases].join(' ')).includes(term))
@@ -798,8 +893,24 @@ function draw(){
   }
   direct.push(...requests);
  }
- el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size+direct.length,'film'):filter==='creator'?'Each creator channel plays one maker.':filter==='category'?'Choose a theme. Switch sets in the programme guide.':'Pick a channel to play. Channel 63 follows Toronto time.';
- if(!term&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · Creator views · '+viewPeriod;
+ el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size+direct.length+(shortMatch?1:0),'film'):filter==='creator'?'Each creator channel plays one maker.':filter==='category'?'Choose a theme. Switch sets in the programme guide.':'Pick a channel to play. Channel 63 follows Toronto time.';
+ if(!term&&!openMode&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · Creator views · '+viewPeriod;
+ if(openMode){
+  el('results').textContent=count(found.size+(shortMatch?1:0),'film')+' · CC BY requires credit. CC0 credit is optional.';
+  const bar=node('div','','open-links');
+  bar.append(openLink(openLibrary+'licences.html','Film terms & credits'),openLink(openLibrary+'open.html','Character kits & code'));
+  container.append(bar);
+ }
+ if(shortMatch){
+   const card=node('div','','hit open-external');
+   card.append(node('span',openShort.licence));
+   card.append(openLink(openShort.source,openShort.title+' · '+lengthText(openShort.seconds)),
+    node('small',openShort.maker+' · Watch on Gene’s site · Film & instrumental'));
+   const pair=node('div','','open-pair');
+   pair.append(card,openLink(openLibrary+'licences.html#'+openShort.key,'Credit','open-more'));
+   pair.lastElementChild.setAttribute('aria-label','Terms and credit for '+openShort.title);
+   container.append(pair);
+ }
  if(librarySearch(term)&&matched.filter(c=>c.library).length===3)
   el('results').textContent='314 + 451 + 1066 = 1831 · Mary Shelley’s revised Frankenstein';
  for(const c of matched){
@@ -827,7 +938,14 @@ function draw(){
    const category=certificates.get(x.id)?.category;
    if(category)b.querySelector('small').append(' · '+category);
    if(certificates.has(x.id))b.querySelector('small').append(node('em','✓ Keeper certified','seal'));
-   b.onclick=()=>open(c,i,set);container.append(b);
+   if(filmTerms.has(x.id))b.querySelector('small').append(creditTag(x.id));
+   b.onclick=()=>open(c,i,set);
+   if(openMode){
+    const pair=node('div','','open-pair');
+    pair.append(b,openLink(openLibrary+'licences.html#v-'+x.id,'Credit','open-more'));
+    pair.lastElementChild.setAttribute('aria-label','Terms and credit for '+x.title);
+    container.append(pair);
+   }else container.append(b);
   }
  }
  if(direct.length)container.append(node('h3','Watch on YouTube','group'));
@@ -839,7 +957,7 @@ function draw(){
   if(certificates.has(id))card.append(certificateLink(id));
   container.append(card);
  }
- if(!matched.length&&!found.size&&!direct.length)container.append(node('p','No match here. Try All or a shorter name.','empty'));
+ if(!shortMatch&&!matched.length&&!found.size&&!direct.length)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
 // Pick a starting set once, by Toronto calendar day, without interrupting playback at midnight.
 const dayParts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',
@@ -1003,7 +1121,10 @@ async function init(){
  el('browse').onclick=el('channel').onclick=browse;
  el('search').oninput=draw;
  el('close').onclick=()=>el('directory').close();
- for(const b of el('tabs').children)b.onclick=()=>{filter=b.dataset.kind;draw()};
+ for(const b of el('tabs').children)b.onclick=()=>{
+  if(b.dataset.kind!=='open'&&/^(ccby|cc0|creativecommons|creativecommonsattribution|creativecommonszero|openfilms)$/.test(normalize(el('search').value)))el('search').value='';
+  filter=b.dataset.kind;draw()
+ };
  el('lower').onclick=()=>change(-1);el('higher').onclick=()=>change(1);
  el('now').onclick=showNow;
  const bellIndex=house.shows.findIndex(x=>x.id==='s8Fh_LgNX3A');
