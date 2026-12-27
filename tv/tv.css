@@ -560,3 +560,7 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
 #setPicker:focus-visible,.request:focus-visible{outline:2px solid var(--station);outline-offset:-2px}
 .request{color:var(--ink);text-decoration:none}
 .request .guideTime,.request:hover b{color:var(--station)}
+
+/* Keep the library slate centred even when its minimum height exceeds 9/16 of the cabinet width. */
+#cover.library{width:100%}
+.show .topic{display:block;margin-top:4px;color:var(--dim);font-size:13px;line-height:1.35;overflow-wrap:anywhere}

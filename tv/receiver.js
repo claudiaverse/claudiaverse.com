@@ -522,11 +522,15 @@ const node=(tag,str,cls)=>{
 const count=(n,noun)=>n+' '+noun+(n===1?'':'s');
 const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const channelHint=c=>c.clue?c.hint+' · '+c.clue:c.hint;
+// These numbers add up to the year of Mary Shelley's revised Frankenstein.
+// A search opens all three shelves. 1831 itself is not a channel.
+const librarySearch=term=>['1831','frankenstein','maryshelley'].includes(term);
 function channelMatch(term){
  const digits=term.match(/^(?:ch(?:annel)?)?(\d+)$/);
  const exact=digits&&byNumber.get(Number(digits[1]));
  if(exact)return c=>c===exact;
- return c=>!term||normalize('CH '+c.n+' '+c.name+' '+channelHint(c)+(premium(c)?' Half Million Club 500K Premium':'')).includes(term);
+ return c=>!term||(c.library&&librarySearch(term))||
+  normalize('CH '+c.n+' '+c.name+' '+channelHint(c)+(premium(c)?' Half Million Club 500K Premium':'')+' '+(c.keywords||'')).includes(term);
 }
 function intro(){
  if(premium(active))return notice('Premium · No station breaks. YouTube may still show ads.');
@@ -541,6 +545,8 @@ const signatures={
  75:['#63eee5','#416bfa','grid'],76:['#a7caff','#815efe','slash'],
  77:['#ffc49a','#ee5845','film'],78:['#c7abff','#679de8','rings'],
  106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash'],
+ 314:['#6afadd','#3676ec','grid'],451:['#ff947c','#eb365b','wave'],
+ 1066:['#ffda89','#bd662f','rings'],
  588:['#ffadcc','#b83886','pulse'],924:['#ffce80','#eb5a42','rings']
 };
 function theme(host,c){
@@ -681,6 +687,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
   }
   const r=node('button','','show'),t=node('span');
   t.append(node('b',x.title),node('small',makerCredit(x.by)));
+  if(x.topic)t.append(node('span',x.topic,'topic'));
    if(certificates.has(x.id))t.append(node('em','✓ Keeper certified','seal'));
   consolePanel?.sign(r,x.by);
   r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
@@ -704,6 +711,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  el('tune').textContent=mainChannel()?'Join in progress':'Random start';
  el('screen').hidden=el('off').hidden=el('return').hidden=true;
  el('cover').hidden=false;
+ el('cover').classList.toggle('library',!!c.library);
  el('cover').querySelector('img').hidden=!mainChannel();
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
@@ -720,6 +728,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  g.scrollTop=0;showNow();intro();
  const u=new URL(location.href);
  if(mainChannel())u.searchParams.delete('ch');else u.searchParams.set('ch',String(c.n));
+ if(c.library&&u.searchParams.get('q')==='1831')u.searchParams.delete('q');
  history.replaceState(null,'',u);
  if(play){start(i);reveal()}
 }
@@ -748,11 +757,11 @@ function draw(){
   el('channel').focus({preventScroll:true});reveal();
  }
  // Shared uploads keep the same search destination in either sort order.
- if(term)for(const c of [...groups].sort((a,b)=>a.n-b.n)){
+ if(term)for(const c of [...groups].sort((a,b)=>Number(!!a.library)-Number(!!b.library)||a.n-b.n)){
   (c.programmes||[c]).forEach((p,set)=>p.shows.forEach((x,i)=>{
-    if(denied.has(x.id))return;
+    if(denied.has(x.id)||(c.library&&found.has(x.id)))return;
     const cert=certificates.get(x.id);
-    if(term===normalize(x.id)||normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified'].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i,set:c.programmes?set:undefined});
+    if(term===normalize(x.id)||normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified',x.topic].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i,set:c.programmes?set:undefined});
   }));
  }
  // A direct-only listing is never a tuning target, even on random play.
@@ -770,6 +779,8 @@ function draw(){
  }
  el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size+direct.length,'film'):filter==='creator'?'Each creator channel plays one maker.':filter==='category'?'Choose a theme. Switch sets in the programme guide.':'Pick a channel to play. Channel 63 follows Toronto time.';
  if(!term&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · Creator views · '+viewPeriod;
+ if(librarySearch(term)&&matched.filter(c=>c.library).length===3)
+  el('results').textContent='314 + 451 + 1066 = 1831 · Mary Shelley’s revised Frankenstein';
  for(const c of matched){
   const b=node('button','','tile '+c.kind);
   theme(b,c);
@@ -844,6 +855,44 @@ function programme(raw){
  c.shows=c.programmes[c.selected].shows;
  return c;
 }
+// Reuse only playable catalogue rows. Guide notes stay on these channels.
+function addLibrary(lineup,showsById){
+ const shelves=[
+  {n:314,name:'Science & Maths',hint:'3.14 · From a spinning Earth to the last proof',
+   keywords:'π pi mathematics physics biology computing',picks:[
+    ['1jkYt6h28lI','How fast are we moving at rest?'],
+    ['vuiHmuWUuzc','Homeostasis in a hotel'],
+    ['0Ld9o5GTl5c','Ada Lovelace gets a call from the future'],
+    ['kN4waCh4u3s','Riemann in a UK garage beat'],
+    ['Lxr0oIR1Ja0','Imagine the morning after the last proof'],
+    ['NrzbZaSMa_k','How much power does a civilisation need?']
+   ]},
+  {n:451,name:'Literature',hint:'Fahrenheit 451 · Old stories find new narrators',
+   keywords:'Bradbury books fiction poetry myth novels',picks:[
+    ['kkwXVExCjg4','Claudia takes on the Odyssey'],
+    ['ZhCYR6YC5MA','Why did Orpheus look back?'],
+    ['Yo6UcXn4_kM','A Norse prophecy by the fire'],
+    ['8PcDY2sDnWM','T. S. Eliot goes on a date'],
+    ['BeMDaSp8rss','The Fellowship through the eyes of the Ring'],
+    ['XlZm7wip73A','Veronika steps out of her novel to sing']
+   ]},
+  {n:1066,name:'History',hint:'Hastings · Stories of money, work and invention',
+   keywords:'historical past technology labour history',picks:[
+    ['pS5HRNLENTI','Five thousand years of money'],
+    ['dZNxwb3znGo','From the printing press to the VCR'],
+    ['jScso_Zhw-o','Who fought for the weekend?'],
+    ['BRsS7DesrVA','Claude Shannon and the switchboard'],
+    ['jLXW6iHOIxQ','Apollo 8 on Christmas Eve, 1968'],
+    ['JoWrVO47-Xs','A day in 1994, before the smartphone']
+   ]}
+ ];
+ for(const {picks,...shelf} of shelves){
+  if(lineup.some(c=>c.n===shelf.n||c.former===shelf.n))continue;
+  const shows=picks.filter(([id])=>showsById.has(id)).map(([id,topic])=>({...showsById.get(id),topic}));
+  const channel=programme({...shelf,kind:'category',library:true,setName:shelf.name,shows});
+  if(channel)lineup.push(channel);
+ }
+}
 async function init(){
  const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=sets21'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
@@ -883,6 +932,7 @@ async function init(){
   lineup.push({n:924,kind:'category',name:'Working as Intended',
    hint:'WAI covers and the original by Telosapien',shows:wai});
  }
+ addLibrary(lineup,showsById);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
@@ -943,8 +993,8 @@ async function init(){
  for(const b of document.querySelectorAll('button:disabled:not(.show)'))b.disabled=false;
  positionInFilm();
  if(params.get('random')==='1')randomFilm();
- else if(params.get('q')==='certified'){
-  browse();el('search').value='certified';draw();
+ else if(['certified','1831'].includes(params.get('q'))){
+  browse();el('search').value=params.get('q');draw();
  }
 
 }
