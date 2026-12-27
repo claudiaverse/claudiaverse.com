@@ -564,3 +564,11 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
 /* Keep the library slate centred even when its minimum height exceeds 9/16 of the cabinet width. */
 #cover.library{width:100%}
 .show .topic{display:block;margin-top:4px;color:var(--dim);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+
+/* CH 386 · a phosphor screen with a steady, readable warning. */
+#cover.friends{width:100%;min-height:236px}
+.friends #slate{padding:2% 5% max(16%,62px)}
+.friends #slate strong{font-size:clamp(22px,7.6cqw,80px);text-shadow:.04em .04em #743ca7}
+.friends #slate p{font-weight:700;color:var(--station);font-size:clamp(13px,2.35cqw,21px)}
+#flash-note{display:block;margin-top:1.5cqw;font:600 clamp(12px,1.85cqw,16px)/1.35 DM,sans-serif;color:var(--ink)}
+.friends .choose{bottom:5%}

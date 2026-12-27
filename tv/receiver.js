@@ -102,7 +102,10 @@ const stationSeed=c=>c.former??c.n;
 const denied=new Set();
 // Editorial recognition belongs to an upload, never an entire artist or title.
 const deliaPage='locker/delia-alesia-dashko-sappy-alien.html';
+const friendsFilm='rjikMGZupo0';
+const flashNote='Rapid flashing lights, especially at 4:16.';
 const certificates=new Map([
+ [friendsFilm,{page:'locker/claudia-jxd.html',note:flashNote}],
  ['bKPKau4pmYE',{page:'locker/claudia-kira-virtual-sounds.html'}],
  ['xB8a2UdGwNo',{page:'locker/claudia-kira-virtual-sounds.html',alias:'Wife in Waiting'}],
  ['GrfRZEa6hZ0',{page:'films.html?q=GrfRZEa6hZ0',alias:'aditazzz'}],
@@ -137,7 +140,7 @@ function randomFilm(){
  const here=list[idx<0?onAir:idx]?.id;
  const choices=new Map();
  for(const c of bank)for(const [i,x] of c.shows.entries()){
-  if(x.id===here||denied.has(x.id))continue;
+  if(x.id===here||x.id===friendsFilm||denied.has(x.id))continue;
   if(!choices.has(x.id)||c===active)choices.set(x.id,{c,i});
  }
  if(!choices.size){notice('No other films available right now.');return}
@@ -147,7 +150,7 @@ function randomFilm(){
 function playableFrom(index,step=1){
  for(let n=0;n<list.length;n++){
   const i=((index+n*step)%list.length+list.length)%list.length;
-  if(!denied.has(list[i].id))return i;
+  if(list[i].id!==friendsFilm&&!denied.has(list[i].id))return i;
  }
  return -1;
 }
@@ -297,8 +300,15 @@ function attach(){
    }
  }});
 }
-function start(i,at=0,skipped=0,step=1){
- const pick=playableFrom(i,step);
+// Only the labelled Play button on the warning slate can start JxD's film.
+// Tuning, search and guide selections show the slate. Automatic loops skip it.
+function selectFilm(i){
+ if(list[i]?.id===friendsFilm){handoff.finish();stop()}
+ else start(i);
+}
+function start(i,at=0,skipped=0,step=1,fromSlate=false){
+ const explicit=fromSlate&&i===0&&list[0].id===friendsFilm&&!denied.has(friendsFilm);
+ const pick=explicit?0:playableFrom(i,step);
  if(pick<0){stop();notice('No films available here. Choose another channel.');return}
  if(pick!==(i+list.length)%list.length)at=0;
  browseSeparately(true);
@@ -546,7 +556,7 @@ const signatures={
  77:['#ffc49a','#ee5845','film'],78:['#c7abff','#679de8','rings'],
  106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash'],
  314:['#6afadd','#3676ec','grid'],451:['#ff947c','#eb365b','wave'],
- 1066:['#ffda89','#bd662f','rings'],
+ 386:['#86ffcf','#9e60ff','scan'],1066:['#ffda89','#bd662f','rings'],
  588:['#ffadcc','#b83886','pulse'],924:['#ffce80','#eb5a42','rings']
 };
 function theme(host,c){
@@ -691,7 +701,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
    if(certificates.has(x.id))t.append(node('em','✓ Keeper certified','seal'));
   consolePanel?.sign(r,x.by);
   r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
-  r.onclick=()=>manual(()=>{start(j);reveal()});
+  r.onclick=()=>manual(()=>{selectFilm(j);reveal()});
   g.append(r);rows.push(r);
   insertBreak(j,g);
   if(denied.has(x.id))markUnavailable(j);
@@ -711,12 +721,23 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  el('tune').textContent=mainChannel()?'Join in progress':'Random start';
  el('screen').hidden=el('off').hidden=el('return').hidden=true;
  el('cover').hidden=false;
+ const friends=list[0].id===friendsFilm;
  el('cover').classList.toggle('library',!!c.library);
+ el('cover').classList.toggle('friends',friends);
+ if(friends){
+  el('start').textContent='▶ Play JxD';
+  el('start').setAttribute('aria-describedby','flash-note');
+  el('tune').textContent='Skip first film';
+ }else el('start').removeAttribute('aria-describedby');
  el('cover').querySelector('img').hidden=!mainChannel();
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
  s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':channelHint(c);
+ if(friends){
+  const warning=node('span','JxD · '+flashNote);
+  warning.id='flash-note';s.querySelector('p').append(warning);
+ }
  el('bell-direct').hidden=mainChannel();
  el('single-link').hidden=c.n!==924;
  for(const b of el('presets').children){
@@ -730,7 +751,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  if(mainChannel())u.searchParams.delete('ch');else u.searchParams.set('ch',String(c.n));
  if(c.library&&u.searchParams.get('q')==='1831')u.searchParams.delete('q');
  history.replaceState(null,'',u);
- if(play){start(i);reveal()}
+ if(play){selectFilm(i);reveal()}
 }
 function reveal(){
  el('cabinet').scrollIntoView({block:'nearest'});
@@ -757,9 +778,9 @@ function draw(){
   el('channel').focus({preventScroll:true});reveal();
  }
  // Shared uploads keep the same search destination in either sort order.
- if(term)for(const c of [...groups].sort((a,b)=>Number(!!a.library)-Number(!!b.library)||a.n-b.n)){
+ if(term)for(const c of [...groups].sort((a,b)=>Number(!!a.library||a.n===386)-Number(!!b.library||b.n===386)||a.n-b.n)){
   (c.programmes||[c]).forEach((p,set)=>p.shows.forEach((x,i)=>{
-    if(denied.has(x.id)||(c.library&&found.has(x.id)))return;
+    if(denied.has(x.id)||((c.library||c.n===386)&&found.has(x.id)))return;
     const cert=certificates.get(x.id);
     if(term===normalize(x.id)||normalize([x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified',x.topic].filter(Boolean).join(' ')).includes(term))found.set(x.id,{c,x,i,set:c.programmes?set:undefined});
   }));
@@ -893,6 +914,27 @@ function addLibrary(lineup,showsById){
   if(channel)lineup.push(channel);
  }
 }
+// FUN on a telephone keypad. Keep creator uploads in their original players.
+function addFriends(lineup,showsById){
+ if(lineup.some(c=>c.n===386||c.former===386))return;
+ const first=showsById.get(friendsFilm)||{id:friendsFilm,title:'computers can be your friends ＜3',by:'JxD',handle:'@jxddk',seconds:275};
+ if(!inRotation(first))return;
+ const picks=[
+  ['OdzXnvBSSzw','HedgehoGPT, meet Chamelemini.'],
+  ['Yw0ZiNi697M','My biggest fan runs on electricity.'],
+  ['anIHEU6eLfE','Which squares prove you’re human?'],
+  ['2aJUoKLFQeg','Claude and ChatGPT have doubts about us.'],
+  ['9zmwDQ820rQ','Asking for a friend, obviously.'],
+  ['TtkxQV1a0h0','Save a seat for Player Two.']
+ ];
+ const shows=[{...first,topic:flashNote},...picks.filter(([id])=>showsById.has(id))
+  .map(([id,topic])=>({...showsById.get(id),topic}))];
+ const channel=programme({n:386,kind:'category',name:'Computers Can Be Your Friends',
+  hint:'Having fun with Claudialikes',keywords:'FUN 386 JxD Claudia-likes',setName:'Dial FUN',shows});
+ if(!channel||channel.shows.length<2)return;
+ showsById.set(friendsFilm,first);
+ lineup.push(channel);
+}
 async function init(){
  const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=sets21'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
@@ -933,6 +975,7 @@ async function init(){
    hint:'WAI covers and the original by Telosapien',shows:wai});
  }
  addLibrary(lineup,showsById);
+ addFriends(lineup,showsById);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
@@ -970,8 +1013,9 @@ async function init(){
   selectChannel(house,true,bellIndex);
  };
  el('bell-direct').onclick=playBell;
- el('start').onclick=()=>{if(mainChannel())playBell();else start(0);el('guide').scrollTop=0};
+ el('start').onclick=()=>{if(mainChannel())playBell();else start(0,0,0,1,true);el('guide').scrollTop=0};
  el('return').onclick=el('tune').onclick=()=>manual(()=>{
+  if(list[0].id===friendsFilm){start(1);return}
   if(!mainChannel()){start(Math.floor(Math.random()*list.length));return}
   const s=slot();
   if(!s.gap)start(s.i,s.at);
