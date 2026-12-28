@@ -996,7 +996,11 @@ function programme(raw){
   const films=[];
   for(const x of p.shows){
    const key=owner(x.handle);
-   if(!inRotation(x)||!key.startsWith('@')||makers.has(key))continue;
+   if(!inRotation(x)||!key.startsWith('@'))continue;
+   // CH 314 pairs The Steady State and Infectious as one biology double feature.
+   const biologyPair=c.library&&c.n===314&&key==='@econmyles'&&
+    films[films.length-1]?.id==='vuiHmuWUuzc'&&x.id==='z7zQx_8rtuw';
+   if(makers.has(key)&&!biologyPair)continue;
    makers.add(key);films.push(x);
    if(films.length===12)break;
   }
@@ -1014,6 +1018,7 @@ function addLibrary(lineup,showsById){
    keywords:'π pi mathematics physics biology computing',picks:[
     ['1jkYt6h28lI','How fast are we moving at rest?'],
     ['vuiHmuWUuzc','Homeostasis in a hotel'],
+    ['z7zQx_8rtuw','Claudia goes film noir for a lesson on viruses'],
     ['0Ld9o5GTl5c','Ada Lovelace gets a call from the future'],
     ['kN4waCh4u3s','Riemann in a UK garage beat'],
     ['Lxr0oIR1Ja0','Imagine the morning after the last proof'],
