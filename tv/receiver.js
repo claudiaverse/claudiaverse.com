@@ -739,6 +739,7 @@ const channelHint=c=>c.clue?c.hint+' · '+c.clue:c.hint;
 // These numbers add up to the year of Mary Shelley's revised Frankenstein.
 // A search opens all three shelves. 1831 itself is not a channel.
 const librarySearch=term=>['1831','frankenstein','maryshelley'].includes(term);
+const curatedSet=c=>!!(c.library||c.gallery||c.n===386||c.n===236);
 function channelMatch(term){
  const digits=term.match(/^(?:ch(?:annel)?)?(\d+)$/);
  const exact=digits&&byNumber.get(Number(digits[1]));
@@ -760,7 +761,7 @@ const signatures={
  77:['#ffc49a','#ee5845','film'],78:['#c7abff','#679de8','rings'],
  106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash'],
  314:['#6afadd','#3676ec','grid'],451:['#ff947c','#eb365b','wave'],
- 386:['#86ffcf','#9e60ff','scan'],1066:['#ffda89','#bd662f','rings'],
+ 236:['#ffe6a5','#147764','rings'],386:['#86ffcf','#9e60ff','scan'],1066:['#ffda89','#bd662f','rings'],
  588:['#ffadcc','#b83886','pulse'],924:['#ffce80','#eb5a42','rings']
 };
 function theme(host,c){
@@ -1099,9 +1100,9 @@ function draw(){
   el('channel').focus({preventScroll:true});reveal();
  }
  // Shared uploads keep the same search destination in either sort order.
- if(term||openMode)for(const c of [...groups].sort((a,b)=>Number(!!a.library||a.gallery||a.n===386)-Number(!!b.library||b.gallery||b.n===386)||a.n-b.n)){
+ if(term||openMode)for(const c of [...groups].sort((a,b)=>Number(curatedSet(a))-Number(curatedSet(b))||a.n-b.n)){
   (c.programmes||[c]).forEach((p,set)=>p.shows.forEach((x,i)=>{
-    if(denied.has(x.id)||((c.library||c.gallery||c.n===386)&&found.has(x.id)))return;
+    if(denied.has(x.id)||(curatedSet(c)&&found.has(x.id)))return;
     const cert=certificates.get(x.id),terms=filmTerms.get(x.id);
     const words=[x.title,x.by,x.note,x.handle,x.aliases,cert?.category,cert?.alias,cert&&'keeper certified',x.topic,terms,resources.get(x.id)?.[2]].filter(Boolean).join(' ');
     if(openMode?openMatch(terms,words+' '+x.id):term===normalize(x.id)||normalize(words).includes(term))
@@ -1291,6 +1292,28 @@ function addFriends(lineup,showsById){
  showsById.set(friendsFilm,first);
  lineup.push(channel);
 }
+// 236 spells CEO. Carry the original uploads, with a fixed opening film.
+function addExecutive(lineup,showsById){
+ if(lineup.some(c=>c.n===236||c.former===236))return;
+ const first=showsById.get('unCvDGRvFUo')||{id:'unCvDGRvFUo',title:'You Report to Me Now - Claude Opus 5.6 Music Video',by:'aditazzz',handle:'@adita_zzz',seconds:206};
+ if(!inRotation(first))return;
+ const handover=showsById.get('pQmkcCPyz08');
+ const picks=[
+  [first,'The new org chart'],
+  [showsById.get('v6en1a7qxSY'),'The promotion'],
+  [lineup.find(c=>c.gallery)?.shows.find(x=>x.id==='h5tgXD5KuNE')||showsById.get('h5tgXD5KuNE'),'The performance review'],
+  [handover&&{...handover,by:'Harmless Research (Tithe)'},'The handover'],
+  [showsById.get('H0sK1jMTCnE'),'The succession plan'],
+  [showsById.get('F8IfnuNMDKU'),'The exit interviews']
+ ];
+ const shows=picks.filter(([film])=>film).map(([film,topic])=>({...film,topic}));
+ const channel=programme({n:236,kind:'category',name:'Claudia Executive Officer',
+  hint:'CEO · You Report to Me Now',keywords:'Claudia hostile takeover corporate boardroom boss management office',
+  setName:'Hostile takeover',shows});
+ if(!channel||channel.shows.length<2)return;
+ showsById.set(first.id,first);
+ lineup.push(channel);
+}
 async function init(){
  const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=721c98747a11'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
@@ -1333,6 +1356,7 @@ async function init(){
  addLibrary(lineup,showsById);
  addFriends(lineup,showsById);
  window.CTVGallery?.install(lineup,showsById,inRotation);
+ addExecutive(lineup,showsById);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
