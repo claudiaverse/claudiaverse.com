@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101011">
-<meta name="description" content="Find your way into Claudia's music videos. Meet the makers, follow a themed set of originals, or make a Claudia of your own.">
+<meta name="description" content="Watch ClaudiaVerse TV, find a music video, meet the makers, or make a Claudia of your own.">
 <link rel="canonical" href="https://claudiaverse.com/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <title>Claudiaverse · Music videos, makers, and Takeouts</title>
 <link rel="icon" href="assets/on-air.svg">
 <link rel="preload" href="assets/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=book63">
+<link rel="stylesheet" href="style.css?v=0ed752dbb2ad">
 <script defer src="assets/catalog.js"></script>
 <script defer src="assets/deckwave/deckwave-meters.js?v=1"></script>
 <script defer src="assets/deckwave/handoff.js?v=listen17"></script>
@@ -48,7 +48,15 @@
 <a href="#main" class="skip">Skip to the spotlight</a>
 <header id="home"><div class="bar wrap">
 <a class="logo" href="#home"><img width="35" height="35" src="assets/on-air.svg" alt="">CLAUDIAVERSE</a>
-<nav id="nav" aria-label="Main"><a href="#home" aria-current="page">Spotlight</a><a href="#takeouts">Takeouts</a><a href="/tv/">TV</a><a href="/dinner/">Dinner</a><a href="terms/">Termbase</a><a href="skills/">Skills</a><a href="#make">Make</a><button type="button" class="log-off" aria-haspopup="dialog" aria-controls="outside" hidden><svg aria-hidden="true"><use href="#hang-up"/></svg>Log off</button></nav>
+<a class="watch-tv" href="/tv/">
+ <svg aria-hidden="true" viewBox="0 0 30 26" width="30" height="26">
+  <path d="m9 2 5 5 6-6M7 23v2m16-2v2"/>
+  <rect x="1" y="6" width="28" height="17" rx="4" fill="currentColor"/>
+  <path d="m9 10 8 4.5L9 19zM22 11h2m-2 4h2" fill="var(--screen)" stroke="var(--screen)" stroke-width="1.5"/>
+ </svg>
+ Watch TV
+</a>
+<nav id="nav" aria-label="Main"><a href="#home" aria-current="page">Spotlight</a><a href="#takeouts">Takeouts</a><a href="/dinner/">Dinner</a><a href="terms/">Termbase</a><a href="skills/">Skills</a><a href="#make">Make</a><button type="button" class="log-off" aria-haspopup="dialog" aria-controls="outside" hidden><svg aria-hidden="true"><use href="#hang-up"/></svg>Log off</button></nav>
 <div class="actions"><button class="icon" id="find" aria-label="Search films and makers" title="Search (/)"><svg><use href="#search"/></svg></button><a href="https://claudia.locker/" class="locker" title="Explore the fan directory" aria-label="Explore the Claudia.locker fan directory">Claudia.locker <svg><use href="#ext"/></svg></a><button id="menu" class="icon" aria-expanded="false" aria-label="Menu" aria-controls="nav"><svg><use href="#more"/></svg></button></div>
 </div></header>
 <main id="main">
@@ -80,6 +88,20 @@
 <button class="circle prev" id="previous" aria-label="Previous spotlight"><svg><use href="#arr"/></svg></button><button class="circle" id="next" aria-label="Next spotlight"><svg><use href="#arr"/></svg></button>
 </div>
 </div>
+</section>
+<section class="tv-strip" aria-label="ClaudiaVerse TV channels">
+ <div class="wrap">
+  <a class="tv-station" href="/tv/" aria-label="Watch ClaudiaVerse TV on Channel 63">
+   <strong>CLAUDIA<span>VERSE</span><i>.TV</i></strong>
+   <span>Music videos, back to back</span>
+  </a>
+  <div class="tv-presets">
+   <a href="/tv/?ch=70"><b>CH 70</b>After Hours</a>
+   <a href="/tv/?ch=74"><b>CH 74</b>Comic Relief</a>
+   <a href="/tv/?ch=78"><b>CH 78</b>First Contact</a>
+  </div>
+  <a class="tv-tune" href="/tv/">Tune in <svg aria-hidden="true"><use href="#arr"/></svg></a>
+ </div>
 </section>
 <details id="claudia-count" class="cc-roll wrap" data-claudia-tally="https://claudia.locker/assets/claudia-count.json">
   <summary>
@@ -168,7 +190,7 @@
 </div></div>
 </section>
 </main>
-<footer><div class="wrap"><a href="#home" class="logo"><img src="assets/on-air.svg" alt="" height="31" width="31">CLAUDIAVERSE</a><div class="footlinks"><a href="https://claudia.locker/pitch/">Pitch an idea</a><a href="https://www.youtube.com/@deckwave-app">YouTube</a><a href="https://claudia.locker/for-makers.html">For makers</a><a href="https://claudia.locker/release.html">Give remix permission</a><a href="https://claudia.locker/permissions.html">Permissions</a><button id="about">About</button><button type="button" class="log-off" aria-haspopup="dialog" aria-controls="outside" hidden><svg aria-hidden="true"><use href="#hang-up"/></svg>Log off</button></div>
+<footer><div class="wrap"><a href="#home" class="logo"><img src="assets/on-air.svg" alt="" height="31" width="31">CLAUDIAVERSE</a><div class="footlinks"><a href="/tv/">Watch TV</a><a href="https://claudia.locker/pitch/">Pitch an idea</a><a href="https://www.youtube.com/@deckwave-app">YouTube</a><a href="https://claudia.locker/for-makers.html">For makers</a><a href="https://claudia.locker/release.html">Give remix permission</a><a href="https://claudia.locker/permissions.html">Permissions</a><button id="about">About</button><button type="button" class="log-off" aria-haspopup="dialog" aria-controls="outside" hidden><svg aria-hidden="true"><use href="#hang-up"/></svg>Log off</button></div>
 <p>Independent fan project by <a href="https://deckwave.fm/">Deckwave</a>. Claudia was created by <a href="https://claudia.gallery/">anabology</a>.</p></div></footer>
 <dialog id="outside" aria-labelledby="outside-title" aria-describedby="outside-script">
  <div class="call-bar">
