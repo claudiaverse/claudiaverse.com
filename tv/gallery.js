@@ -10,7 +10,12 @@
   {"id":"7c-DHRLYs5o","title":"THAT’S NOT HOW IT GOES (Official Music Video | Black Period | ClaudiaAI)","by":"Prompt Riot Music","handle":"@PromptRiotMusic","seconds":287},
   {"id":"h5tgXD5KuNE","title":"My Boss Caught Me Using A.I. Then I Caught Him. | Claude Music Video","by":"TheSignalWithin","handle":"@TheSignalWithin","seconds":315}
  ];
- const chartIds=new Set(weekThree.map(x=>x.id));
+ // Only these Week 2 places were confirmed by the frozen Week 3 prevRank fields.
+ const weekTwo=[
+  {"id":"0x61Mh-7z0U","title":"Where Is Everybody? | Claude Wrote a Song About Its Own Consciousness","by":"TheSignalWithin","handle":"@TheSignalWithin","seconds":220,"rank":9},
+  {"id":"A_IarYHKxVU","title":"Opus 5.5 vs GPT-6.3 Astra: I Asked Both About Their Own Consciousness","by":"TheSignalWithin","handle":"@TheSignalWithin","seconds":535,"rank":10}
+ ];
+ const chartIds=new Set([...weekThree,...weekTwo].map(x=>x.id));
  const key='ctv.stars.v1', matched=new Set(snapshot.ids), el=id=>document.getElementById(id);
  const strip=el('save-strip'), star=el('save-star'), mine=el('my-stars'), out=el('visit-gallery');
  const dialog=el('star-shelf'), saved=el('saved-films'), note=el('via-gallery');
@@ -67,17 +72,23 @@
    films=lookup;
    if(lineup.some(c=>c.n===97||c.former===97))return;
    const shows=[];
-   for(const [i,entry] of weekThree.entries()){
-    const x=lookup.get(entry.id)||entry;
-    if(!allowed(x))continue;
-    if(!lookup.has(x.id))lookup.set(x.id,x);
-    shows.push({...x,topic:'Week 3 · #'+(i+1)});
+   for(const [week,entries] of [[3,weekThree],[2,weekTwo]]){
+    for(const [i,{rank=i+1,...entry}] of entries.entries()){
+     const x=lookup.get(entry.id)||entry;
+     if(!allowed(x))continue;
+     if(!lookup.has(x.id))lookup.set(x.id,x);
+     shows.push({...x,topic:'Week '+week+' · #'+rank});
+    }
    }
-   if(shows.length)lineup.push({n:97,kind:'category',gallery:true,name:'attention.gallery',hint:'Week 3 · Duel Top 5',keywords:'attention gallery duel chart top five',shows});
+   if(shows.length)lineup.push({n:97,kind:'category',gallery:true,name:'attention.gallery',hint:'Week 3 Top 5 + Week 2 picks',keywords:'attention gallery duel chart top five week 2 week 3',shows});
   },
   channel(c){
    note.hidden=!c.gallery;
-   el('gallery-date').textContent='Week 3 · 20–27 Dec 2026';
+   const promo=el('gallery-promo');
+   if(promo){
+    if(c.gallery)el('cabinet').before(promo);
+    else el('next').after(promo);
+   }
   },
   film(x){
    if(!films)return;

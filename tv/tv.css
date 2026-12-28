@@ -725,3 +725,45 @@ body.mini #screen:has(.maker-spot),body.mini #screen:has(.short){max-width:max(3
  .rail:has(#off:not([hidden])) #off{grid-row:1;grid-column:4}
  .rail:has(#off:not([hidden])) #like-original{grid-column:1/-1}
 }
+/* A direct route to the gallery, separate from Star and the current film. */
+#gallery-promo{
+ display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
+ gap:clamp(8px,2.4cqw,20px);padding:12px clamp(12px,2.4cqw,20px);margin:18px 0 0;
+ border-radius:10px;background:linear-gradient(105deg,#ff8761,#ffb963 64%,#ffdc7d);
+ color:#180f28;text-decoration:none;text-align:left
+}
+#gallery-promo:has(+ #cabinet){margin:0 0 14px}
+#gallery-promo .pressing{
+ align-self:stretch;position:relative;flex:0 0 clamp(46px,9cqw,76px);pointer-events:none
+}
+#gallery-promo .pressing::before{
+ content:"";position:absolute;top:50%;right:0;width:clamp(90px,15cqw,124px);aspect-ratio:1;
+ border-radius:50%;transform:translateY(-50%);
+ background:radial-gradient(circle,#120d20 2%,var(--cyan) 2.5% 23%,#130e23 24% 31%,transparent 32%),
+ conic-gradient(from -32deg,transparent 16%,#84718e99 23%,transparent 33% 65%,#84718e88 72%,transparent 82%),
+ repeating-radial-gradient(#130f20 0 2px,#322637 2.5px 3px)
+}
+#gallery-promo .pitch{display:grid;gap:3px;overflow-wrap:anywhere}
+#gallery-promo strong{font:900 italic clamp(21px,4.2cqw,33px)/1 Bar,DM,sans-serif;text-transform:uppercase}
+#gallery-promo .pitch span{font:750 clamp(13px,2cqw,15px)/1.18 DM,sans-serif}
+#gallery-promo .destination{
+ display:inline-flex;align-items:center;gap:6px;justify-content:center;margin-left:auto;
+ border-radius:6px;padding:6px 12px;min-height:42px;background:#141021;color:var(--ink);
+ font:800 15px/1.2 DM,sans-serif
+}
+#gallery-promo .destination b{font-size:20px;color:var(--cyan)}
+#gallery-promo:hover .destination,#gallery-promo:focus-visible .destination{background:#fff7da;color:#141021}
+#gallery-promo:is(:hover,:focus-visible) b{color:#141021}
+#gallery-promo:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@container(max-width:485px){
+ #gallery-promo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;padding:10px 12px}
+ #gallery-promo .pressing{grid-row:1/3;width:clamp(36px,14cqw,65px)}
+ #gallery-promo .pressing::before{width:100px}
+ #gallery-promo .destination{margin:0;justify-self:start;min-height:0;font-size:13px;padding:4px 8px}
+ #gallery-promo .destination b{font-size:15px}
+ #gallery-promo strong{font-size:clamp(21px,6.5cqw,27px)}
+}
+@container(max-width:290px){
+ #gallery-promo{display:flex;flex-wrap:wrap}
+ #gallery-promo .pressing{display:none}
+}
