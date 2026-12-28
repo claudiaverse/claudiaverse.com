@@ -874,6 +874,18 @@ function chooseSet(c,index){
  picker.selectedIndex=index;
  picker.onchange=()=>selectChannel(c,true,0,picker.selectedIndex);
 }
+// This link stays with its film when the player advances.
+function guideLike(x){
+ const link=node('a','','guide-like');
+ link.href=tv.source(x.id);
+ link.target='_blank';link.rel='noopener noreferrer';
+ link.title='Like on YouTube · '+x.title+' by '+makerCredit(x.by)+' · Opens in a new tab';
+ link.setAttribute('aria-label',link.title);
+ const label=node('span','Like ↗');
+ label.prepend(el('like-original').querySelector('svg').cloneNode(true));
+ link.append(label,node('span','YouTube'));
+ return link;
+}
 function showRequests(c,g){
  if(!c.requests?.length)return;
  g.append(node('h3','By request · YouTube ↗','group'));
@@ -908,13 +920,17 @@ function selectChannel(c,play=false,i=0,set=c.selected){
   }
   const r=node('button','','show'),t=node('span');
   t.append(node('b',x.title),node('small',makerCredit(x.by)));
+  if(x.seconds)t.append(node('span',lengthText(x.seconds),'stamp'));
+  if(x.id===friendsFilm)t.append(node('span',flashNote,'topic'));
   if(x.topic)t.append(node('span',x.topic,'topic'));
    if(certificates.has(x.id))t.append(node('em','✓ Keeper certified','seal'));
   if(filmTerms.has(x.id))t.append(creditTag(x.id));
   consolePanel?.sign(r,x.by);
-  r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t,node('span',x.seconds?lengthText(x.seconds):'','stamp'));
+  r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t);
   r.onclick=()=>manual(()=>{selectFilm(j);reveal()});
-  g.append(r);rows.push(r);
+  const entry=node('div','','guide-entry');
+  entry.append(r,guideLike(x));
+  g.append(entry);rows.push(r);
   insertBreak(j,g);
   if(denied.has(x.id))markUnavailable(j);
  }

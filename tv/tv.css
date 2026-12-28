@@ -460,14 +460,16 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
 main>.club{grid-column:1/-1;margin:18px 0 0}
 @media(min-width:861px){main>.club{grid-row:2;margin-top:0}}
 /* The film link travels with the channel, outside the embedded player. */
+#like-original,.guide-like{--like-bg:#10382e;--like-edge:#4ab891;--like-mint:#77f0ba;--like-text:#f0fff7;--like-detail:#a4efcc}
 #like-original{display:flex;align-items:center;gap:9px;flex:none;margin-left:auto;padding:6px 12px;
- min-height:44px;border:1px solid #ff9081;border-radius:8px;background:#371d2a;color:#fff3df;
+ min-height:44px;border:1px solid var(--like-edge);border-radius:8px;background:var(--like-bg);color:var(--like-text);
  font:800 14px/1.25 DM,sans-serif;letter-spacing:0}
-#like-original svg{flex:none;width:20px;fill:#ff907a}
+#like-original svg{flex:none;width:20px;fill:var(--like-mint)}
 #like-original span{min-width:0}
 #like-title{display:block;width:0;min-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
- font:600 12px/1.35 DM,sans-serif;color:#ffc6ad}
-#like-original:is(:hover,:focus-visible){background:#522536;border-color:#ffd0ba}
+ font:600 12px/1.35 DM,sans-serif;color:var(--like-detail)}
+#like-original:is(:hover,:focus-visible),.guide-like:is(:hover,:focus-visible){background:#175640;border-color:var(--like-mint)}
+#like-original:focus-visible,.guide-like:focus-visible{outline:3px solid #caffdf;outline-offset:-3px}
 #like-original:not([href]),.screen:has(.song[hidden]) #like-original{display:none}
 .rail:has(#like-original[href]) #off{margin-left:0}
 .screen:has(.song[hidden]) #off{margin-left:auto}
@@ -767,3 +769,13 @@ body.mini #screen:has(.maker-spot),body.mini #screen:has(.short){max-width:max(3
  #gallery-promo{display:flex;flex-wrap:wrap}
  #gallery-promo .pressing{display:none}
 }
+
+/* Two independent targets. Keep #guide as the scrolling offset parent. */
+.guide-entry{display:grid;grid-template-columns:minmax(0,1fr) 70px;align-items:center;gap:5px;border-bottom:1px solid #292837}
+.guide-entry .show{grid-template-columns:42px minmax(0,1fr);align-self:stretch;gap:7px;padding-inline:7px;border-bottom-color:transparent}
+.guide-entry .show small{display:inline}
+.guide-entry .stamp{display:inline-block;margin-left:8px}
+.guide-like{display:grid;place-content:center;text-align:center;min-height:44px;border:1px solid var(--like-edge);border-radius:7px;
+ background:var(--like-bg);color:var(--like-detail);font:650 11px/1.25 DM,sans-serif}
+.guide-like span:first-child{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--like-text);font-size:13px;font-weight:800}
+.guide-like svg{width:14px;fill:var(--like-mint)}

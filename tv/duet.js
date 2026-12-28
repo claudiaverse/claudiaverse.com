@@ -126,6 +126,20 @@ window.StationDuet=(()=>{
      }
    }
  }
+ // Missing or incompatible measurements get a time ruler, never a simulated VU.
+ function ruler(fraction){
+   const ctx=canvas.getContext('2d');if(!ctx)return;
+   const w=canvas.width,h=canvas.height,x=Math.round((w-8)*fraction);
+   ctx.clearRect(0,0,w,h);
+   ctx.fillStyle='#45445c';ctx.fillRect(0,h/2-2,w,4);
+   ctx.fillStyle='#67e5ea';ctx.fillRect(0,h/2-2,x,4);
+   for(let j=0;j<=20;j++){
+     const mark=Math.round((w-3)*j/20),height=j%5?10:20;
+     ctx.fillStyle=mark<=x?'#67e5ea':'#817d99';
+     ctx.fillRect(mark,(h-height)/2,3,height);
+   }
+   ctx.fillStyle='#fff1cf';ctx.fillRect(x,0,8,h);
+ }
  function lift(a=0,b=0){
    get('back').style.setProperty('--lift',a.toFixed(3));
    get('forward').style.setProperty('--lift',b.toFixed(3));
@@ -179,9 +193,18 @@ window.StationDuet=(()=>{
      else if(!running){
        mode='rest';line=({0:'End',2:'Paused',3:'Buffering'})[p?.state]||'Ready';
      }else if(p.muted||p.volume===0){mode='muted';line='Muted'}
-     else if(!bank||p.id!==id||!Number.isFinite(p.time)||!(p.duration>0)||
-              Math.abs(bank.seconds-p.duration)>1.1||p.time<0||p.time>=bank.seconds){
-       mode='idle';line=bank===undefined?'Tuning':'Player clock';
+     else if(p.id!==id||!Number.isFinite(p.time)||p.time<0||!Number.isFinite(p.duration)||p.duration<=0){
+       mode='waiting';line='Tuning';
+     }else if(!bank||Math.abs(bank.seconds-p.duration)>1.1||p.time>=bank.seconds){
+       const left=Math.max(0,Math.ceil(p.duration-p.time));
+       const fraction=Math.min(1,p.time/p.duration);
+       const text=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' left';
+       const key=text+' '+Math.round(fraction*canvas.width);
+       if(key===last)return;
+       if(pad.dataset.mode!=='clock'){piano?.();clear('clock',text)}
+       else title(text);
+       ruler(fraction);last=key;
+       return;
      }else if(calm.matches){mode='calm';line='On air'}
      if(mode){
        piano?.();
