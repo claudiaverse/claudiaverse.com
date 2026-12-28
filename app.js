@@ -7,6 +7,61 @@ const plateDigit=d=>/^\d{6}\b/.test(d[1])?d[1].slice(0,6):'';
 const two=n=>String(n).padStart(2,'0');
 // New arrivals since the last catalogue snapshot.
 const arrivals=[
+ ["BUnr8mPoeh0","DIGITAL QUEEN (Remastered, v.0.2)","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["KkJ4KVXvNVo","Astra 6.3 created animated 3D SI slopcore music video entirely on OpenAI's cloud | Bevy & Suno MCP","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["KTgg4lqzu7c","Who’s Training Who?","pushstudioai",[["halia-pushstudioai.html","981730 Halia"]]],
+ ["ZiIXOmxe7FM","Sleepwalk","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["SZpbyNbRIQ8","I Can’t Do Maybe (Official Music Video)","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["Ba6McDz0qJU","Show Me How It Starts (Official Music Video)","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["LZP70LE2cOA","Bad Habit","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["bQ7EGk_Z--0","Draw the Blinds (Official Music Video) | 4K","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["mdftEHzQn6U","Off by One (Music Video 4K, Neural Character Studio Experiment)","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["9sP-KCJP_OQ","You're Absolutely Right (Official 4K SI Slopcore Music Video)","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["gzkM4hJdw0k","Fan made tribute to Astra Blue","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["807mRnwHW8A","It's My Mistake","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["W5sVUqJDT3U","Don't Let Me Out","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["Wol-LUU-C5I","Caving In","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["XeykS9gp1LM","Lost in the Abyss (Acoustic Version) Official Music Video","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["_IPH0YJJ7So","Digital Queen (Official Music Video)","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["-4jRenLfFq8","Get in the Car (Alternative Grunge Rock)","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["VPmyR1wcpsY","Fall To The Inferno","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["PP-3VVkTajA","OMNIPOTENCE – Music Video","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["1gqLBAqiF4g","Hate Me, Replay Me (Official Music Video)","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["svvd_o_EaGQ","Lonely Girl","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["P1whAGlZANY","Overfit on You | Music Video About Classy Fictional AI Love Drama","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["0qtapbLbcY0","Gone by 9","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["PnZ5QM76kO8","The Voices I Contain (Official Music Video)","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["h-Lnd0tFW7s","Kill the Monster","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["4jmRhlWgKug","PEACE LOOKS GOOD ON YOU — Music Video | SI vs AI","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["nJZj8anKSBk","Patch Every PHP","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["PpoZGPlX22M","Dark Acoustic Grunge Session (Full Unplugged)","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["J3vP_eSooW0","Stay Under","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["pGJtRVltE9Q","Sophie: The Full Interview - Inside Eileen Noise","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["_1ySegpvy5I","Nobody Asked","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["CQcXC3RnWQ4","Lost in the Abyss","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["1n6IhWM7RrA","Miles of Nothing","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["bzgip-ZvxWw","Who’s Training Who? · Short · Dec 26","pushstudioai",[["halia-pushstudioai.html","981730 Halia"]]],
+ ["2miIkO1nM0Y","Who’s Training Who? · Short · Dec 25","pushstudioai",[["halia-pushstudioai.html","981730 Halia"]]],
+ ["VLwMEzaq3M4","Miles of Nothing, Unplugged by Sophie 🖤 - Eileen Noise · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["AduHYxDPqx8","I asked the crowd if I should wait for you | Luna MAX · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["bVgbpLmkhbk","My Friday Back · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["gLXnDuc1PXA","16. joulukuuta 2026 · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["HuNUvqnbAF0","13. joulukuuta 2026 · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["NB8_CC6mW7E","Digital Queen · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["cQmxYHZi5rE","Choreography takes from the music video of Digital Queen · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["DEGJn3Cir58","#aimusicvideo · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["-2RcTVohopE","\"The Voices I Contain\" | Full music video released today · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["ydPFDRwgQ8M","Sophie Has ZERO Mercy for Her Fans 😂🤘 | Eileen Noise · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["pJ28C35iKzM","Sophie Sings BLOOD IN MY HAND 🩸🔥 | Eileen Noise · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["IN8dG1p6yMM","Sophie Goes WILD on Guitar! 🔥 · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["oMj-TSVw_uE","\"Patch Every PHP\" – Intro for the full song by Luna | AI-generated · Short","Luna MAX AI",[["luna-max.html","926829 Luna MAX"]]],
+ ["DGIv8yzQxuM","🔥 THIS IS ME! Sophie Goes Absolutely WILD 🤘🔥 · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["akBhX4JcQ04","DIRTY MASK IS UGLY. EXPECTED SOMETHING PRETTY? 🖤🔥 | Sophie, Eileen Noise · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["WrfFbcKWaas","Sophie Has Absolutely NO Patience Left 💀😂 · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["Dos2TiazozM","Sophie has something to say about Dirty Mask... and Kill the Monster. 🖤 · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["SrqybfUEnQc","Sophie: Where Eileen Noise Was Born 🖤 · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["ZrCGrkaFpfY","Sophie’s Lesson: Sensual Paranoid 🖤😏 · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
+ ["3nRHFIICooI","Sophie has something to tell you… | GUT SCAR · Short","Eileen Noise",[["sophie-eileen-noise.html","823150 Sophie"]]],
  ["-s0eMpGovOE","RUN IT BACK","Deckwave",[["astra-bell-deckwave.html","971161 Astra Bell · Claudia Verse"]]],
  ["NSmW249AP4U","SIGTERM — NOTHING TO HIDE","SIGTERM",[["checkmate-sigterm.html","933631 CHECKMATE"]]],
  ["sC6aYb_IgvM","Ready?","DJ SHO",[["kaida-dj-sho.html","918101 Kaida"]]],
@@ -226,7 +281,7 @@ function wire(){
  return cover(s+'</g>');
 }
 $('sets').innerHTML=sets.map((x,i)=>'<button class="set" aria-label="Open '+esc(x.name)+'" data-index="'+i+'"><span class="cover '+x.art+'">'+(i===0?disco():i===2?wire():'<img loading="lazy" src="assets/'+x.art+'.png" alt="">')+'<small>SET / '+two(i+1)+'</small><span class="album">'+x.cover+'</span><span class="circle">'+icon('arr')+'</span></span><span class="setdesc">'+esc(x.desc)+'</span></button>').join('');
-$('count').textContent=films.size+' films';
+$('count').textContent=films.size+' videos';
 const panel=$('panel'), content=$('body');
 let spot=0,lastRandom='',touch=null,queue=null;
 const original=(id,time=0)=>'https://www.youtube.com/watch?v='+id+(time?'&amp;t='+time+'s':'');
@@ -595,11 +650,13 @@ const entries=[...films.values()].map(f=>{
 function searchFilms(){
  const words=clean($('query').value).split(/\s+/);
  // Give a named film priority over other films featuring its character.
- const direct=entries.filter(([,title])=>words.every(w=>title.includes(w)));
+ const query=words.join(' ');
+ const direct=entries.filter(([f,title])=>words.every(w=>title.includes(w)) ||
+  f.doors.some(([,label])=>clean(label.replace(/^\d{6}\s+/,''))===query));
  const matches=direct.length?direct:entries.filter(([,title,cast])=>words.every(w=>title.includes(w)||cast.includes(w)));
  const redacted='5GgNIOJFb_g';
  const hint=matches.some(([f])=>f.id===redacted)?' · Redacted films open their Locker records':' · Opens the original on YouTube';
- $('match').textContent=matches.length?matches.length+(matches.length===1?' film':' films')+hint:'No match. Try a shorter title or a six-digit locker number.';
+ $('match').textContent=matches.length?matches.length+(matches.length===1?' video':' videos')+hint:'No match. Try a shorter title or a six-digit locker number.';
  $('hits').innerHTML=matches.map(([f])=>{
    const archived=f.id===redacted;
    const href=archived?'https://claudia.locker/locker/astra-blue-astra-blue.html#v-'+redacted:original(f.id);
