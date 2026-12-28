@@ -421,7 +421,7 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
 .show[data-press] small:before{content:"";display:inline-block;vertical-align:.05em;width:7px;height:7px;border-radius:50%;background:var(--artist);margin-right:6px}
 .show[data-press][aria-current]{box-shadow:inset 3px 0 var(--artist);background:color-mix(in srgb,var(--artist) 10%,#11111d);border-color:color-mix(in srgb,var(--artist) 40%,#161425)}
 .song{margin:0 0 12px;container-type:inline-size}
-.sleeve{--artist:#ffbc8a;width:100%;display:grid;grid-template-columns:clamp(64px,11cqw,92px) minmax(0,1fr) auto;gap:7px 14px;align-items:center;
+.sleeve{--artist:#ffbc8a;width:100%;display:grid;grid-template-columns:clamp(64px,11cqw,92px) minmax(0,1fr);gap:7px 14px;align-items:center;
  background:linear-gradient(104deg,color-mix(in srgb,var(--artist) 11%,#14121f),#151321 72%);
  border:1px solid color-mix(in srgb,var(--artist) 24%,#1b1629);padding:13px;border-radius:11px}
 #art{isolation:isolate;align-self:start;grid-column:1;grid-row:1;position:relative;aspect-ratio:1;border-radius:7px;display:grid;place-items:center;
@@ -440,16 +440,43 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
 #maker{font-size:14px;line-height:1.35}
 #maker :is(a,strong){font-weight:800;color:var(--artist);font-size:clamp(16px,2.6cqw,20px)}
 #maker a:hover{text-decoration:underline}
-#like-original{color:var(--ink);display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #62566c;border-radius:7px;min-height:44px;padding:8px 12px;font-weight:800;font-size:14px}
-#like-original svg{width:19px;fill:none;stroke:var(--artist);stroke-width:1.8;stroke-linejoin:round}
-#like-original:hover{border-color:var(--artist);color:var(--artist)}
+main>.club{grid-column:1/-1;margin:18px 0 0}
+@media(min-width:861px){main>.club{grid-row:2;margin-top:0}}
+/* The film link travels with the channel, outside the embedded player. */
+#like-original{display:flex;align-items:center;gap:9px;flex:none;margin-left:auto;padding:6px 12px;
+ min-height:44px;border:1px solid #ff9081;border-radius:8px;background:#371d2a;color:#fff3df;
+ font:800 14px/1.25 DM,sans-serif;letter-spacing:0}
+#like-original svg{flex:none;width:20px;fill:#ff907a}
+#like-original span{min-width:0}
+#like-title{display:block;width:0;min-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ font:600 12px/1.35 DM,sans-serif;color:#ffc6ad}
+#like-original:is(:hover,:focus-visible){background:#522536;border-color:#ffd0ba}
+#like-original:not([href]),.screen:has(.song[hidden]) #like-original{display:none}
+.rail:has(#like-original[href]) #off{margin-left:0}
+.screen:has(.song[hidden]) #off{margin-left:auto}
+@container (max-width:560px){
+ .rail{gap:7px}
+ .rail .private:not(.premium){display:none}
+ #like-original{font-size:13px;gap:6px;padding:6px 9px}
+ #like-original svg{width:17px}
+ #channel{font-size:16px}
+}
+@container (max-width:460px){
+ .rail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:5px}
+ .rail .private.premium{grid-row:2;grid-column:1}
+ #off{grid-column:3;grid-row:1}
+ #like-original{grid-column:1/-1;width:100%;justify-content:flex-start}
+ .rail:has(.premium) #like-original{grid-column:2/-1}
+ #like-original span{flex:1;display:flex;align-items:center;gap:10px}
+ #like-title{min-width:0;flex:1;text-align:right}
+}
 #locker-cards{grid-column:2/-1;display:flex;gap:4px 10px;flex-wrap:wrap;min-width:0}
 #locker-cards a{display:flex;align-items:center;gap:8px;min-height:35px;min-width:0;max-width:100%;color:var(--ink);font-size:13px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}
 #locker-cards small{display:inline-block;white-space:nowrap;padding:3px 7px;color:var(--artist);background:#14121f;border:1px solid color-mix(in srgb,var(--artist) 42%,#14121f);border-radius:4px;font:var(--mono);text-transform:uppercase}
 #locker-cards a:hover{color:var(--artist)}
 @container (max-width:570px){
  .sleeve{grid-template-columns:58px minmax(0,1fr);padding:11px;gap:8px 11px}
- #like-original,#locker-cards{grid-column:1/-1}
+ #locker-cards{grid-column:1/-1}
  #locker-cards a{min-height:38px}
  .sleeve h1{font-size:clamp(23px,6.1cqw,31px)}
 }

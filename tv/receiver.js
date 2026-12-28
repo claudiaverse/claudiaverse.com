@@ -198,7 +198,10 @@ function paint(i){
  el('original').href=tv.source(x.id);
  el('dw').href='https://deckwave.fm/?v='+x.id;
  el('station-mark').href=el('dw').href;
- el('like-original').href=el('original').href;
+ const like=el('like-original');
+ like.href=el('original').href;
+ like.title='Open '+x.title+' by '+maker+' and tap Like on YouTube';
+ el('like-title').textContent=x.title;
  el('next').replaceChildren('Up next  /  ');
  if(next){
   const b=document.createElement('strong');b.textContent=next.title;el('next').append(b,'  ·  '+makerCredit(next.by));
@@ -575,6 +578,13 @@ function theme(host,c){
  const [a,b,print]=signatures[seed]||['hsl('+h+' 85% 75%)','hsl('+(h+65)+' 76% 50%)',['dots','wave','grid','rings','scan','slash','pulse'][seed%7]];
  host.style.setProperty('--station',a);host.style.setProperty('--echo',b);host.dataset.print=print;
 }
+// Keep the film and its YouTube link ahead of the club on small screens.
+const compactClub=matchMedia('(max-width:860px), (max-height:480px)');
+function locateClub(){
+ const club=document.querySelector('.club'),main=document.querySelector('.station-right main');
+ if(compactClub.matches)main.querySelector('.screen').after(club);
+ else main.before(club);
+}
 const compactDial=matchMedia('(max-width:1080px)');
 function locateDial(){
  const mobile=compactDial.matches,d=el('dialDialog');
@@ -766,7 +776,11 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  if(play){selectFilm(i);reveal()}
 }
 function reveal(){
- el('cabinet').scrollIntoView({block:'nearest'});
+ const cabinet=el('cabinet'),rail=document.querySelector('.rail');
+ cabinet.scrollIntoView({block:'nearest'});
+ // Bring the credit into view on a guide jump when it fits with the whole player.
+ const top=rail.getBoundingClientRect().top;
+ if(top<0&&cabinet.getBoundingClientRect().bottom-top<=innerHeight)rail.scrollIntoView({block:'start'});
 }
 function change(step){
  selectChannel(bank[(bank.indexOf(active)+step+bank.length)%bank.length],true);
@@ -1129,6 +1143,8 @@ async function init(){
  el('total').textContent=String(bank.length);
  star=bank.find(premium);
  if(star){
+  locateClub();
+  compactClub.addEventListener('change',locateClub);
   el('feature133').onclick=()=>{
    if(active!==star||idx<0){selectChannel(star,true);return}
    const guide=el('guide');
