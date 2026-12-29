@@ -338,7 +338,7 @@ function start(i,at=0,skipped=0,step=1,fromSlate=false,options={}){
  if(pick<0){stop();notice('No films available here. Choose another channel.');return}
  if(pick!==(i+list.length)%list.length)at=0;
  browseSeparately(true);
- if(premium(active))el('clubFeature').querySelector('.club-play').textContent='View guide ↓';
+ updateClub(true);
  el('bell-direct').hidden=false;
  clear(options.auto);failures=skipped;idx=pick;queuedAt=at;carry=options.carry||null;
  const x=list[idx];
@@ -380,7 +380,7 @@ function previewSlate(ended){
  el('tune').textContent='Tune to 301 →';
 }
 function stop(ended=false){
- el('clubFeature').querySelector('.club-play').textContent='▶ Tune in';
+ updateClub(false);
  browseSeparately(false);
  clear();idx=-1;el('screen').hidden=el('off').hidden=el('return').hidden=true;el('cover').hidden=false;
  el('bell-direct').hidden=mainChannel();paintIdle();intro();showNow();
@@ -789,6 +789,13 @@ function theme(host,c){
 }
 // Keep the film and its YouTube link ahead of the club on small screens.
 const compactClub=matchMedia('(max-width:860px), (max-height:480px)');
+function updateClub(playing){
+ for(const button of document.querySelectorAll('.club-channel')){
+  const selected=button.id==='preview300'?!!active.preview:premium(active);
+  button.setAttribute('aria-pressed',String(selected));
+  button.querySelector('.club-play').textContent=selected&&playing?'View guide ↓':'▶ Tune in';
+ }
+}
 function locateClub(){
  const club=document.querySelector('.club'),main=document.querySelector('.station-right main');
  if(compactClub.matches)main.querySelector('.screen').after(club);
@@ -902,7 +909,7 @@ function guideLike(x){
  link.setAttribute('aria-label',link.title);
  const label=node('span','Like ↗');
  label.prepend(el('like-original').querySelector('svg').cloneNode(true));
- link.append(label,node('span','YouTube'));
+ link.append(label);
  return link;
 }
 function showRequests(c,g){
@@ -922,15 +929,12 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  theme(document.body,c);
  clear();active=c;window.CTVGallery?.channel(c);idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
  const featured=premium(c);
- const promo=el('preview300');
- if(promo)promo.hidden=!mainChannel()||!byNumber.get(300)?.preview;
  document.body.classList.toggle('cablePreview',!!c.preview);
  if(el('findDial').value){el('findDial').value='';filterDial()}
  document.querySelector('.club').hidden=!star||c.n===924||(c.kind==='creator'&&!featured);
  document.querySelector('.spotsBar').hidden=featured||!!c.gallery||!!c.preview;
  document.body.classList.toggle('onFlagship',featured);
- el('clubFeature').setAttribute('aria-pressed',String(featured));
- el('clubFeature').querySelector('.club-play').textContent='▶ Tune in';
+ updateClub(false);
  list=c.shows;rows.length=0;breakRows.length=0;inGap=false;
  const g=el('guide');g.replaceChildren();let group;
  for(const [j,x] of list.entries()){
@@ -940,17 +944,18 @@ function selectChannel(c,play=false,i=0,set=c.selected){
    }
    x.offset=run;x.gap=totalTime(afterFilm(j));run+=x.seconds+x.gap;
   }
-  const r=node('button','','show'),t=node('span');
-  t.append(node('b',x.title),node('small',makerCredit(x.by)));
-  if(x.seconds)t.append(node('span',lengthText(x.seconds),'stamp'));
-  if(x.id===friendsFilm)t.append(node('span',flashNote,'topic'));
-  if(x.topic)t.append(node('span',x.topic,'topic'));
-   if(certificates.has(x.id))t.append(node('em','✓ Keeper certified','seal'));
-  if(filmTerms.has(x.id))t.append(creditTag(x.id));
+  const r=node('button','','show'),t=node('span'),details=node('span','','guide-details');
+  t.append(node('b',x.title),details);
+  details.append(node('small',makerCredit(x.by)));
+  if(x.seconds)details.append(node('span',lengthText(x.seconds),'stamp'));
+  if(x.id===friendsFilm)details.append(node('span',flashNote,'topic'));
+  if(x.topic)details.append(node('span',x.topic,'topic'));
+  if(certificates.has(x.id))details.append(node('em','✓ Keeper certified','seal'));
+  if(filmTerms.has(x.id))details.append(creditTag(x.id));
   consolePanel?.sign(r,x.by);
   r.append(node('span',mainChannel()?'':pad(j+1),'guideTime'),t);
   r.onclick=()=>manual(()=>{selectFilm(j);reveal()});
-  const entry=node('div','','guide-entry');
+  const entry=node('div','',mainChannel()?'guide-entry scheduled':'guide-entry');
   entry.append(r,guideLike(x));
   g.append(entry);rows.push(r);
   insertBreak(j,g);
@@ -1102,6 +1107,10 @@ function labelWork(id){
  if(label)box.append(openLink(openLibrary+'licences.html#v-'+id,label+' · Film terms & credit','open-tag'));
  else if(kit)box.append(openLink(openLibrary+'open.html#'+kit[0],(kit[1]==='Character'?'Character kit':kit[1])+' · '+kit[2],'kit-tag'));
 }
+// External profiles have no TV programme and never enter playback rotation.
+const youtubeCreators=[
+ ['demonflyingfox','demonflyingfox'],['Glorb','GlorbWorldwide'],['There I Ruined It','ThereIRuinedIt']
+];
 function draw(){
  const term=normalize(el('search').value);
  const container=el('cards');container.replaceChildren();container.scrollTop=0;
@@ -1213,6 +1222,20 @@ function draw(){
   card.append(node('span','YouTube'),link,node('small',entry.maker));
   if(certificates.has(id))card.append(certificateLink(id));
   container.append(card);
+ }
+ if(!openMode&&(filter==='creator'||(filter==='all'&&term))){
+  const profiles=youtubeCreators.filter(([name,handle])=>normalize(name+' '+handle).includes(term));
+  if(profiles.length){
+   container.append(node('h3','More creators on YouTube','group'));
+   for(const [name,handle] of profiles){
+    const a=node('a',name+' ↗','creator-profile');
+    a.href='https://www.youtube.com/@'+handle;
+    a.target='_blank';a.rel='noopener noreferrer';
+    container.append(a);
+   }
+   if(term)el('results').textContent+=' · '+count(profiles.length,'YouTube profile');
+   return;
+  }
  }
  if(!shortMatch&&!matched.length&&!found.size&&!direct.length)container.append(node('p','No match here. Try All or a shorter name.','empty'));
 }
@@ -1431,11 +1454,15 @@ async function init(){
  if(star){
   locateClub();
   compactClub.addEventListener('change',locateClub);
-  el('clubFeature').onclick=()=>{
-   if(active!==star||idx<0){selectChannel(star,true);return}
-   const guide=el('guide');
-   guide.focus({preventScroll:true});guide.scrollIntoView({block:'nearest'});
-  };
+  for(const [button,channel] of [[el('preview300'),byNumber.get(300)],[el('clubFeature'),star]]){
+   button.hidden=!channel;
+   button.disabled=!channel;
+   button.onclick=()=>{
+    if(active!==channel||idx<0){selectChannel(channel,true);reveal();return}
+    const guide=el('guide');
+    guide.focus({preventScroll:true});guide.scrollIntoView({block:'nearest'});
+   };
+  }
  }
  buildDial();
  el('browse').onclick=el('channel').onclick=browse;
