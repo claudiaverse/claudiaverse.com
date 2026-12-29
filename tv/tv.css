@@ -827,3 +827,17 @@ body.mini #screen:has(.maker-spot),body.mini #screen:has(.short){max-width:max(3
 #career404 button:is(:hover,:focus-visible){background:#fff68c;outline:2px solid white;outline-offset:2px}
 #career404 button:active{border-style:inset}
 #career404 em{font:inherit;font-size:3.1cqw;color:#c5e7ff}
+
+@media(max-width:390px){
+ #cover,#screen{width:100%}
+ .casting-head{min-width:0;justify-content:center;padding-inline:3px}
+ .casting-head strong{white-space:normal;font-size:16px}
+}
+#tuneMore{height:46px;position:relative;display:grid;place-items:center;background:#151421;color:#d2cee4;font:600 12px/1.2 system-ui;letter-spacing:.09em;text-transform:uppercase}
+#tuneMore[hidden],#tuneMore button[hidden]{display:none}
+#tuneMore button{position:absolute;inset:0;width:100%;height:100%;font:700 clamp(13px,2vw,16px)/1.1 system-ui;background:var(--station,#ffbd83);color:#100e17;border:0;border-radius:4px;padding:2px 6px}
+#tuneMore button:focus-visible{outline:3px solid white;outline-offset:-4px}
+#tuneMore:has(button:not([hidden])) span{visibility:hidden}
+.guidePick{min-width:0;overflow-wrap:anywhere}
+.guidePick b{color:var(--station);font:700 13px/1.35 monospace}
+.guidePick span{margin-top:auto;padding-top:9px;border-top:1px solid #ffffff26;font:normal 14px/1.4 system-ui;color:#d3cee0}

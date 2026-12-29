@@ -37,7 +37,7 @@ async function readViews(){
 const owner=x=>String(x||'').trim().toLowerCase();
 const oneMaker=c=>c.kind==='creator'&&owner(c.hint).startsWith('@')&&
  c.shows.every(x=>owner(x.handle)===owner(c.hint));
-const tallyText=c=>oneMaker(c)?c.shortViews||'Views unavailable':
+const tallyText=c=>c.kind==='guide'?'Interactive':oneMaker(c)?c.shortViews||'Views unavailable':
  c.kind==='classic'?lengthText(c.shows.reduce((total,x)=>total+x.seconds,0))+' of TV':
  c.n===63?'Hourly programme':c.programmes?.length>1?count(c.programmes.length,'set'):'Themed set';
 function totalViews(c,counts){
@@ -258,10 +258,42 @@ function clear(keepGuide=false){
  surround?.destroy();surround=null;
 }
 function notice(text){el('notice').textContent=text}
+// Keep the recommendation in a reserved row outside the YouTube player.
+// Use the current upload identity and live player clock, never catalogue length.
+function creatorCue(p){
+ const bar=el('tuneMore'),button=bar.querySelector('button');
+ if(bar.hidden)return;
+ const x=list[idx];
+ if(!p||p.state!==1||inBreak||p.duration-p.time>10||p.time>=p.duration){
+  if(!button.hidden){button.hidden=true;button.onclick=null}
+  return;
+ }
+ if(!button.hidden)return;
+ const c=bank.find(c=>oneMaker(c)&&!c.preview&&owner(c.hint)===owner(x.handle));
+ if(!c)return;
+ const same=c.shows.findIndex(y=>y.id===x.id);
+ const first=same<0?entryIndex(c):same+1;
+ let target=-1;
+ for(let j=0;j<c.shows.length;j++){
+  const i=(first+j)%c.shows.length,y=c.shows[i];
+  if(y.id!==x.id&&y.id!==friendsFilm&&!denied.has(y.id)){target=i;break}
+ }
+ if(target<0)return;
+ const who=x.id==='wGRlYFjb1Ts'&&c.n===974?'Kaida':x.id==='B9106rtNCwg'&&c.n===7?'K-07':'';
+ button.textContent='More '+(who||c.name)+' on CH '+c.n+(who?' · '+c.name:'')+' →';
+ const ticket=token;
+ button.onclick=()=>{
+  if(ticket!==token||button.hidden||denied.has(c.shows[target].id))return;
+  selectChannel(c,true,target);
+  el('channel').focus({preventScroll:true});
+ };
+ button.hidden=false;
+}
 function positionInFilm(p){
  const valid=!!p && idx>=0 && p.id===list[idx]?.id && Number.isFinite(p.time) &&
    Number.isFinite(p.duration) && p.duration>0 && p.time>=0 && p.state>=1 && p.state<=3;
  for(const key of ['rewind','ahead'])if(el(key).disabled===valid)el(key).disabled=!valid;
+ creatorCue(valid?p:null);
  const seconds=valid?Math.min(p.duration,p.time):0;
  const stamp=sec=>lengthText(Math.floor(sec));
  const bar=el('position'), current=valid?Math.round(seconds/p.duration*1000):0;
@@ -759,7 +791,7 @@ const channelHint=c=>c.clue?c.hint+' · '+c.clue:c.hint;
 // These numbers add up to the year of Mary Shelley's revised Frankenstein.
 // A search opens all three shelves. 1831 itself is not a channel.
 const librarySearch=term=>['1831','frankenstein','maryshelley'].includes(term);
-const curatedSet=c=>!!(c.preview||c.library||c.gallery||c.n===386||c.n===236||c.n===575);
+const curatedSet=c=>!!(c.strand||c.preview||c.library||c.gallery||c.n===386||c.n===236||c.n===575);
 function channelMatch(term){
  const digits=term.match(/^(?:ch(?:annel)?)?(\d+)$/);
  const exact=digits&&byNumber.get(Number(digits[1]));
@@ -767,7 +799,7 @@ function channelMatch(term){
  return c=>!term||(c.library&&librarySearch(term))||
   normalize('CH '+c.n+' '+c.name+' '+channelHint(c)+(premium(c)?' Half Million Club 500K Premium':'')+' '+(c.keywords||'')).includes(term);
 }
-const programmeCount=c=>count(c.shows.length,c.kind==='classic'?'episode':'film');
+const programmeCount=c=>c.kind==='guide'?'Browse':count(c.shows.length,c.kind==='classic'?'episode':'film');
 function intro(){
  if(active.kind==='classic')return notice('Choose an episode or play the channel in order. YouTube availability varies by region.');
  if(active.preview)return notice('Original music and picture by WickedAI. Remix by DECKWAVE.FM.');
@@ -777,6 +809,9 @@ function intro(){
 // Two colours and a print texture per station. Keep the same identity on the dial,
 // the tune-in slate, programme guide and channel directory.
 const signatures={
+ 5:['#84ebdc','#145597','scan'],25:['#ffd369','#f34769','dots'],36:['#ebbab7','#54428a','wave'],
+ 38:['#f0c582','#b24e26','rings'],42:['#a3e5b6','#226854','grid'],46:['#ffd864','#d0466a','slash'],
+ 48:['#ffab7a','#b53423','rings'],50:['#99e6ff','#b348cc','dots'],
  1984:['#ffd079','#de5344','scan'],1987:['#fc94cf','#7c72fa','grid'],1992:['#9ae7f3','#3b78b5','slash'],
  63:['#ff865d','#55f1ee','wave'],70:['#fa86e4','#8363ff','pulse'],
  71:['#ff97ac','#f53770','rings'],72:['#95ebc2','#31b6bc','grid'],
@@ -932,6 +967,7 @@ function showRequests(c,g){
 // Opt in only standalone loops. New stations and story sequences keep their opener.
 // Pick once on tune. The guide, idle screen and Play share this index until retuned.
 const rotatingLoops=new Set([
+ 25,36,38,42,46,50,
  70,71,72,73,74,75,76,
  999,51,259,402,2583,818,8724,21,7827,144,289,282,2014,244,266,
  7777,3667,13,123,749,7272,15,127,29,727,1420,404,9692
@@ -985,12 +1021,16 @@ function cable404(play){
 }
 window.addEventListener('pagehide',close404);
 function selectChannel(c,play=false,i,set=c.selected){
+ if(c.kind==='guide'){browse('guide');return}
  if(play&&!switching)return manual(()=>selectChannel(c,true,i,set));
  chooseSet(c,set);
  const showError=c.n===404&&i===undefined&&!port;
  if(i===undefined)i=entryIndex(c);
  theme(document.body,c);
  clear();active=c;window.CTVGallery?.channel(c);idx=-1;run=previousStart=0;onAir=mainChannel()?-1:i;
+ const more=el('tuneMore');
+ more.hidden=!c.strand||!!port;
+ more.querySelector('span').textContent='CH '+c.n+'  /  '+c.name;
  const featured=premium(c);
  document.body.classList.toggle('cablePreview',!!c.preview);
  if(el('findDial').value){el('findDial').value='';filterDial()}
@@ -1057,6 +1097,7 @@ function selectChannel(c,play=false,i,set=c.selected){
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind==='classic'?'CLASSIC TV':c.kind.toUpperCase())+'   /   '+programmeCount(c).toUpperCase();
  s.classList.remove('invitation');
+ if(c.n===48)el('start').textContent='▶ Play Red Dust';
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
  s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?(c.clue||'Half Million Club · Premium'):channelHint(c);
  if(c.preview)previewSlate(false);
@@ -1088,12 +1129,13 @@ function reveal(){
  if(top<0&&cabinet.getBoundingClientRect().bottom-top<=innerHeight)rail.scrollIntoView({block:'start'});
 }
 function change(step){
- selectChannel(bank[(bank.indexOf(active)+step+bank.length)%bank.length],true);
+ const stations=bank.filter(c=>c.kind!=='guide');
+ selectChannel(stations[(stations.indexOf(active)+step+stations.length)%stations.length],true);
 }
 function browse(kind='all',query=''){
  // The original click listeners pass a MouseEvent.
  hideDial();
- el('search').value=query;filter=kind==='open'||kind==='classic'?kind:'all';draw();
+ el('search').value=query;filter=['guide','open','classic'].includes(kind)?kind:'all';draw();
  openGuide(el('directory'));
  if(!matchMedia('(pointer:coarse)').matches)el('search').focus({preventScroll:true});
 }
@@ -1181,10 +1223,39 @@ function labelWork(id){
 const youtubeCreators=[
  ['demonflyingfox','demonflyingfox'],['Glorb','GlorbWorldwide'],['There I Ruined It','ThereIRuinedIt']
 ];
+// CH 5 is a directory, never a synthetic film. Preserve the channel underneath.
+function drawOpeners(container,term){
+ el('dirTitle').textContent='CH 5 · TV Guide';
+ el('directory').querySelector('.channelOrder')?.classList.remove('open-sort-hidden');
+ const matches=channelMatch(term),now=new Date();
+ let shown=0;
+ for(const c of bank){
+  if(c.kind==='guide')continue;
+  const house=c.n===63;
+  const i=entryIndex(c,now),x=c.shows[i],y=c.shows[(i+1)%c.shows.length];
+  if(!matches(c)&&!normalize([x.title,x.by,y.title,y.by].join(' ')).includes(term))continue;
+  const b=node('button','','tile guidePick');
+  b.dataset.ch=c.n;theme(b,c);
+  b.append(node('b','CH '+c.n+' · '+c.name),
+    node('strong',house?'Channel 63 schedule':c.n===48?'Red Dust':x.title),
+    node('small',house?'Hourly schedule · Toronto time':makerCredit(x.by)+' · '+lengthText(x.seconds)),
+    node('span',house?'Open the house schedule →':x.id===friendsFilm?flashNote:c.preview?'Next stop · WickedAI':'Next film · '+y.title));
+  b.onclick=()=>{
+   el('directory').close();
+   if(house||x.id===friendsFilm)selectChannel(c);
+   else if(c.n===404)selectChannel(c,true);
+   else selectChannel(c,true,i);
+   el('channel').focus({preventScroll:true});reveal();
+  };
+  container.append(b);shown++;
+ }
+ el('results').textContent=shown?count(shown,'station')+' · First film and next up · Select a station.':'No opening match. Try All for individual films.';
+}
 function draw(){
  const term=normalize(el('search').value);
  const container=el('cards');container.replaceChildren();container.scrollTop=0;
  for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
+ if(filter==='guide'){drawOpeners(container,term);return}
  const termsQuery=['ccby','ccby40','creativecommonsattribution'].includes(term)?'CC BY':['cc0','cczero','publicdomain','creativecommonszero'].includes(term)?'CC0':'';
  const openMode=filter==='open'||(filter==='all'&&(termsQuery!==''||['creativecommons','openfilms'].includes(term)));
  const find=openMode&&(termsQuery||['open','openfilms','creativecommons'].includes(term))?'':term;
@@ -1198,6 +1269,7 @@ function draw(){
  const found=new Map();
  function open(c,i,set=c.selected){
   el('directory').close();
+  if(c.kind==='guide'){browse('guide');return}
   if(i===undefined||active===c&&set===c.selected&&idx===i&&!inBreak)tuneChannel(c);else selectChannel(c,true,i,set);
   el('channel').focus({preventScroll:true});reveal();
  }
@@ -1354,6 +1426,117 @@ function programme(raw){
  return c;
 }
 // Reuse only playable catalogue rows. Guide notes stay on these channels.
+// Programme original uploads from the existing catalogue. Additions are scoped to
+// this shelf, so a front-page pick cannot change the house schedule or rankings.
+function addDial(lineup,source){
+ const films=new Map(source);
+ for(const x of [{"id": "S80gYNK0p78", "title": "The Tech Outages, Explained by a Country Song", "handle": "@TheSignalWithin", "by": "TheSignalWithin", "seconds": 255}, {"id": "vPZ7Ow742qI", "title": "SlopCore Awesome Core - w/Claudia | Retro-Futurist CountryEDM 4K AI Music Video (Official)", "handle": "@SlopCoreMusicVideos", "by": "SlopCore Music Videos staring Claudia", "seconds": 239}])if(inRotation(x))films.set(x.id,x);
+ const vacant=n=>!lineup.some(c=>c.n===n||c.former===n||c.aliases?.includes(n));
+ const strands=[
+ {
+  "n": 48,
+  "name": "Outbound",
+  "hint": "Red Dust · DJ SHO · Mars, 2069. Then K-07. Six sci-fi films.",
+  "keywords": "science fiction sci-fi space Mars Kaida",
+  "ids": [
+   "wGRlYFjb1Ts",
+   "B9106rtNCwg",
+   "MG__120uBL8",
+   "sMxhmqWs_wg",
+   "fxH1rPwrzeQ",
+   "Yo6UcXn4_kM"
+  ]
+ },
+ {
+  "n": 25,
+  "name": "After the Bell",
+  "hint": "Robot school, office escapees and pop transformations. Pop variety.",
+  "keywords": "variety recess pop",
+  "ids": [
+   "qwebpRoS2FE",
+   "pgT4HOFJiqM",
+   "UOjZ87mZhAA",
+   "ACuPtej52sQ",
+   "ZGw6ifjNNTo"
+  ]
+ },
+ {
+  "n": 36,
+  "name": "Low Lights",
+  "hint": "From a love ballad to an unplugged encore.",
+  "keywords": "acoustic torch ballads slower",
+  "ids": [
+   "8vIMTMwqH0E",
+   "xE7--ZszSzI",
+   "yRHejoYnAMw",
+   "isUMOjjnaMs",
+   "YZGLA_F_UGw",
+   "YE-7MsslP8c"
+  ]
+ },
+ {
+  "n": 38,
+  "name": "Fence Line",
+  "hint": "Prairie country, a blackout, an Americana lullaby and a farm rave.",
+  "keywords": "country roots americana bluegrass",
+  "ids": [
+   "J87XSfWvmIo",
+   "S80gYNK0p78",
+   "2k_dPGAjvJo",
+   "vPZ7Ow742qI"
+  ]
+ },
+ {
+  "n": 42,
+  "name": "Field Notes",
+  "hint": "Under the skin, inside a model and around the Moon. Science through music and fiction.",
+  "keywords": "science nature biology technology discovery",
+  "ids": [
+   "gHVrj1fgHkw",
+   "z7zQx_8rtuw",
+   "BWQexxT5bSA",
+   "k-sHJXL3m1k",
+   "jLXW6iHOIxQ"
+  ]
+ },
+ {
+  "n": 46,
+  "name": "Fine Print",
+  "hint": "A pitch deck, a robot boss and immortality on subscription.",
+  "keywords": "satire comedy advertising work",
+  "ids": [
+   "8B76sCci6sc",
+   "iiOfE_3e_HQ",
+   "7UahDkrzm8k",
+   "e-qqA7CR_9g",
+   "mTrRoJYQk4Y",
+   "hm1XwUfA3cg"
+  ]
+ },
+ {
+  "n": 50,
+  "name": "Frame by Frame",
+  "hint": "Clay, anime, code and graphics drawn to the beat.",
+  "keywords": "animation animated craft",
+  "ids": [
+   "mXDJARHAgmQ",
+   "vZaOvJ5iC_Q",
+   "OdzXnvBSSzw",
+   "7oxoCACaI2U",
+   "91E34AO_XM8"
+  ]
+ }
+];
+ for(const {ids,...meta} of strands){
+  if(!vacant(meta.n))continue;
+  const shows=ids.map(id=>films.get(id)).filter(Boolean);
+  const c=programme({...meta,kind:'category',strand:true,shows});
+  if(!c||c.shows.length<3)continue;
+  if(c.n===48&&(c.shows[0].id!=='wGRlYFjb1Ts'||c.shows[1]?.id!=='B9106rtNCwg'))continue;
+  lineup.push(c);
+ }
+ if(vacant(5))lineup.push({n:5,name:'TV Guide',kind:'guide',hint:'Find an opening film and see what follows',shows:[]});
+}
 function addLibrary(lineup,showsById){
  const cake={id:'GDcjdba4_Ng',title:'Claude Opus 5.5 Made a Music Video About the OSI Model | Kuih Lapis (Seven Layers)',by:'StructOps',handle:'@structops',seconds:258};
  if(!showsById.has(cake.id)&&inRotation(cake))showsById.set(cake.id,cake);
@@ -1611,6 +1794,7 @@ async function init(){
  }
  if(lineup.some(flagship))addWickedStations(lineup);
  addClassics(lineup);
+ addDial(lineup,showsById);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
@@ -1623,7 +1807,7 @@ async function init(){
   if(c.n===1701||c.n===1989)return premium(c);
   return c.kind==='classic'&&c.n!==2014;
  })];
- if(!bank.every(c=>c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');
+ if(!bank.every(c=>c.kind==='guide'||c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');
  setupOrder(snapshot);
  bank.sort(compareChannels);
  // One dial entry per station. Old bookmarks and exact number searches
@@ -1689,11 +1873,21 @@ async function init(){
  setupSpots();
  const params=new URL(location.href).searchParams;
  const n=Number(params.get('ch'));
- selectChannel(byNumber.get(n)||house);setInterval(tick,1000);
+ const target=byNumber.get(n)||house;
+ selectChannel(target.kind==='guide'?house:target);setInterval(tick,1000);
  for(const b of document.querySelectorAll('button:disabled:not(.show)'))b.disabled=false;
  positionInFilm();
  if(port){joinMini();return}
- if(params.get('random')==='1')randomFilm();
+ if(target.kind==='guide'){
+  const address=new URL(location.href);
+  address.searchParams.set('ch','5');history.replaceState(null,'',address);
+  el('directory').addEventListener('close',()=>{
+   const u=new URL(location.href);
+   if(u.searchParams.get('ch')==='5'){u.searchParams.delete('ch');history.replaceState(null,'',u)}
+  },{once:true});
+  browse('guide');
+ }
+ else if(params.get('random')==='1')randomFilm();
  else if(params.get('q')==='classic')browse('classic');
  else if(['certified','1831'].includes(params.get('q'))){
   browse();el('search').value=params.get('q');draw();
