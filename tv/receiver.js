@@ -4,7 +4,7 @@ const zone='America/Toronto';
 const clock=seconds=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{}),hourCycle:'h23'});
 const long=clock(true),short=clock(false);
 const pad=n=>String(n).padStart(2,'0');
-const lengthText=t=>Math.floor(t/60)+':'+pad(t%60);
+const lengthText=t=>(t>=3600?Math.floor(t/3600)+':'+pad(Math.floor(t/60)%60):Math.floor(t/60))+':'+pad(t%60);
 const tv=window.ClaudiaTV;
 // A missing instrument asset must never take the station off air.
 const consolePanel=window.StationDuet;
@@ -38,6 +38,7 @@ const owner=x=>String(x||'').trim().toLowerCase();
 const oneMaker=c=>c.kind==='creator'&&owner(c.hint).startsWith('@')&&
  c.shows.every(x=>owner(x.handle)===owner(c.hint));
 const tallyText=c=>oneMaker(c)?c.shortViews||'Views unavailable':
+ c.kind==='classic'?lengthText(c.shows.reduce((total,x)=>total+x.seconds,0))+' of TV':
  c.n===63?'Hourly programme':c.programmes?.length>1?count(c.programmes.length,'set'):'Themed set';
 function totalViews(c,counts){
  if(!oneMaker(c))return;
@@ -261,7 +262,7 @@ function positionInFilm(p){
    Number.isFinite(p.duration) && p.duration>0 && p.time>=0 && p.state>=1 && p.state<=3;
  for(const key of ['rewind','ahead'])if(el(key).disabled===valid)el(key).disabled=!valid;
  const seconds=valid?Math.min(p.duration,p.time):0;
- const stamp=sec=>Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');
+ const stamp=sec=>lengthText(Math.floor(sec));
  const bar=el('position'), current=valid?Math.round(seconds/p.duration*1000):0;
  if(bar.dataset.step!==String(current)){
    bar.dataset.step=String(current);
@@ -765,7 +766,9 @@ function channelMatch(term){
  return c=>!term||(c.library&&librarySearch(term))||
   normalize('CH '+c.n+' '+c.name+' '+channelHint(c)+(premium(c)?' Half Million Club 500K Premium':'')+' '+(c.keywords||'')).includes(term);
 }
+const programmeCount=c=>count(c.shows.length,c.kind==='classic'?'episode':'film');
 function intro(){
+ if(active.kind==='classic')return notice('Choose an episode or play the channel in order. YouTube availability varies by region.');
  if(active.preview)return notice('Original music and picture by WickedAI. Remix by DECKWAVE.FM.');
  if(premium(active))return notice('Premium · No station breaks. YouTube may still show ads.');
  notice(mainChannel()?'Start the set from the top, or drop in on the Toronto schedule.':'Pick a film or start the channel. The programme repeats after the last film.');
@@ -773,6 +776,7 @@ function intro(){
 // Two colours and a print texture per station. Keep the same identity on the dial,
 // the tune-in slate, programme guide and channel directory.
 const signatures={
+ 1984:['#ffd079','#de5344','scan'],1987:['#fc94cf','#7c72fa','grid'],1992:['#9ae7f3','#3b78b5','slash'],
  63:['#ff865d','#55f1ee','wave'],70:['#fa86e4','#8363ff','pulse'],
  71:['#ff97ac','#f53770','rings'],72:['#95ebc2','#31b6bc','grid'],
  73:['#bbf475','#18b392','scan'],74:['#ffe26b','#ff6854','dots'],
@@ -938,6 +942,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  updateClub(false);
  list=c.shows;rows.length=0;breakRows.length=0;inGap=false;
  const g=el('guide');g.replaceChildren();let group;
+ g.setAttribute('aria-label',c.kind==='classic'?'Choose an episode':'Choose a film');
  for(const [j,x] of list.entries()){
   if(mainChannel()){
    if(group!==x.block){
@@ -971,7 +976,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  document.querySelector('.badge').textContent='CH '+c.n;
  el('channel').textContent=(mainChannel()?'The House Channel':c.name)+'  ▾';
  el('channel').setAttribute('aria-label','CH '+c.n+' · '+c.name+' · Browse channels');
- el('timing').textContent=(mainChannel()?'Hourly · Toronto time':premium(c)?'Premium channel · No house ads':c.preview?'Free preview':'On demand · Repeats')+' · '+count(list.length,'film');
+ el('timing').textContent=(mainChannel()?'Hourly · Toronto time':premium(c)?'Premium channel · No house ads':c.preview?'Free preview':'On demand · Repeats')+' · '+programmeCount(c);
  el('now').textContent=mainChannel()?'Now ↓':'Selected ↓';
  el('start').textContent=mainChannel()?'▶  Play By Name':'▶  Play channel';
  el('tune').textContent=mainChannel()?'Join in progress':'Random start';
@@ -987,7 +992,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  }else el('start').removeAttribute('aria-describedby');
  el('cover').querySelector('img').hidden=!mainChannel();
  const s=el('slate');s.hidden=mainChannel();
- s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
+ s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind==='classic'?'CLASSIC TV':c.kind.toUpperCase())+'   /   '+programmeCount(c).toUpperCase();
  s.classList.remove('invitation');
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
  s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?(c.clue||'Half Million Club · Premium'):channelHint(c);
@@ -1024,7 +1029,7 @@ function change(step){
 function browse(kind='all',query=''){
  // The original click listeners pass a MouseEvent.
  hideDial();
- el('search').value=query;filter=kind==='open'?'open':'all';draw();
+ el('search').value=query;filter=kind==='open'||kind==='classic'?kind:'all';draw();
  openGuide(el('directory'));
  if(!matchMedia('(pointer:coarse)').matches)el('search').focus({preventScroll:true});
 }
@@ -1121,9 +1126,9 @@ function draw(){
  const find=openMode&&(termsQuery||['open','openfilms','creativecommons'].includes(term))?'':term;
  const groups=bank.filter(c=>openMode||filter==='all'||c.kind===filter);
  const matched=openMode?[]:groups.filter(channelMatch(term));
- el('dirTitle').textContent=openMode?'Open films':'All channels';
+ el('dirTitle').textContent=openMode?'Open films':filter==='classic'?'Classic TV':'All channels';
  const sort=el('directory').querySelector('.channelOrder');
- if(sort)sort.classList.toggle('open-sort-hidden',openMode);
+ if(sort)sort.classList.toggle('open-sort-hidden',openMode||filter==='classic');
  const openMatch=(licence,text)=>licence&&(!termsQuery||licence===termsQuery)&&(!find||normalize(text).includes(find));
  const shortMatch=(openMode||(term&&filter==='all'))&&openMatch(openShort.licence,[openShort.title,openShort.maker,'Gene',openShort.licence].join(' '));
  const found=new Map();
@@ -1155,8 +1160,9 @@ function draw(){
   }
   direct.push(...requests);
  }
- el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size+direct.length+(shortMatch?1:0),'film'):filter==='creator'?'Each creator channel plays one maker.':filter==='category'?'Choose a theme. Switch sets in the programme guide.':'Pick a channel to play. Channel 63 follows Toronto time.';
- if(!term&&!openMode&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · Creator views · '+viewPeriod;
+ el('results').textContent=term?count(matched.length,'channel')+'   ·   '+count(found.size+direct.length+(shortMatch?1:0),filter==='classic'?'episode':'film'):filter==='creator'?'Each creator channel plays one maker.':filter==='category'?'Choose a theme. Switch sets in the programme guide.':'Pick a channel to play. Channel 63 follows Toronto time.';
+ if(!term&&filter==='classic')el('results').textContent=count(matched.length,'channel')+' · Full episodes on YouTube. Availability varies by region.';
+ else if(!term&&!openMode&&viewPeriod)el('results').textContent=count(matched.length,'channel')+' · Creator views · '+viewPeriod;
  if(openMode){
   el('results').textContent=count(found.size+(shortMatch?1:0),'film')+' · CC BY requires credit. CC0 credit is optional.';
   if(term==='ccby40')el('results').textContent+=' Showing all CC BY films. Check each source for the version.';
@@ -1181,7 +1187,7 @@ function draw(){
   theme(b,c);
   if(c.kind==='creator')consolePanel?.sign(b,c.name);
   const a=node('div','','tileTop');
-  a.append(node('b','CH '+c.n),node('span',(c.programmes?.length>1?count(c.programmes.length,'set'):count(c.shows.length,'film'))+'   ▶'));
+  a.append(node('b','CH '+c.n),node('span',(c.programmes?.length>1?count(c.programmes.length,'set'):programmeCount(c))+'   ▶'));
   if(premium(c))b.classList.add('club-tile');
   b.append(a,node('strong',c.name),node('small',premium(c)?'Premium · Half Million Club':channelHint(c)));
   if(viewPeriod){
@@ -1193,7 +1199,7 @@ function draw(){
   b.onclick=()=>open(c);container.append(b);
  }
  if(found.size){
-  container.append(node('h3','Play a film','group'));
+  container.append(node('h3',filter==='classic'?'Play an episode':'Play a film','group'));
   for(const {c,x,i,set} of found.values()){
    const b=node('button','','hit');
    consolePanel?.sign(b,x.by);
@@ -1422,11 +1428,35 @@ function addWickedStations(lineup){
   if(c)lineup.push(c);
  }
 }
+// Dedicated long-form channels. Keep episodes in story order and out of
+// the short-film rotation, hourly schedule and Locker licence listings.
+function addClassics(lineup){
+ const hunter=['Chicken Soup for the Soul Streaming','@ChickenSoupfortheSoulStreaming'];
+ const crime=['Crime Beat TV','@WatchCrimeBeatTV'];
+ for(const [n,name,hint,keywords,episodes] of [
+  [1984,'Prime Time','Hunter','80s 1980s police detective',[
+   ['z7HY3YCGShY',5762,'Hunter · S1 E1 · Pilot',hunter],
+   ['SoS0eAAigOg',2924,'Hunter · S1 E2 · Hard Contract',hunter]
+  ]],
+  [1987,'After School','21 Jump Street + The Greatest American Hero','80s 1980s undercover superhero',[
+   ['v51HzZFP_Yc',2800,'21 Jump Street · S1 E1 · Pilot, Part 1',['Shout! Studios','@ShoutStudios']],
+   ['NiqSTj0krHc',2689,'21 Jump Street · S1 E2 · Pilot, Part 2',crime],
+   ['TsWKYwCfK2Y',2936,'The Greatest American Hero · S2 E9',crime]
+  ]],
+  [1992,'There Can Be Only One','Highlander + Highlander: The Raven','90s 1990s Duncan MacLeod Amanda',[
+   ['YRmxnuGgsKY',2921,'Highlander · S1 E10 · Revenge Is Sweet',['Cineverse','@cineverse_ent']],
+   ['hKpAFhcI_vY',2775,'Highlander: The Raven · S1 E1',['Midnight Pulp','@midnightpulp']]
+  ]]
+ ]){
+  const shows=episodes.map(([id,seconds,title,[by,handle]])=>({id,seconds,title,by,handle})).filter(eligible);
+  if(shows.length)lineup.push({n,name,kind:'classic',hint:'Classic TV · '+hint,keywords:'retro TV '+keywords,shows,requests:[]});
+ }
+}
 async function init(){
  const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=a6cdc356d808'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
- const reserved=new Set([64,65,66,67,68,69,128,300,808]);
+ const reserved=new Set([64,65,66,67,68,69,128,300,808,1984,1987,1992]);
  for(let n=330;n<=380;n++)reserved.add(n);
  const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(programme).filter(Boolean);
  const showsById=new Map(),requests=new Map();
@@ -1475,6 +1505,7 @@ async function init(){
    hint:'Right of Reply · DECKWAVE.FM × WickedAI',keywords:'premium preview Star Trek remix',shows:[reply],requests:[]});
  }
  if(lineup.some(flagship))addWickedStations(lineup);
+ addClassics(lineup);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
@@ -1548,6 +1579,7 @@ async function init(){
  positionInFilm();
  if(port){joinMini();return}
  if(params.get('random')==='1')randomFilm();
+ else if(params.get('q')==='classic')browse('classic');
  else if(['certified','1831'].includes(params.get('q'))){
   browse();el('search').value=params.get('q');draw();
  }
