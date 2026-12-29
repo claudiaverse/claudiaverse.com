@@ -822,3 +822,12 @@ body.mini #screen:has(.maker-spot),body.mini #screen:has(.short){max-width:max(3
 .cablePreview #slate.invitation p{font-size:clamp(11px,2.5cqw,21px)}
 .cablePreview #slate.invitation+.choose #tune{background:var(--station);color:#140f1c;border-color:var(--station)}
 .cablePreview #slate.invitation+.choose #start{background:#191728;color:#fff;border-color:#91729e}
+
+.club [hidden]{display:none}
+#trek1701{background:linear-gradient(110deg,#ffc96e,#ff996c 52%,#bea6ff)}
+#empire501{background:linear-gradient(110deg,#ff937c,#ffc774)}
+@media(min-width:901px){
+ .club-title{grid-row:span 2}
+ .club-channel{padding:7px 12px}
+ .club-channel strong{font-size:24px}
+}

@@ -95,7 +95,8 @@ function setupOrder(snapshot){
  }
 }
 const mainChannel=()=>active.n===63;
-const premium=c=>c.n===301&&c.hint==='@wickedai';
+const flagship=c=>c.n===301&&c.hint==='@wickedai';
+const premium=c=>flagship(c)||([1701,501].includes(c.n)&&c.hint==='@wickedai');
 // The original number sets each station's colours, texture and break rotation.
 const stationSeed=c=>c.former??c.n;
 // An embed refusal affects this viewing session. Only reviewed catalogue flags persist.
@@ -791,7 +792,7 @@ function theme(host,c){
 const compactClub=matchMedia('(max-width:860px), (max-height:480px)');
 function updateClub(playing){
  for(const button of document.querySelectorAll('.club-channel')){
-  const selected=button.id==='preview300'?!!active.preview:premium(active);
+  const selected=Number(button.dataset.channel)===active.n;
   button.setAttribute('aria-pressed',String(selected));
   button.querySelector('.club-play').textContent=selected&&playing?'View guide ↓':'▶ Tune in';
  }
@@ -989,7 +990,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
  s.classList.remove('invitation');
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
- s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':channelHint(c);
+ s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?(c.clue||'Half Million Club · Premium'):channelHint(c);
  if(c.preview)previewSlate(false);
  if(friends){
   const warning=node('span','JxD · '+flashNote);
@@ -1383,6 +1384,44 @@ function addLanguages(lineup,showsById){
   keywords:'LSL multilingual other languages français French español Spanish italiano Italian Malay',shows});
  if(channel&&channel.shows.length>1)lineup.push(channel);
 }
+// Use only WickedAI's original uploads. Keep these rotations out of the general catalogue pool.
+function addWickedStations(lineup){
+ for(const [n,name,clue,keywords,films] of [
+  [1701,'Star Trek','NCC-1701 · From red shirts to Starfleet Unplugged','Enterprise Spock Kirk Picard Janeway Sisko Worf Data Seven of Nine Voyager DS9 TNG Borg Trek',[
+   ["aegSLNOnaJU",331,"Star Trek TOS: Life as a Red Shirt"],
+   ["fuulmgitbkM",203,"The Galaxy Class Girls - RED SHIRT ROMEO | Music Video"],
+   ["OjvkyQQE-cQ",329,"Deep Space Nine - 1950s Super Panavision 70"],
+   ["w3LTQVirrSY",474,"Star Trek Deep Space 90210"],
+   ["mAxUNAnbD-M",430,"The Trouble with Tribbles: The Next Generation"],
+   ["XYoKtmYJ5YY",305,"Star Trek Disco: The Prime Directive is to Dance | Music Video"],
+   ["ZWJutMTIyUU",285,"Glam Metal Star Trek: Set Phasers to Love Tonight | Imzadi Power Ballad (Music Video)"],
+   ["kHYVy37l0KI",406,"The Ballad of Mister Spock | Star Wars vs Star Trek Vietnam War Music Video"],
+   ["rL46dWx5nsI",349,"Emissary (The Sisko) | Metal Star Trek: Deep Space Nine | Music Video"],
+   ["DHf6ov1LG9I",447,"Data - TIN MAN | Music Video"],
+   ["CiIo9rpDWSE",292,"Seven of Nine - ASSIMILATED | Music Video"],
+   ["pTC9RVjwWZQ",347,"Benjamin Sisko - Emissary Unplugged | Music Video"],
+   ["YE-7MsslP8c",419,"Data - TIN MAN | Starfleet Unplugged"],
+   ["QI9O3f43w20",316,"Seven of Nine - Assimilated Unplugged | Music Video"],
+   ["Id1TXtWc_3g",334,"Jean-Luc Picard - INNER LIGHT | Music Video"]
+  ]],
+  [501,'Star Wars','501st Legion · Imperial news and stormtroopers on tour','Imperial Broadcasting 501st Legion George Lucas Death Star Vader Anakin Jedi Sith First Contact',[
+   ["6IfRj7BXC38",277,"Disco Star Wars: May the Funk be with You | Music Video"],
+   ["L-8s-0J4Tvk",169,"BREAKING IMPERIAL NEWS: Protests on Alderaan"],
+   ["YFw2lj8VsOs",234,"Jedi Mind Tricked (Stormtrooper Boy Band) | Music Video"],
+   ["XZPKXr4A5Ng",404,"Glam Metal Star Wars: No Light Left in the Force Tonight (Music Video)"],
+   ["Uf6ZfBSAFgs",464,"STAR WARS vs STAR TREK - Revenge of the First Contact"],
+   ["K4DTeRTVl-A",219,"BREAKING IMPERIAL NEWS: Death Star Destroyed"],
+   ["w3GVv26oNAQ",271,"Jedi Mind Tricked (Stormtrooper Rock) | Music Video"],
+   ["NrEWrg9NGzw",460,"Metal Star Wars: Lord of the Sith (Anakin Skywalker) | Music Video"],
+   ["UFLkWu14umE",195,"Muppet Star Wars - Vader's Birthday | Music Video"]
+  ]]
+ ]){
+  if(lineup.some(c=>c.n===n||c.former===n))continue;
+  const shows=films.map(([id,seconds,title])=>({id,seconds,title,by:'WickedAI',handle:'@wickedai'}));
+  const c=programme({n,name,clue,keywords,kind:'creator',hint:'@wickedai',shows});
+  if(c)lineup.push(c);
+ }
+}
 async function init(){
  const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=a6cdc356d808'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
@@ -1431,10 +1470,11 @@ async function init(){
  // A single existing public remix introduces the maker's own channel.
  const reply={id:'GWNNDL66Kgg',title:'Data × Seven of Nine — Right of Reply',seconds:348,
   by:'Deckwave',handle:'@deckwave-app',note:'Original music and picture by WickedAI'};
- if(lineup.some(premium)&&inRotation(reply)){
+ if(lineup.some(flagship)&&inRotation(reply)){
   lineup.push({n:300,name:'Free Preview',kind:'category',preview:true,
    hint:'Right of Reply · DECKWAVE.FM × WickedAI',keywords:'premium preview Star Trek remix',shows:[reply],requests:[]});
  }
+ if(lineup.some(flagship))addWickedStations(lineup);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
@@ -1450,12 +1490,13 @@ async function init(){
  for(const c of bank)byNumber.set(c.n,c);
  for(const c of bank)if(c.former!=null&&!byNumber.has(c.former))byNumber.set(c.former,c);
  el('total').textContent=String(bank.length);
- star=bank.find(premium);
+ star=bank.find(flagship);
  if(star){
   locateClub();
   compactClub.addEventListener('change',locateClub);
-  for(const [button,channel] of [[el('preview300'),byNumber.get(300)],[el('clubFeature'),star]]){
-   button.hidden=!channel;
+  for(const button of document.querySelectorAll('.club-channel')){
+   const channel=byNumber.get(Number(button.dataset.channel));
+   button.hidden=!channel||!(channel.preview||premium(channel));
    button.disabled=!channel;
    button.onclick=()=>{
     if(active!==channel||idx<0){selectChannel(channel,true);reveal();return}
