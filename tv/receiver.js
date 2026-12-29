@@ -1466,9 +1466,18 @@ async function init(){
  const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=a6cdc356d808'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
- const reserved=new Set([64,65,66,67,68,69,128,300,808,1984,1987,1992]);
+ const reserved=new Set([64,65,66,67,68,69,128,300,808]);
  for(let n=330;n<=380;n++)reserved.add(n);
- const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(programme).filter(Boolean);
+ // Hold 19xx and 20xx for human broadcasts. Em Dash owns 2014 in the
+ // catalogue. Only the dedicated WickedAI sets may use 1989 and 1701.
+ const year=n=>n>=1900&&n<=2099;
+ const protectedNumber=n=>year(n)||Number(n)===1701;
+ const emDash=c=>c.n===2014&&c.kind==='creator'&&owner(c.hint)==='@realemdash';
+ const lineup=(await channels.json())
+  .filter(c=>!reserved.has(Number(c.n))&&(!protectedNumber(c.n)||emDash(c)))
+  .map(programme).filter(Boolean);
+ // A former number is also a tuning address. Keep the station, drop the alias.
+ for(const c of lineup)if(protectedNumber(c.former))delete c.former;
  const showsById=new Map(),requests=new Map();
  for(const c of lineup){
   for(const p of c.programmes||[c])for(const x of p.shows)showsById.set(x.id,x);
@@ -1522,14 +1531,19 @@ async function init(){
  if(!data.length||!data.every(x=>tv.valid(x.id)&&Number.isInteger(x.seconds)&&x.seconds>0))throw Error('invalid schedule');
  const house={n:63,kind:'feature',name:'Channel 63',hint:'An hour from the switchboard to last call',shows:data,
   requests:['XWq-simOvvs','OsGSt8TvM80'].map(id=>requests.get(id)).filter(Boolean)};
- bank=[house,...lineup];
+ // Apply the same allocation to stations built locally above.
+ bank=[house,...lineup.filter(c=>{
+  if(!protectedNumber(c.n)||emDash(c))return true;
+  if(c.n===1701||c.n===1989)return premium(c);
+  return c.kind==='classic'&&c.n!==2014;
+ })];
  if(!bank.every(c=>c.shows.length&&c.shows.every(x=>tv.valid(x.id))))throw Error('Invalid channel');
  setupOrder(snapshot);
  bank.sort(compareChannels);
  // One dial entry per station. Old bookmarks and exact number searches
  // resolve to the new number without creating extra channels or repeat plays.
  for(const c of bank)byNumber.set(c.n,c);
- for(const c of bank)if(c.former!=null&&!byNumber.has(c.former))byNumber.set(c.former,c);
+ for(const c of bank)if(c.former!=null&&!protectedNumber(c.former)&&!byNumber.has(c.former))byNumber.set(c.former,c);
  el('total').textContent=String(bank.length);
  star=bank.find(flagship);
  if(star){
