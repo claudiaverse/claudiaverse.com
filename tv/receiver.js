@@ -243,6 +243,7 @@ function paintIdle(){
  }else paint(onAir);
 }
 function clear(keepGuide=false){
+ close404();
  closeMini();
  queuedAt=0;carry=null;
  positionInFilm();
@@ -928,11 +929,68 @@ function showRequests(c,g){
   g.append(a);
  }
 }
-function selectChannel(c,play=false,i=0,set=c.selected){
+// Opt in only standalone loops. New stations and story sequences keep their opener.
+// Pick once on tune. The guide, idle screen and Play share this index until retuned.
+const rotatingLoops=new Set([
+ 70,71,72,73,74,75,76,
+ 999,51,259,402,2583,818,8724,21,7827,144,289,282,2014,244,266,
+ 7777,3667,13,123,749,7272,15,127,29,727,1420,404,9692
+]);
+const entryClock=new Intl.DateTimeFormat('en-CA',{
+ timeZone:zone,year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',hourCycle:'h23'
+});
+function entryIndex(c,now=new Date()){
+ if(!rotatingLoops.has(c.n)||c.preview||c.library||c.gallery||c.kind==='classic'||c.shows.length<2)return 0;
+ const {year,month,day,hour}=Object.fromEntries(entryClock.formatToParts(now).map(p=>[p.type,p.value]));
+ const date=Date.UTC(+year,month-1,+day)/86400000;
+ // Slot 11 rolls to slot 0. A one-place daily advance repeats the last
+ // film when the loop divides 10. Two-film loops alternate continuously.
+ const size=c.shows.length;
+ const step=size===2?2:10%size===0?3:1;
+ return (date*step+c.n+Math.floor(hour/2))%c.shows.length;
+}
+let careerTimer;
+function close404(){
+ clearTimeout(careerTimer);
+ el('career404').hidden=true;
+ el('cover').classList.remove('career');
+}
+function cable404(play){
+ const panel=el('career404');
+ const picks=['e7MHObyR5ZY','eC9dqItps_4'].map(id=>list.findIndex(x=>x.id===id&&!denied.has(id)));
+ if(picks.includes(-1))return false;
+ el('cover').classList.add('career');
+ panel.hidden=false;
+ const ticket=token;
+ const valid=()=>ticket===token&&active.n===404&&!panel.hidden;
+ panel.querySelectorAll('button').forEach((button,j)=>{
+  button.onclick=()=>{
+   if(!valid())return;
+   close404();
+   manual(()=>{selectFilm(picks[j]);reveal()});
+  };
+ });
+ // Give a keyboard user time to choose. Resume the countdown on leaving.
+ const arm=()=>{
+  clearTimeout(careerTimer);
+  careerTimer=setTimeout(()=>{
+   if(!valid()||panel.contains(document.activeElement))return;
+   close404();
+   if(play)selectFilm(onAir);
+  },3000);
+ };
+ panel.onfocusout=()=>{if(valid())arm()};
+ arm();
+ return true;
+}
+window.addEventListener('pagehide',close404);
+function selectChannel(c,play=false,i,set=c.selected){
  if(play&&!switching)return manual(()=>selectChannel(c,true,i,set));
  chooseSet(c,set);
+ const showError=c.n===404&&i===undefined&&!port;
+ if(i===undefined)i=entryIndex(c);
  theme(document.body,c);
- clear();active=c;window.CTVGallery?.channel(c);idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
+ clear();active=c;window.CTVGallery?.channel(c);idx=-1;run=previousStart=0;onAir=mainChannel()?-1:i;
  const featured=premium(c);
  document.body.classList.toggle('cablePreview',!!c.preview);
  if(el('findDial').value){el('findDial').value='';filterDial()}
@@ -1013,12 +1071,13 @@ function selectChannel(c,play=false,i=0,set=c.selected){
   b.setAttribute('aria-pressed',String(chosen));b.tabIndex=chosen?0:-1;
  }
  centreDial();
- tick();if(!mainChannel())paint(0);
+ tick();if(!mainChannel())paint(onAir);
  g.scrollTop=0;showNow();intro();
  const u=new URL(location.href);
  if(mainChannel())u.searchParams.delete('ch');else u.searchParams.set('ch',String(c.n));
  if(c.library&&u.searchParams.get('q')==='1831')u.searchParams.delete('q');
  history.replaceState(null,'',u);
+ if(showError&&cable404(play)){if(play)reveal();return}
  if(play){selectFilm(i);reveal()}
 }
 function reveal(){
@@ -1408,7 +1467,7 @@ function addWickedStations(lineup){
   if(unplugged)lineup.push(unplugged);
  }
  for(const [n,name,clue,keywords,films] of [
-  [1701,'Star Trek','NCC-1701 · From red shirts to Starfleet Unplugged','Enterprise Spock Kirk Picard Janeway Sisko Worf Data Seven of Nine Voyager DS9 TNG Borg Trek',[
+  [1701,'WickedAI Star Trek','NCC-1701 · From red shirts to Starfleet Unplugged','Enterprise Spock Kirk Picard Janeway Sisko Worf Data Seven of Nine Voyager DS9 TNG Borg Trek',[
    ["aegSLNOnaJU",331,"Star Trek TOS: Life as a Red Shirt"],
    ["fuulmgitbkM",203,"The Galaxy Class Girls - RED SHIRT ROMEO | Music Video"],
    ["OjvkyQQE-cQ",329,"Deep Space Nine - 1950s Super Panavision 70"],
@@ -1425,7 +1484,7 @@ function addWickedStations(lineup){
    ["QI9O3f43w20",316,"Seven of Nine - Assimilated Unplugged | Music Video"],
    ["Id1TXtWc_3g",334,"Jean-Luc Picard - INNER LIGHT | Music Video"]
   ]],
-  [501,'Star Wars','501st Legion · Imperial news and stormtroopers on tour','Imperial Broadcasting 501st Legion George Lucas Death Star Vader Anakin Jedi Sith First Contact',[
+  [501,'WickedAI Star Wars','501st Legion · Imperial news and stormtroopers on tour','Imperial Broadcasting 501st Legion George Lucas Death Star Vader Anakin Jedi Sith First Contact',[
    ["6IfRj7BXC38",277,"Disco Star Wars: May the Funk be with You | Music Video"],
    ["L-8s-0J4Tvk",169,"BREAKING IMPERIAL NEWS: Protests on Alderaan"],
    ["YFw2lj8VsOs",234,"Jedi Mind Tricked (Stormtrooper Boy Band) | Music Video"],
@@ -1490,7 +1549,7 @@ function addClassics(lineup){
  }
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=ffa87b5ef686'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=af117a041f4a'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128,300,808]);
@@ -1609,7 +1668,7 @@ async function init(){
   selectChannel(house,true,bellIndex);
  };
  el('bell-direct').onclick=playBell;
- el('start').onclick=()=>{if(mainChannel())playBell();else start(0,0,0,1,true);el('guide').scrollTop=0};
+ el('start').onclick=()=>{if(mainChannel())playBell();else start(onAir,0,0,1,true);showNow()};
  el('return').onclick=el('tune').onclick=()=>manual(()=>{
   if(active.preview){selectChannel(star,true);return}
   if(list[0].id===friendsFilm){start(1);return}

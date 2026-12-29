@@ -816,3 +816,14 @@ body.mini #screen:has(.maker-spot),body.mini #screen:has(.short){max-width:max(3
 .cablePreview #slate.invitation p{font-size:clamp(11px,2.5cqw,21px)}
 .cablePreview #slate.invitation+.choose #tune{background:var(--station);color:#140f1c;border-color:var(--station)}
 .cablePreview #slate.invitation+.choose #start{background:#191728;color:#fff;border-color:#91729e}
+
+#cover.career > :not(#career404),#career404[hidden]{display:none}
+#career404{position:absolute;inset:0;z-index:12;display:grid;place-content:center;justify-items:center;gap:2.1cqw;padding:3cqw;text-align:center;color:#fffde4;background:repeating-linear-gradient(transparent 0 2px,#0002 2px 3px),linear-gradient(165deg,#122f9e,#081650);font:bold 3.45cqw/1.12 'Courier New',monospace;text-shadow:.22cqw .22cqw #020629;box-shadow:inset 0 0 0 1.4cqw #020a36,inset 0 0 0 1.65cqw #68c6e2}
+#career404 b{font-size:4.85cqw;letter-spacing:-.07cqw;color:#fff68c}
+#career404 p{font:inherit;color:inherit;max-width:34ch;margin:0}
+#career404 small{font:inherit;font-size:3cqw;color:#87f3ff;letter-spacing:.08em}
+#career404 div{display:flex;gap:3cqw}
+#career404 button{background:#d0d3dd;color:#071245;font:inherit;font-size:3.8cqw;letter-spacing:.015em;border:.75cqw outset #fff;border-radius:0;padding:1.3cqw 2.4cqw;min-height:36px;box-shadow:.6cqw .6cqw #050a28;cursor:pointer}
+#career404 button:is(:hover,:focus-visible){background:#fff68c;outline:2px solid white;outline-offset:2px}
+#career404 button:active{border-style:inset}
+#career404 em{font:inherit;font-size:3.1cqw;color:#c5e7ff}
