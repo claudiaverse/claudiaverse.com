@@ -32,6 +32,19 @@
 <link rel="stylesheet" href="/assets/wai-prize.css?v=1">
 <script defer src="outside.js?v=1"></script>
 <style>#quick-bell{margin-block:8px 0;padding:7px 13px;font-size:14px;font-weight:750;color:#ffe6b9;border:1px solid currentColor;border-radius:22px;background:#190e20}#quick-bell:hover{color:white}</style>
+<style>
+.bell-chat{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;box-sizing:border-box;padding:10px 18px;border-radius:28px;background:#a9eed7;color:#10262a;text-decoration:none;white-space:nowrap;font-size:16px;font-weight:750;line-height:1.25}
+.bell-chat svg{flex:none}.bell-chat span{font:700 16px/1 Arial,sans-serif}
+.bell-chat:hover,.bell-chat:focus-visible{background:#fff4dc;color:#10262a;text-decoration:none}
+.bell-chat:focus-visible{outline:3px solid #ff8c5d;outline-offset:3px}
+.hero.second .bell-chat{display:none}
+#spotlight:not(.second) .feature .row{gap:12px 16px}
+#spotlight .bell-chat{min-height:50px}
+@media(max-width:800px){#spotlight .bell-chat{min-height:46px;font-size:14px;padding:9px 13px;gap:6px}}
+@media(max-width:570px){#spotlight:not(.second) .feature .row{gap:9px}#spotlight .bell-chat span{display:none}#spotlight:not(.second) #notes{min-height:40px}}
+@media(max-width:450px){#spotlight:not(.second) #notes{flex-basis:100%;justify-content:flex-start}#spotlight .bell-chat{padding-inline:14px}}
+@media(max-width:375px){#spotlight .bell-chat{font-size:13px;padding-inline:10px;gap:5px}#spotlight:not(.second) #watch{padding-inline:10px}}
+</style>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -79,6 +92,7 @@
 <path d="M8 96Q75 82 157 83Q100 85 51 95" stroke-width="3.7"/></g></svg></h1>
 <p class="line" id="hook">“Not a Southern Belle. Like a telephone.”</p>
 <div class="row"><button id="watch" class="solid"><svg><use href="#play"/></svg><span id="song">Play By Name</span></button>
+<a class="bell-chat" href="https://bell.deckwave.fm/" target="_blank" rel="noopener noreferrer" aria-label="Talk to Bell · scripted text chat (opens in a new tab)" title="Access Bell 0.1 · Scripted text chat"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" stroke-linecap="round" stroke-width="2.4"/></svg>Talk to Bell <span aria-hidden="true">↗</span></a>
 <button id="notes" class="quiet"><svg><use href="#lines"/></svg><span><span class="storyword">Story &amp; </span>Lyrics</span></button></div>
 <button type="button" id="quick-bell" hidden>▶ Play By Name</button>
 <div class="facts" id="facts">S1E1 &nbsp; / &nbsp; Illustrated &nbsp; / &nbsp; 3:23</div>

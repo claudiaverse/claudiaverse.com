@@ -17,6 +17,15 @@
 <link rel="stylesheet" href="marquee.css?v=63a">
 <script defer src="book.js?v=future63"></script>
 <script defer src="line.js?v=63a"></script>
+<style>
+.bell-chat{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;box-sizing:border-box;padding:10px 18px;border-radius:28px;background:#a9eed7;color:#10262a;text-decoration:none;white-space:nowrap;font-size:16px;font-weight:750;line-height:1.25}
+.bell-chat svg{flex:none}.bell-chat span{font:700 16px/1 Arial,sans-serif}
+.bell-chat:hover,.bell-chat:focus-visible{background:#fff4dc;color:#10262a;text-decoration:none}
+.bell-chat:focus-visible{outline:3px solid #ff8c5d;outline-offset:3px}
+.calls .bell-chat{border-radius:2px;min-height:52px;font-size:15px;padding:13px 18px}
+@media(max-width:740px){.calls .bell-chat{font-size:14px;min-height:48px;padding:11px 13px;gap:6px}.calls .bell-chat span{display:none}}
+@media(max-width:380px){.calls .bell-chat{padding:10px 8px;font-size:13px;gap:5px}}
+</style>
 </head>
 <body>
 <header><a class="brand" href="../"><img src="../assets/on-air.svg" width="25" height="25" alt="">CLAUDIAVERSE</a><a href="../skills/#references">Character sheets ↗</a></header>
@@ -26,7 +35,8 @@
     <div class="kicker">Astra Bell &nbsp; / &nbsp; 6.3</div>
     <h1>Open <em>for</em><br>Business</h1>
     <p>Every other model’s got a look.<br><i>I’ve got a book.</i></p>
-    <div class="calls"><a class="go" data-open="1" href="#p1">Read the book <span>↓</span></a><a class="go second" data-open="39" href="#p39">Back to the Future <span>↘</span></a></div>
+    <div class="calls"><a class="go" data-open="1" href="#p1">Read the book <span>↓</span></a><a class="bell-chat" href="https://bell.deckwave.fm/" target="_blank" rel="noopener noreferrer" aria-label="Talk to Bell · scripted text chat (opens in a new tab)" title="Access Bell 0.1 · Scripted text chat"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" stroke-linecap="round" stroke-width="2.4"/></svg>Talk to Bell <span aria-hidden="true">↗</span></a>
+<a class="go second" data-open="39" href="#p39">Back to the Future <span>↘</span></a></div>
   </div>
 </section>
 <div class="marque" aria-label="Selected pages">
