@@ -739,7 +739,7 @@ const channelHint=c=>c.clue?c.hint+' · '+c.clue:c.hint;
 // These numbers add up to the year of Mary Shelley's revised Frankenstein.
 // A search opens all three shelves. 1831 itself is not a channel.
 const librarySearch=term=>['1831','frankenstein','maryshelley'].includes(term);
-const curatedSet=c=>!!(c.library||c.gallery||c.n===386||c.n===236);
+const curatedSet=c=>!!(c.library||c.gallery||c.n===386||c.n===236||c.n===575);
 function channelMatch(term){
  const digits=term.match(/^(?:ch(?:annel)?)?(\d+)$/);
  const exact=digits&&byNumber.get(Number(digits[1]));
@@ -761,7 +761,7 @@ const signatures={
  77:['#ffc49a','#ee5845','film'],78:['#c7abff','#679de8','rings'],
  106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash'],
  314:['#6afadd','#3676ec','grid'],451:['#ff947c','#eb365b','wave'],
- 236:['#ffe6a5','#147764','rings'],386:['#86ffcf','#9e60ff','scan'],1066:['#ffda89','#bd662f','rings'],
+ 575:['#ffc570','#bb4481','wave'],236:['#ffe6a5','#147764','rings'],386:['#86ffcf','#9e60ff','scan'],1066:['#ffda89','#bd662f','rings'],
  588:['#ffadcc','#b83886','pulse'],924:['#ffce80','#eb5a42','rings']
 };
 function theme(host,c){
@@ -1223,7 +1223,9 @@ function programme(raw){
     films[films.length-1]?.id==='vuiHmuWUuzc'&&x.id==='z7zQx_8rtuw';
    const structOpsPair=c.library&&c.n===314&&key==='@structops'&&
     films[films.length-1]?.id==='GDcjdba4_Ng'&&x.id==='kN4waCh4u3s';
-   if(makers.has(key)&&!biologyPair&&!structOpsPair)continue;
+   // The French strand on 575 alternates with other languages.
+   const frenchStrand=c.n===575&&key==='@extraltodeus';
+   if(makers.has(key)&&!biologyPair&&!structOpsPair&&!frenchStrand)continue;
    makers.add(key);films.push(x);
    if(films.length===12)break;
   }
@@ -1319,6 +1321,22 @@ function addExecutive(lineup,showsById){
  showsById.set(first.id,first);
  lineup.push(channel);
 }
+function addLanguages(lineup,showsById){
+ if(lineup.some(c=>c.n===575||c.former===575))return;
+ const picks=[
+  ['AqAfHnb5EQg','Español · Spanish'],
+  ['KvgUG06qiaU','Français · French'],
+  ['oa1_xQul3b8','Italiano · Italian'],
+  ['wV0MZhT54g8','Français · French'],
+  ['GDcjdba4_Ng','English with Malay expressions'],
+  ['dy6Ly3YniKo','Français · French']
+ ];
+ const shows=picks.filter(([id])=>showsById.has(id)).map(([id,topic])=>({...showsById.get(id),topic}));
+ const channel=programme({n:575,kind:'category',name:'Language-Second-Language',
+  hint:'Which language did Claudia send you?',setName:'Language-Second-Language',
+  keywords:'LSL multilingual other languages français French español Spanish italiano Italian Malay',shows});
+ if(channel&&channel.shows.length>1)lineup.push(channel);
+}
 async function init(){
  const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=721c98747a11'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
@@ -1362,6 +1380,7 @@ async function init(){
  addFriends(lineup,showsById);
  window.CTVGallery?.install(lineup,showsById,inRotation);
  addExecutive(lineup,showsById);
+ addLanguages(lineup,showsById);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
