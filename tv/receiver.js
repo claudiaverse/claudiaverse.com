@@ -95,7 +95,7 @@ function setupOrder(snapshot){
  }
 }
 const mainChannel=()=>active.n===63;
-const premium=c=>c.n===133&&c.hint==='@wickedai';
+const premium=c=>c.n===301&&c.hint==='@wickedai';
 // The original number sets each station's colours, texture and break rotation.
 const stationSeed=c=>c.former??c.n;
 // An embed refusal affects this viewing session. Only reviewed catalogue flags persist.
@@ -337,7 +337,7 @@ function start(i,at=0,skipped=0,step=1,fromSlate=false,options={}){
  if(pick<0){stop();notice('No films available here. Choose another channel.');return}
  if(pick!==(i+list.length)%list.length)at=0;
  browseSeparately(true);
- if(premium(active))el('feature133').querySelector('.club-play').textContent='View guide ↓';
+ if(premium(active))el('clubFeature').querySelector('.club-play').textContent='View guide ↓';
  el('bell-direct').hidden=false;
  clear(options.auto);failures=skipped;idx=pick;queuedAt=at;carry=options.carry||null;
  const x=list[idx];
@@ -370,7 +370,7 @@ function mountFilm(x,at){
  attach();
 }
 function stop(){
- el('feature133').querySelector('.club-play').textContent='▶ Tune in';
+ el('clubFeature').querySelector('.club-play').textContent='▶ Tune in';
  browseSeparately(false);
  clear();idx=-1;el('screen').hidden=el('off').hidden=el('return').hidden=true;el('cover').hidden=false;
  el('bell-direct').hidden=mainChannel();paintIdle();intro();showNow();el('start').focus({preventScroll:true});
@@ -384,7 +384,7 @@ const intermissions={
 const breakRows=[];
 let inGap=false,inBreak=false,enabled=true,breakTimer,voiceBus,context,opening,advance=null;
 function afterFilm(i){
- if(active.gallery||premium(active))return '';
+ if(active.gallery||active.preview||premium(active))return '';
  if(mainChannel()){
   const br=list[i]?.break;
   return br==='spot'?'spotlight':br||'';
@@ -659,7 +659,7 @@ function breakButton(){
 function channelSpots(c){
  breakButton();
  el('takes').replaceChildren();
- if(premium(c))return;
+ if(c.preview||premium(c))return;
  const label=el('spotLabel');
  label.textContent='Spotlight ';
  label.append(node('span','+ IDs'));
@@ -675,7 +675,7 @@ function setupSpots(){
  document.querySelector('.spotsBar').hidden=false;
  const menu=el('reels'),toggle=el('spotMenu');
  toggle.onclick=()=>{
-  if(premium(active))return;
+  if(active.preview||premium(active))return;
   if(menu.open){menu.close();return}
   el('directory').close();
   toggle.setAttribute('aria-expanded','true');
@@ -708,7 +708,7 @@ function setupSpots(){
    browse(hash==='#open'?'open':'all',film?film[1]:'');
    return;
   }
-  if(hash==='#breaks'&&(active.gallery||premium(active)))return;
+  if(hash==='#breaks'&&(active.gallery||active.preview||premium(active)))return;
   if(hash==='#breaks')toggle.scrollIntoView({block:'nearest'});
   el(hash==='#breaks'?'spotMenu':'browse').click();
  }
@@ -739,7 +739,7 @@ const channelHint=c=>c.clue?c.hint+' · '+c.clue:c.hint;
 // These numbers add up to the year of Mary Shelley's revised Frankenstein.
 // A search opens all three shelves. 1831 itself is not a channel.
 const librarySearch=term=>['1831','frankenstein','maryshelley'].includes(term);
-const curatedSet=c=>!!(c.library||c.gallery||c.n===386||c.n===236||c.n===575);
+const curatedSet=c=>!!(c.preview||c.library||c.gallery||c.n===386||c.n===236||c.n===575);
 function channelMatch(term){
  const digits=term.match(/^(?:ch(?:annel)?)?(\d+)$/);
  const exact=digits&&byNumber.get(Number(digits[1]));
@@ -748,6 +748,7 @@ function channelMatch(term){
   normalize('CH '+c.n+' '+c.name+' '+channelHint(c)+(premium(c)?' Half Million Club 500K Premium':'')+' '+(c.keywords||'')).includes(term);
 }
 function intro(){
+ if(active.preview)return notice('Watch full films free. More WickedAI on CH 301. YouTube may show ads.');
  if(premium(active))return notice('Premium · No station breaks. YouTube may still show ads.');
  notice(mainChannel()?'Start the set from the top, or drop in on the Toronto schedule.':'Pick a film or start the channel. The programme repeats after the last film.');
 }
@@ -759,7 +760,7 @@ const signatures={
  73:['#bbf475','#18b392','scan'],74:['#ffe26b','#ff6854','dots'],
  75:['#63eee5','#416bfa','grid'],76:['#a7caff','#815efe','slash'],
  77:['#ffc49a','#ee5845','film'],78:['#c7abff','#679de8','rings'],
- 106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash'],
+ 300:['#ffe19b','#ff488a','wave'],106:['#78d9ff','#3554ff','wave'],133:['#ffcf87','#a338bd','slash'],
  314:['#6afadd','#3676ec','grid'],451:['#ff947c','#eb365b','wave'],
  575:['#ffc570','#bb4481','wave'],236:['#ffe6a5','#147764','rings'],386:['#86ffcf','#9e60ff','scan'],1066:['#ffda89','#bd662f','rings'],
  588:['#ffadcc','#b83886','pulse'],924:['#ffce80','#eb5a42','rings']
@@ -904,12 +905,13 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  theme(document.body,c);
  clear();active=c;window.CTVGallery?.channel(c);idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
  const featured=premium(c);
+ document.body.classList.toggle('cablePreview',!!c.preview);
  if(el('findDial').value){el('findDial').value='';filterDial()}
  document.querySelector('.club').hidden=!star||c.n===924||(c.kind==='creator'&&!featured);
- document.querySelector('.spotsBar').hidden=featured||!!c.gallery;
- document.body.classList.toggle('on133',featured);
- el('feature133').setAttribute('aria-pressed',String(featured));
- el('feature133').querySelector('.club-play').textContent='▶ Tune in';
+ document.querySelector('.spotsBar').hidden=featured||!!c.gallery||!!c.preview;
+ document.body.classList.toggle('onFlagship',featured);
+ el('clubFeature').setAttribute('aria-pressed',String(featured));
+ el('clubFeature').querySelector('.club-play').textContent='▶ Tune in';
  list=c.shows;rows.length=0;breakRows.length=0;inGap=false;
  const g=el('guide');g.replaceChildren();let group;
  for(const [j,x] of list.entries()){
@@ -961,6 +963,10 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  el('cover').querySelector('img').hidden=!mainChannel();
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
+ if(c.preview){
+  s.querySelector('small').textContent='CH 300   /   PREMIUM';
+  el('start').textContent='▶ Play preview';
+ }
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
  s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':channelHint(c);
  if(friends){
@@ -1338,10 +1344,11 @@ function addLanguages(lineup,showsById){
  if(channel&&channel.shows.length>1)lineup.push(channel);
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=d4028f4e43af'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=a6cdc356d808'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
- const reserved=new Set([64,65,66,67,68,69,128]);
+ const reserved=new Set([64,65,66,67,68,69,128,300,808]);
+ for(let n=330;n<=380;n++)reserved.add(n);
  const lineup=(await channels.json()).filter(c=>!reserved.has(Number(c.n))).map(programme).filter(Boolean);
  const showsById=new Map(),requests=new Map();
  for(const c of lineup){
@@ -1381,6 +1388,14 @@ async function init(){
  window.CTVGallery?.install(lineup,showsById,inRotation);
  addExecutive(lineup,showsById);
  addLanguages(lineup,showsById);
+ // CH 300 is a sampler of full films from the flagship, never a second upload.
+ const flagship=lineup.find(premium);
+ if(flagship){
+  const shows=['YE-7MsslP8c','RzSMwaMh2UY','huXBuXG0HbI']
+   .map(id=>flagship.shows.find(x=>x.id===id)).filter(Boolean);
+  if(shows.length)lineup.push({n:300,name:'Free Preview',kind:'category',preview:true,
+   hint:'WickedAI · Full lineup on CH 301',keywords:'premium preview',shows,requests:[]});
+ }
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);
@@ -1400,7 +1415,7 @@ async function init(){
  if(star){
   locateClub();
   compactClub.addEventListener('change',locateClub);
-  el('feature133').onclick=()=>{
+  el('clubFeature').onclick=()=>{
    if(active!==star||idx<0){selectChannel(star,true);return}
    const guide=el('guide');
    guide.focus({preventScroll:true});guide.scrollIntoView({block:'nearest'});
