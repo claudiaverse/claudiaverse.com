@@ -936,7 +936,8 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  const featured=premium(c);
  document.body.classList.toggle('cablePreview',!!c.preview);
  if(el('findDial').value){el('findDial').value='';filterDial()}
- document.querySelector('.club').hidden=!star||c.n===924||(c.kind==='creator'&&!featured);
+ // Only the house station, free preview and WickedAI channels carry this strip.
+ document.querySelector('.club').hidden=!star||!(mainChannel()||c.preview||featured);
  document.querySelector('.spotsBar').hidden=featured||!!c.gallery||!!c.preview;
  document.body.classList.toggle('onFlagship',featured);
  updateClub(false);
@@ -1547,7 +1548,7 @@ async function init(){
   by:'Deckwave',handle:'@deckwave-app',note:'Original music and picture by WickedAI'};
  if(lineup.some(flagship)&&inRotation(reply)){
   lineup.push({n:300,name:'Free Preview',kind:'category',preview:true,
-   hint:'Right of Reply · DECKWAVE.FM × WickedAI',keywords:'premium preview Star Trek remix',shows:[reply],requests:[]});
+   hint:'Right of Reply · DECKWAVE.FM × WickedAI',keywords:'Half Million Club premium preview Star Trek remix',shows:[reply],requests:[]});
  }
  if(lineup.some(flagship))addWickedStations(lineup);
  addClassics(lineup);
@@ -1577,6 +1578,7 @@ async function init(){
  }
  star=bank.find(flagship);
  if(star){
+  el('clubBrowse').onclick=()=>browse('all','Half Million Club');
   locateClub();
   compactClub.addEventListener('change',locateClub);
   for(const button of document.querySelectorAll('.club-channel')){

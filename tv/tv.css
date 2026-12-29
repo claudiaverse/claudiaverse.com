@@ -166,49 +166,43 @@ body:has(dialog.inline[open]){overflow:auto}
 @media(max-width:390px){#cover .choose button{font-size:11px;padding:9px 6px}nav{gap:12px}}
 /* Half Million Club */
 /* Equal channel choices. The cable haze stays off the lettering. */
-.club{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));align-items:stretch;gap:16px;padding:12px 16px;background:linear-gradient(115deg,#23162f,#101420);border:1px solid #584467;border-radius:12px;--gold:#ffcf80}
-.club-title{display:flex;align-items:center;gap:12px;margin-right:8px}
-.club-title strong,.club-channel strong{display:block;font:400 26px/1.1 Anton,sans-serif}
-.club-title strong{text-transform:uppercase}
-.club-title small,.club-channel span{display:block;font:700 12px/1.4 Consolas,monospace}
-.club-title small{margin-top:4px;color:var(--gold)}
-.groove{width:54px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#28152a 4%,#ffdb86 5% 21%,#28152a 22% 25%,transparent 26%),repeating-radial-gradient(circle,transparent 0 2px,#ffe7c940 2.3px 3px),conic-gradient(#784338,#ffdc99,#84523a,#f4ae6b,#ffedca,#754036);box-shadow:0 0 17px #ffb6822e}
-.club-channel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;text-align:left;border-radius:8px;padding:10px 16px;background:linear-gradient(108deg,#ffb671,#ff9169);color:#1a1126}
-.club-channel strong{font-size:30px}
+.club{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:8px;padding:6px;
+ background:linear-gradient(115deg,#23162f,#101420);border:1px solid #584467;border-radius:10px}
+.club-title{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 10px;text-align:left;padding:0 10px}
+.club-title strong,.club-channel strong{font:400 20px/1.1 Anton,sans-serif}
+.club-title strong{font-size:17px;text-transform:uppercase}
+.club-title small,.club-channel span{font:700 11px/1.25 Consolas,monospace}
+.club-title small{color:#ffcf80}
+.club-title:hover small{color:var(--cyan)}
+.groove{grid-row:span 2;width:30px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#28152a 4%,#ffdb86 5% 21%,#28152a 22% 25%,transparent 26%),repeating-radial-gradient(circle,transparent 0 2px,#ffe7c940 2.3px 3px),conic-gradient(#784338,#ffdc99,#84523a,#f4ae6b,#ffedca,#754036);box-shadow:0 0 17px #ffb6822e}
+.club-channel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 6px;text-align:left;border-radius:6px;min-height:48px;padding:5px 12px;background:linear-gradient(108deg,#ffb671,#ff9169);color:#1a1126}
+.club-channel:hover{color:#1a1126}
 .club-channel span{text-transform:uppercase;letter-spacing:.035em}
-.club-channel .club-play{grid-column:2;grid-row:1 / span 2;padding:7px 9px;border:1px solid;border-radius:6px;white-space:nowrap}
+.club-channel .club-play{grid-column:2;grid-row:1/span 2;padding:4px 7px;border:1px solid;border-radius:5px;white-space:nowrap}
 #preview300{isolation:isolate;position:relative;background:linear-gradient(115deg,#331841,#161331 45%,#123743);color:#fff4dc;box-shadow:inset 0 0 0 1px #a88acb}
 #preview300:before{content:'';position:absolute;inset:1px;z-index:-1;border-radius:inherit;opacity:.9;background:repeating-linear-gradient(174deg,#05e4ee 0 3px,#201339 3px 6px,#f33878 6px 14px,#e9ac59 14px 16px,transparent 16px 29px,#130d2b 29px 43px);mask-image:linear-gradient(90deg,#0002,transparent 42%,#000 80%)}
 #preview300 strong{text-shadow:-1.3px 0 #ec2366,1.3px 0 #009fae}
 #preview300 .club-play{background:#130d2b;color:#ffe4a3}
 .club-channel[aria-pressed=true],.club-channel:is(:hover,:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .club-channel:is(:hover,:focus-visible) .club-play,#preview300:is(:hover,:focus-visible) .club-play{background:var(--ink);color:#1a1126}
+@media(max-width:800px){
+ .club{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px;padding:5px}
+ .club-title{grid-column:1/-1;grid-template-columns:auto 1fr auto;gap:7px;min-height:32px;padding:0 4px}
+ .club-title strong{font-size:16px}.groove{grid-row:auto;width:22px}
+}
+@media(max-width:550px){
+ .club-channel{grid-template-columns:1fr;text-align:center;padding:5px 2px}
+ .club-channel strong{font-size:18px}
+ .club-channel span{font-size:clamp(10px,2.8vw,11px);letter-spacing:0}
+ .club-channel .club-play{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;border:0;overflow:hidden}
+ #preview300:before{mask-image:linear-gradient(90deg,#000,transparent 18% 82%,#000)}
+}
 .creator-profile{display:block;color:var(--dim);font-size:14px;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
 .creator-profile:focus-visible{outline-offset:0}
 .tile.club-tile{background:linear-gradient(110deg,#362039,#281d26);border-color:#d1986d}
 .tile.club-tile b,.tile.club-tile small,.onFlagship #channel{color:#ffcf80}
 .onFlagship #slate{background:radial-gradient(ellipse at 50% 120%,#904528,transparent 64%),linear-gradient(115deg,#34193a,#161323 60%,#432336)}
 .onFlagship .badge{background:#ffcf80;color:#22172e}
-@media(max-width:1330px){
- .club{gap:10px;padding:10px}.club-title{gap:8px;margin-right:0}.groove{width:32px}
- .club-title strong{font-size:21px}.club-title small{font-size:11px}
- .club-channel{padding:9px 11px;column-gap:5px}.club-channel strong{font-size:26px}
- .club-channel .club-play{padding:6px}
-}
-@media(max-width:900px){
- .club{grid-template-columns:repeat(2,minmax(0,1fr))}
- .club-title{grid-column:1/-1}.club-title>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1}
- .club-title small{margin:0;text-align:right;max-width:105px}
-}
-@media(max-width:620px){
- .club{padding:8px;gap:8px}.club-title strong{font-size:clamp(16px,4.8vw,21px)}
- .club-channel{grid-template-columns:1fr;padding:9px 6px;text-align:center;gap:5px}
- .club-channel .club-play{grid-area:auto;justify-self:center;padding:4px 7px}
- .club-channel strong{font-size:clamp(18px,5.3vw,26px)}
- .club-channel span{font-size:clamp(10px,2.8vw,12px);letter-spacing:0}
- #preview300:before{mask-image:linear-gradient(transparent 40%,#000 100%)}
-}
-
 /* Station identity stays on the receiver, outside the YouTube picture. */
 [data-print=wave]{--pattern:repeating-radial-gradient(ellipse 70% 140% at 50% 50%,transparent 0 15px,currentColor 16px,transparent 17px)}
 [data-print=grid]{--pattern:repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 21px),repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 21px)}
@@ -305,9 +299,9 @@ body{max-width:1830px;padding-inline:clamp(13px,2.35vw,44px)}
  .surf{margin:0;gap:7px}
  .surf button{flex:1}
  .station-right main{margin-top:0;grid-template-columns:minmax(0,1fr) clamp(282px,23vw,404px);gap:clamp(18px,2vw,38px)}
- .club{margin-bottom:20px}
+ .club{margin-bottom:12px}
  .station-right aside{max-height:clamp(525px,calc(100dvh - 122px),1020px)}
- .station-right .club:not([hidden])~main aside{max-height:clamp(485px,calc(100dvh - 244px),920px)}
+ .station-right .club:not([hidden])~main aside{max-height:clamp(485px,calc(100dvh - 196px),920px)}
  .rail{margin-bottom:8px}
 }
 @media(min-width:1081px) and (max-width:1330px){
@@ -822,16 +816,3 @@ body.mini #screen:has(.maker-spot),body.mini #screen:has(.short){max-width:max(3
 .cablePreview #slate.invitation p{font-size:clamp(11px,2.5cqw,21px)}
 .cablePreview #slate.invitation+.choose #tune{background:var(--station);color:#140f1c;border-color:var(--station)}
 .cablePreview #slate.invitation+.choose #start{background:#191728;color:#fff;border-color:#91729e}
-
-.club [hidden]{display:none}
-#trek1701{background:linear-gradient(110deg,#ffc96e,#ff996c 52%,#bea6ff)}
-#empire501{background:linear-gradient(110deg,#ff937c,#ffc774)}
-@media(min-width:901px){
- .club-title{grid-row:span 2}
- .club-channel{padding:7px 12px}
- .club-channel strong{font-size:24px}
-}
-
-#unplugged1989{grid-column:1/-1;background:linear-gradient(108deg,#ffcd96,#f2b484 55%,#f2a997)}
-@media(min-width:901px){.club #unplugged1989{grid-column:2/-1}}
-@media(max-width:620px){#unplugged1989{grid-template-columns:1fr auto;text-align:left;padding:8px 12px}#unplugged1989 .club-play{grid-area:1/2/3/3}}
