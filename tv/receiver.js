@@ -210,7 +210,8 @@ function paint(i){
   el('miniNext').textContent='Next ❯';
  }
  el('next').replaceChildren('Up next  /  ');
- if(next){
+ if(active.preview)el('next').textContent='After the film  /  WickedAI on CH 301';
+ else if(next){
   const b=document.createElement('strong');b.textContent=next.title;el('next').append(b,'  ·  '+makerCredit(next.by));
  }else el('next').textContent='Choose another channel.';
  rows.forEach((r,j)=>{if(j===i)r.setAttribute('aria-current','true');else r.removeAttribute('aria-current')});
@@ -369,11 +370,22 @@ function mountFilm(x,at){
  }
  attach();
 }
-function stop(){
+function previewSlate(ended){
+ const slate=el('slate');
+ slate.classList.toggle('invitation',ended);
+ slate.querySelector('small').textContent=ended?'ENJOYED THE REMIX?':'CH 300   /   FREE PREVIEW';
+ slate.querySelector('strong').textContent=ended?'Meet the man behind the music.':'Right of Reply';
+ slate.querySelector('p').textContent=ended?'WickedAI on CH 301. No subscription required.':'DECKWAVE.FM × WickedAI';
+ el('start').textContent=ended?'▶ Replay':'▶ Play preview';
+ el('tune').textContent='Tune to 301 →';
+}
+function stop(ended=false){
  el('clubFeature').querySelector('.club-play').textContent='▶ Tune in';
  browseSeparately(false);
  clear();idx=-1;el('screen').hidden=el('off').hidden=el('return').hidden=true;el('cover').hidden=false;
- el('bell-direct').hidden=mainChannel();paintIdle();intro();showNow();el('start').focus({preventScroll:true});
+ el('bell-direct').hidden=mainChannel();paintIdle();intro();showNow();
+ if(active.preview)previewSlate(ended===true);
+ if(ended!==true)el('start').focus({preventScroll:true});
 }
 
 // Only render between films, after the YouTube player has been removed.
@@ -396,6 +408,7 @@ function afterFilm(i){
 const totalTime=k=>intermissions[k]?.seconds||0;
 const spotName=k=>intermissions[k]?.title||'';
 function continuityHint(){
+ if(active.preview)return 'After the credits, replay or tune to WickedAI on CH 301.';
  const key=afterFilm(idx);
  return enabled&&key?'After the credits · '+spotName(key)+' · '+totalTime(key)+'s':'Playing on YouTube · Next film follows the credits.';
 }
@@ -594,6 +607,10 @@ function nextFilm(i,skipped=0){
  start(i,0,skipped,1,false,{auto:true,carry:prefs});
 }
 function rollCredits(){
+ if(active.preview){
+  stop(true);
+  return;
+ }
  const k=afterFilm(idx);
  if(enabled&&k&&canAdvance())playSpots(k,idx+1,0,true);
  else nextFilm(idx+1);
@@ -748,7 +765,7 @@ function channelMatch(term){
   normalize('CH '+c.n+' '+c.name+' '+channelHint(c)+(premium(c)?' Half Million Club 500K Premium':'')+' '+(c.keywords||'')).includes(term);
 }
 function intro(){
- if(active.preview)return notice('Watch full films free. More WickedAI on CH 301. YouTube may show ads.');
+ if(active.preview)return notice('Original music and picture by WickedAI. Remix by DECKWAVE.FM.');
  if(premium(active))return notice('Premium · No station breaks. YouTube may still show ads.');
  notice(mainChannel()?'Start the set from the top, or drop in on the Toronto schedule.':'Pick a film or start the channel. The programme repeats after the last film.');
 }
@@ -946,7 +963,7 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  document.querySelector('.badge').textContent='CH '+c.n;
  el('channel').textContent=(mainChannel()?'The House Channel':c.name)+'  ▾';
  el('channel').setAttribute('aria-label','CH '+c.n+' · '+c.name+' · Browse channels');
- el('timing').textContent=(mainChannel()?'Hourly · Toronto time':premium(c)?'Premium channel · No house ads':'On demand · Repeats')+' · '+count(list.length,'film');
+ el('timing').textContent=(mainChannel()?'Hourly · Toronto time':premium(c)?'Premium channel · No house ads':c.preview?'Free preview':'On demand · Repeats')+' · '+count(list.length,'film');
  el('now').textContent=mainChannel()?'Now ↓':'Selected ↓';
  el('start').textContent=mainChannel()?'▶  Play By Name':'▶  Play channel';
  el('tune').textContent=mainChannel()?'Join in progress':'Random start';
@@ -963,12 +980,10 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  el('cover').querySelector('img').hidden=!mainChannel();
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind.toUpperCase())+'   /   '+count(list.length,'film').toUpperCase();
- if(c.preview){
-  s.querySelector('small').textContent='CH 300   /   PREMIUM';
-  el('start').textContent='▶ Play preview';
- }
+ s.classList.remove('invitation');
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
  s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?'Half Million Club · Premium':channelHint(c);
+ if(c.preview)previewSlate(false);
  if(friends){
   const warning=node('span','JxD · '+flashNote);
   warning.id='flash-note';s.querySelector('p').append(warning);
@@ -1388,13 +1403,12 @@ async function init(){
  window.CTVGallery?.install(lineup,showsById,inRotation);
  addExecutive(lineup,showsById);
  addLanguages(lineup,showsById);
- // CH 300 is a sampler of full films from the flagship, never a second upload.
- const flagship=lineup.find(premium);
- if(flagship){
-  const shows=['YE-7MsslP8c','RzSMwaMh2UY','huXBuXG0HbI']
-   .map(id=>flagship.shows.find(x=>x.id===id)).filter(Boolean);
-  if(shows.length)lineup.push({n:300,name:'Free Preview',kind:'category',preview:true,
-   hint:'WickedAI · Full lineup on CH 301',keywords:'premium preview',shows,requests:[]});
+ // A single existing public remix introduces the maker's own channel.
+ const reply={id:'GWNNDL66Kgg',title:'Data × Seven of Nine — Right of Reply',seconds:348,
+  by:'Deckwave',handle:'@deckwave-app',note:'Original music and picture by WickedAI'};
+ if(lineup.some(premium)&&inRotation(reply)){
+  lineup.push({n:300,name:'Free Preview',kind:'category',preview:true,
+   hint:'Right of Reply · DECKWAVE.FM × WickedAI',keywords:'premium preview Star Trek remix',shows:[reply],requests:[]});
  }
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
@@ -1440,6 +1454,7 @@ async function init(){
  el('bell-direct').onclick=playBell;
  el('start').onclick=()=>{if(mainChannel())playBell();else start(0,0,0,1,true);el('guide').scrollTop=0};
  el('return').onclick=el('tune').onclick=()=>manual(()=>{
+  if(active.preview){selectChannel(star,true);return}
   if(list[0].id===friendsFilm){start(1);return}
   if(!mainChannel()){start(Math.floor(Math.random()*list.length));return}
   const s=slot();
@@ -1450,7 +1465,7 @@ async function init(){
  });
  el('off').onclick=stop;
  el('back').onclick=()=>manual(()=>start((idx<0?onAir:idx)-1,0,0,-1));
- el('forward').onclick=()=>manual(()=>start((idx<0?onAir:idx)+1));
+ el('forward').onclick=()=>manual(()=>active.preview?selectChannel(star,true):start((idx<0?onAir:idx)+1));
  el('random').onclick=randomFilm;
  el('restart').onclick=()=>moveWithin(0);
  el('rewind').onclick=()=>moveWithin(-10);
