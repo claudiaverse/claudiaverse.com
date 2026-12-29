@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+:root{--ink:#0c3340;--lake:#075e68;--paper:#fff5df;--copper:#a33b1d;--rule:#1638473b;scroll-padding-top:4.6rem}
+body{color:var(--ink);margin:0;background:#dfe6dd;font:1.14rem/1.43 Georgia,serif;overflow-wrap:anywhere}
+a{color:var(--lake);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{color:var(--copper)}a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+nav,aside{position:sticky;top:0;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:1.4rem;background:var(--ink);font:600 .93rem system-ui;padding:.65rem max(4%,calc((100vw - 1120px)/2))}
+nav a,aside a{color:var(--paper);min-height:38px;display:flex;align-items:center}
+nav a:hover,aside a:hover{color:#ffc381}
+nav a:first-child,aside a:first-child{margin-right:auto}
+nav a:first-child{gap:.25rem;text-decoration:none}
+svg{width:65px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
+nav svg{width:36px;margin-right:.4rem;color:#ffb37d}
+aside{position:static;justify-content:space-between}
+main{max-width:1150px;margin:auto;padding:clamp(12px,3vw,38px)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:1px 2px 2px #1235,3px 14px 31px #15333624;margin:0 auto clamp(1.5rem,4vw,3.5rem)}
+.pair:last-child{margin-bottom:0}
+.page{background:var(--paper);position:relative;display:flex;flex-direction:column;min-width:0}
+.page:after{content:"";inset:0;position:absolute;pointer-events:none;background:linear-gradient(to left,#261b0e23,transparent 4%)}
+.page:nth-child(even):after{transform:scaleX(-1)}
+img{display:block;width:100%;height:auto}
+article{padding:1.55rem 7% 1.6rem}
+small,footer,.by,b,.end{font:650 .79rem/1.36 system-ui;letter-spacing:.11em}
+small,b,.by{color:var(--copper);display:block;text-transform:uppercase}
+h1,h2,p{margin:0}h1,h2{font:400 clamp(1.85rem,3.2vw,2.55rem)/1.08 Georgia;letter-spacing:-.045em;margin:.34em 0 .5em;text-wrap:balance}
+p+p{margin-top:.56em}i{color:var(--copper)}h1{font-size:clamp(3rem,6.6vw,5.35rem);margin:.22em 0 .12em}
+h1 i{color:inherit}.by{letter-spacing:.23em;margin:2em 0}
+.n1{text-align:center}.n1 article{padding:2.25rem 4%}
+.subtitle{font:italic 1.7rem/1.2 Georgia}
+.n1,.n9,.n12{background:var(--ink);color:var(--paper);--lake:#f9edcf;--copper:#ffb57b;--rule:#dfd0ad66}
+.quiet{padding:12% 7% 0;color:var(--copper)}
+.n9 p,.n12 p{font-size:1.35em;line-height:1.42}
+.n9 h2,.n12 h2{font-style:italic;font-size:clamp(2.6rem,4.4vw,3.6rem)}
+.n11 .quiet{padding-top:7%}
+.n11 p{font-size:1.02em}
+.n11 b{margin-top:1.5em}
+.end{font-weight:450;letter-spacing:0;font-size:.91rem;line-height:1.47;border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:1.5rem}
+footer{margin:auto 7% 0;border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:1em;color:var(--lake);font-size:.71rem;text-transform:uppercase}
+footer a{padding:1.05rem 0 1.05rem 1rem;text-decoration:none;white-space:nowrap;font-size:.86rem}
+@media screen and (max-width:850px){
+ .pair{display:contents}.page{max-width:540px;margin:0 auto 1.4rem;box-shadow:0 5px 14px #1426231f}
+ .page:after{display:none}.n1 article{padding:1.6rem 5%}.n1 .by{margin:1.4rem 0 .2rem}
+ .quiet{padding-top:8%}nav,aside{gap:.85rem;font-size:.86rem}
+}
+@media screen and (max-width:540px){nav span{display:none}body{font-size:1.09rem}.subtitle{font-size:1.38rem}nav svg{margin-right:.1em}.end{margin-top:1.7rem}}
+@media screen and (max-width:330px){nav svg{display:none}nav,aside{font-size:.8rem;gap:.5rem}}
+@media screen and (max-height:420px){nav{position:static}}
+@page{size:5.5in 8.5in;margin:0}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,aside,.page:after{display:none}
+ main{margin:0;padding:0}.pair{display:contents}
+ .page{width:528px;height:816px;min-height:0;display:block;position:relative;break-after:page}
+ .n12{break-after:auto}
+ body{font:19.2px/1.36 Georgia}
+ article{padding:24px 37px 0}h2{font-size:35px}h1{font-size:82px}p+p{margin-top:9px}
+ .n11 p{font-size:18.5px}
+ .n1 article{padding-top:55px}.n1 .by{margin-top:3.7em}
+ .n9 h2,.n12 h2{font-size:53px}
+ footer{position:absolute;left:0;right:0;bottom:5px}
+ footer a{font-size:12px}
+}
