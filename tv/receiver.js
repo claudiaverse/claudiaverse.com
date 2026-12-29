@@ -950,6 +950,10 @@ function selectChannel(c,play=false,i=0,set=c.selected){
    }
    x.offset=run;x.gap=totalTime(afterFilm(j));run+=x.seconds+x.gap;
   }
+  if(c.n===1992&&c.kind==='classic'){
+   const section=x.handle==='@midnightpulp'?'Spin-off · Highlander: The Raven':'Highlander · Season 1';
+   if(group!==section){group=section;g.append(node('h3',section,'group'))}
+  }
   const r=node('button','','show'),t=node('span'),details=node('span','','guide-details');
   t.append(node('b',x.title),details);
   details.append(node('small',makerCredit(x.by)));
@@ -1441,6 +1445,7 @@ function addWickedStations(lineup){
 // Dedicated long-form channels. Keep episodes in story order and out of
 // the short-film rotation, hourly schedule and Locker licence listings.
 function addClassics(lineup){
+ const cineverse=['Cineverse','@cineverse_ent'];
  const hunter=['Chicken Soup for the Soul Streaming','@ChickenSoupfortheSoulStreaming'];
  const crime=['Crime Beat TV','@WatchCrimeBeatTV'];
  for(const [n,name,hint,keywords,episodes] of [
@@ -1453,8 +1458,29 @@ function addClassics(lineup){
    ['NiqSTj0krHc',2689,'21 Jump Street · S1 E2 · Pilot, Part 2',crime],
    ['TsWKYwCfK2Y',2936,'The Greatest American Hero · S2 E9',crime]
   ]],
-  [1992,'There Can Be Only One','Highlander + Highlander: The Raven','90s 1990s Duncan MacLeod Amanda',[
-   ['YRmxnuGgsKY',2921,'Highlander · S1 E10 · Revenge Is Sweet',['Cineverse','@cineverse_ent']],
+  [1992,'There Can Be Only One','Highlander season 1 · The Raven pilot','90s 1990s Duncan MacLeod Amanda',[
+   ["FG84k0HPLPQ", 2927, "Highlander · S1 E1 · The Gathering",cineverse],
+   ["IvOoSGmyMcA", 2957, "Highlander · S1 E2 · Family Tree",cineverse],
+   ["CA9xRLnaAqA", 2922, "Highlander · S1 E3 · The Road Not Taken",cineverse],
+   ["uCWl-im7KfY", 2921, "Highlander · S1 E4 · Innocent Man",cineverse],
+   ["a4YLxRt4DlU", 2902, "Highlander · S1 E5 · Free Fall",cineverse],
+   ["bTyjpVSHtYo", 2920, "Highlander · S1 E6 · Bad Day in Building A",cineverse],
+   ["QEvproeDGh0", 2922, "Highlander · S1 E7 · Mountain Men",cineverse],
+   ["85GGwBHlQYs", 2922, "Highlander · S1 E8 · Deadly Medicine",cineverse],
+   ["RSbnA1jmalI", 2917, "Highlander · S1 E9 · The Sea Witch",cineverse],
+   ["YRmxnuGgsKY", 2921, "Highlander · S1 E10 · Revenge Is Sweet",cineverse],
+   ["qkm4JYSzE70", 2916, "Highlander · S1 E11 · See No Evil",cineverse],
+   ["km3AYVcER8Q", 2902, "Highlander · S1 E12 · Eyewitness",cineverse],
+   ["RNLo0U4KM2o", 2922, "Highlander · S1 E13 · Band of Brothers",cineverse],
+   ["lqRPJU-nF5o", 2920, "Highlander · S1 E14 · For Evil's Sake",cineverse],
+   ["xcP_WHZrlcU", 2919, "Highlander · S1 E15 · For Tomorrow We Die",cineverse],
+   ["7qEoDrHHqGg", 2922, "Highlander · S1 E16 · The Beast Below",cineverse],
+   ["LUFZCXY1JAs", 2921, "Highlander · S1 E17 · Saving Grace",cineverse],
+   ["uMMTb-4BV_E", 2923, "Highlander · S1 E18 · The Lady and the Tiger",cineverse],
+   ["qy5H6C93YvU", 2920, "Highlander · S1 E19 · Eye of the Beholder",cineverse],
+   ["KhZOqNgFROQ", 2933, "Highlander · S1 E20 · Avenging Angel",cineverse],
+   ["GxB0pyQoorA", 2920, "Highlander · S1 E21 · Nowhere to Run",cineverse],
+   ["xNWALj7fa8k", 2933, "Highlander · S1 E22 · The Hunters",cineverse],
    ['hKpAFhcI_vY',2775,'Highlander: The Raven · S1 E1',['Midnight Pulp','@midnightpulp']]
   ]]
  ]){
