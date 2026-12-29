@@ -97,7 +97,7 @@ function setupOrder(snapshot){
 }
 const mainChannel=()=>active.n===63;
 const flagship=c=>c.n===301&&c.hint==='@wickedai';
-const premium=c=>flagship(c)||([1701,501].includes(c.n)&&c.hint==='@wickedai');
+const premium=c=>flagship(c)||([1701,501,1989].includes(c.n)&&c.hint==='@wickedai');
 // The original number sets each station's colours, texture and break rotation.
 const stationSeed=c=>c.former??c.n;
 // An embed refusal affects this viewing session. Only reviewed catalogue flags persist.
@@ -1392,6 +1392,16 @@ function addLanguages(lineup,showsById){
 }
 // Use only WickedAI's original uploads. Keep these rotations out of the general catalogue pool.
 function addWickedStations(lineup){
+ // 1989, the year MTV Unplugged debuted. Reuse the maker's eligible
+ // originals in concert order. Keep electric and play-along edits out.
+ if(!lineup.some(c=>c.n===1989||c.former===1989)){
+  const originals=new Map(lineup.find(flagship).shows.map(x=>[x.id,x]));
+  const shows=['YE-7MsslP8c','RzSMwaMh2UY','zLIn83wEmLw','pTC9RVjwWZQ','QI9O3f43w20']
+   .map(id=>originals.get(id)).filter(x=>x&&/\bunplugged\b/i.test(x.title)).map(x=>({...x}));
+  const unplugged=programme({n:1989,name:'WickedAI Unplugged',kind:'creator',hint:'@wickedai',
+   clue:'Acoustic sessions · Data to Seven of Nine',keywords:'acoustic Gollum Bellatrix Sisko Starfleet',shows});
+  if(unplugged)lineup.push(unplugged);
+ }
  for(const [n,name,clue,keywords,films] of [
   [1701,'Star Trek','NCC-1701 · From red shirts to Starfleet Unplugged','Enterprise Spock Kirk Picard Janeway Sisko Worf Data Seven of Nine Voyager DS9 TNG Borg Trek',[
    ["aegSLNOnaJU",331,"Star Trek TOS: Life as a Red Shirt"],

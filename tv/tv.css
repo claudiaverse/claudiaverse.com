@@ -831,3 +831,7 @@ body.mini #screen:has(.maker-spot),body.mini #screen:has(.short){max-width:max(3
  .club-channel{padding:7px 12px}
  .club-channel strong{font-size:24px}
 }
+
+#unplugged1989{grid-column:1/-1;background:linear-gradient(108deg,#ffcd96,#f2b484 55%,#f2a997)}
+@media(min-width:901px){.club #unplugged1989{grid-column:2/-1}}
+@media(max-width:620px){#unplugged1989{grid-template-columns:1fr auto;text-align:left;padding:8px 12px}#unplugged1989 .club-play{grid-area:1/2/3/3}}
