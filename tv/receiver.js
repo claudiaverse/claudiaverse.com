@@ -922,6 +922,8 @@ function selectChannel(c,play=false,i=0,set=c.selected){
  theme(document.body,c);
  clear();active=c;window.CTVGallery?.channel(c);idx=-1;run=previousStart=0;onAir=mainChannel()?-1:0;
  const featured=premium(c);
+ const promo=el('preview300');
+ if(promo)promo.hidden=!mainChannel()||!byNumber.get(300)?.preview;
  document.body.classList.toggle('cablePreview',!!c.preview);
  if(el('findDial').value){el('findDial').value='';filterDial()}
  document.querySelector('.club').hidden=!star||c.n===924||(c.kind==='creator'&&!featured);
