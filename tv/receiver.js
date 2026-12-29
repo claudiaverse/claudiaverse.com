@@ -1489,7 +1489,7 @@ function addClassics(lineup){
  }
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=a6cdc356d808'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=f9799004cf99'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128,300,808]);
@@ -1571,6 +1571,10 @@ async function init(){
  for(const c of bank)byNumber.set(c.n,c);
  for(const c of bank)if(c.former!=null&&!protectedNumber(c.former)&&!byNumber.has(c.former))byNumber.set(c.former,c);
  el('total').textContent=String(bank.length);
+ // Preserve additional bookmarks after a second move, without shadowing a live station.
+ for(const c of bank)for(const n of c.aliases||[]){
+  if(Number.isInteger(n)&&!reserved.has(n)&&!protectedNumber(n)&&!byNumber.has(n))byNumber.set(n,c);
+ }
  star=bank.find(flagship);
  if(star){
   locateClub();
