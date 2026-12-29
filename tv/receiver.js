@@ -970,7 +970,7 @@ const rotatingLoops=new Set([
  25,36,38,42,46,50,
  70,71,72,73,74,75,76,
  999,51,259,402,2583,818,8724,21,7827,144,289,282,2014,244,266,
- 7777,3667,13,123,749,7272,15,127,29,727,1420,404,9692
+ 7777,3667,13,123,749,7272,15,127,232,29,727,1420,404,9692
 ]);
 const entryClock=new Intl.DateTimeFormat('en-CA',{
  timeZone:zone,year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',hourCycle:'h23'
@@ -1732,7 +1732,7 @@ function addClassics(lineup){
  }
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=af117a041f4a'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=c1dae71d5c0d'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128,300,808]);
