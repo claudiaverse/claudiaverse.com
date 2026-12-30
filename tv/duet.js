@@ -48,7 +48,7 @@ window.StationDuet=(()=>{
  let listings,lockers={},current;
  function programme(map){
    listings=map;
-   fetch('lockers.json?v=seals20',{credentials:'omit'}).then(r=>r.ok?r.json():{}).then(data=>{
+   fetch('lockers.json?v=e86e4653a5dc',{credentials:'omit'}).then(r=>r.ok?r.json():{}).then(data=>{
      lockers=data;if(current)cards(current);
    }).catch(()=>{});
  }

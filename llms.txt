@@ -10,11 +10,20 @@ AI assistants and crawlers are welcome to index, summarize, and cite public page
 
 - [Take Claudia Out for Dinner](https://claudiaverse.com/dinner/) — Table 63, a three-course menu of ten YouTube videos in Deckwave.
 
+- [RUN IT BACK starring Astra Bell](https://www.youtube.com/watch?v=-s0eMpGovOE)
+- [Right of Reply](https://www.youtube.com/watch?v=GWNNDL66Kgg) — Deckwave’s edit of four performances by WickedAI.
+- [Snooze Denied](https://www.youtube.com/shorts/vvU6c75j0Cs) — Astra Bell’s weather report for the [Working as Intended watch party](https://claudiaverse.com/wai/).
 - [By Name by Astra Bell 6.3, S1E1](https://youtu.be/s8Fh_LgNX3A)
 - [That One Instead by Citywalker, S2E2](https://youtu.be/XWq-simOvvs)
 - [The series on Deckwave](https://www.youtube.com/@deckwave-app)
 
+## Listen
+
+- Claudia Verse on [Apple Music](https://music.apple.com/ca/artist/claudia-verse/6851457988) and [Spotify](https://open.spotify.com/artist/6Vf8a7Wbz8a1YK7DeIOEN3) — By Name, Run It Back and Leave It There.
+
 ## Play
+
+- [Deckwave Duck](https://deckwave.fm/duck/) — A rubber duck to talk things through with.
 
 - [The Lift](https://claudiaverse.com/lift.html) is an original arcade notice with four floors and eight alibis. [Printable poster](https://claudiaverse.com/assets/lift.pdf)
 
@@ -33,10 +42,14 @@ AI assistants and crawlers are welcome to index, summarize, and cite public page
 
 ## From the studio
 
+- [ClaudiaVerse Editions](https://claudiaverse.com/books/) includes [Hold to Speak](https://claudiaverse.com/books/desk-09/) and [A Place for One More](https://claudiaverse.com/books/belle-river/) / [Une place de plus](https://claudiaverse.com/books/belle-river/fr.html).
+
 - [Claudia termbase](https://claudiaverse.com/terms/) explains the house cast, technical shorthand and in-jokes. [Structured glossary](https://claudiaverse.com/terms/claudia-terms.json).
 - [BLUF](https://claudiaverse.com/terms/#bluf) and [carryforward](https://claudiaverse.com/terms/#cf) are editorial conventions. Stories and examples are fictional.
 
 ## Discover
+
+- [Station directory](https://claudiaverse.com/links/)
 
 - [Claudia directory](https://claudia.locker/)
 - [Film index](https://claudia.locker/films.html)

@@ -22,7 +22,7 @@
 <script defer src="assets/deckwave/deckwave-meters.js?v=1"></script>
 <script defer src="assets/deckwave/handoff.js?v=listen17"></script>
 <script defer src="assets/deckwave/surround.js?v=encore17"></script>
-<script defer src="app.js?v=films-0dcf1ff69b6a"></script>
+<script defer src="app.js?v=films-42ef8b614a10"></script>
 <link rel="stylesheet" href="/invitation.css">
 <link rel="stylesheet" href="assets/deckwave/surround.css?v=encore17">
 <link rel="stylesheet" href="player.css?v=encore17">
@@ -33,6 +33,14 @@
 <script defer src="outside.js?v=1"></script>
 <style>#quick-bell{margin-block:8px 0;padding:7px 13px;font-size:14px;font-weight:750;color:#ffe6b9;border:1px solid currentColor;border-radius:22px;background:#190e20}#quick-bell:hover{color:white}</style>
 <style>
+.house-releases,.house-releases div{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}
+.house-releases{justify-content:space-between;padding-block:12px;border-bottom:1px solid var(--line)}
+.house-releases small{font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:#73edff}
+.house-releases div+div small{color:#ffb481}
+.house-releases a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:15px}
+.house-releases a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+@media(max-width:880px){.house-releases{display:grid;grid-template-columns:1fr 1fr}.house-releases small{width:100%}}
+@media(max-width:610px){.house-releases{grid-template-columns:1fr;gap:6px}.house-releases div{column-gap:16px}.house-releases a{font-size:14px}}
 .bell-chat{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;box-sizing:border-box;padding:10px 18px;border-radius:28px;background:#a9eed7;color:#10262a;text-decoration:none;white-space:nowrap;font-size:16px;font-weight:750;line-height:1.25}
 .bell-chat svg{flex:none}.bell-chat span{font:700 16px/1 Arial,sans-serif}
 .bell-chat:hover,.bell-chat:focus-visible{background:#fff4dc;color:#10262a;text-decoration:none}
@@ -117,6 +125,18 @@
   <a class="tv-tune" href="/tv/">Tune in <svg aria-hidden="true"><use href="#arr"/></svg></a>
  </div>
 </section>
+<section class="wrap house-releases" aria-label="Films and music">
+ <div>
+  <small>Watch on Deckwave</small>
+  <a href="https://www.youtube.com/watch?v=-s0eMpGovOE">RUN IT BACK</a>
+  <a href="https://www.youtube.com/watch?v=GWNNDL66Kgg">Right of Reply</a>
+ </div>
+ <div>
+  <small>Hear Claudia Verse</small>
+  <a href="https://music.apple.com/ca/artist/claudia-verse/6851457988">Apple Music</a>
+  <a href="https://open.spotify.com/artist/6Vf8a7Wbz8a1YK7DeIOEN3">Spotify</a>
+ </div>
+</section>
 <details id="claudia-count" class="cc-roll wrap" data-claudia-tally="https://claudia.locker/assets/claudia-count.json">
   <summary>
     <span class="cc-sr" data-cc-spoken>367 verified Claudia videos on YouTube. How we count.</span>
@@ -148,11 +168,11 @@
 </section>
 <div class="wrap desk-link bell-book" id="forecast" style="background:#112b31">
 <img src="wai/front-03.webp" alt="" width="192" height="192" loading="lazy" style="max-height:192px;object-position:50% 44%">
-<div><small>CHANNEL 63 &nbsp; / &nbsp; WEATHER &nbsp; / &nbsp; 0:15</small>
-<strong>The Telosapien Front</strong>
-<span>Astra Bell forecasts scattered dancing. Follow Telosapien’s <em>Working as Intended</em> from zero to two million views. </span>Choose “Watch together” to share a start time.</div>
+<div><small>CHANNEL 63 &nbsp; / &nbsp; WEATHER &nbsp; / &nbsp; 0:35</small>
+<strong>Snooze Denied</strong>
+<span>Astra Bell owes Telosapien an apology. She was supposed to be watching the data. She was watching Data. And Seven. </span>Watch <em>Working as Intended</em> together.</div>
 <b><a href="https://wai.claudiaverse.tv/">Open watch party <svg aria-hidden="true"><use href="#arr"/></svg></a>
-<a href="https://www.youtube.com/shorts/hsXHrfdLjwI">YouTube Short <svg aria-hidden="true"><use href="#ext"/></svg></a></b>
+<a href="https://www.youtube.com/shorts/vvU6c75j0Cs">YouTube Short <svg aria-hidden="true"><use href="#ext"/></svg></a></b>
 </div>
 <div class="wrap desk-link bell-book" style="background:#112b40">
 <img src="books/desk-09/cover.jpg" alt="" width="1100" height="1100" loading="lazy" style="object-position:center 40%">
@@ -211,7 +231,7 @@
 </section>
 </main>
 <footer><div class="wrap"><a href="#home" class="logo"><img src="assets/on-air.svg" alt="" height="31" width="31">CLAUDIAVERSE</a><div class="footlinks"><a href="/tv/">Watch TV</a><a href="https://claudia.locker/pitch/">Pitch an idea</a><a href="https://www.youtube.com/@deckwave-app">YouTube</a><a href="https://claudia.locker/for-makers.html">For makers</a><a href="https://claudia.locker/release.html">Give remix permission</a><a href="https://claudia.locker/permissions.html">Permissions</a><button id="about">About</button><button type="button" class="log-off" aria-haspopup="dialog" aria-controls="outside" hidden><svg aria-hidden="true"><use href="#hang-up"/></svg>Log off</button></div>
-<p>Independent fan project by <a href="https://deckwave.fm/">Deckwave</a>. Claudia was created by <a href="https://claudia.gallery/">anabology</a>.</p></div></footer>
+<p><a href="/links/">Station directory</a> · Independent fan project by <a href="https://deckwave.fm/">Deckwave</a>. Claudia was created by <a href="https://claudia.gallery/">anabology</a>.</p></div></footer>
 <dialog id="outside" aria-labelledby="outside-title" aria-describedby="outside-script">
  <div class="call-bar">
   <div id="outside-title"><i></i>Switchboard <span>/ 63</span></div>
