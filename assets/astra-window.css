@@ -1,0 +1,68 @@
+/* Astra's Window. Keep the picture and all transport controls outside the disclosure. */
+details.aw {
+  --aw-gold:#f6c587;--aw-ink:#f8f2e8;--aw-sea:#8edfd1;
+  display:block;grid-column:1/-1;position:relative;box-sizing:border-box;min-width:0;
+  text-align:left;max-width:100%;width:100%;margin:6px 0;color:var(--aw-ink);
+  font:normal 400 16px/1.52 system-ui,sans-serif;letter-spacing:normal;text-transform:none;
+  white-space:normal;overflow-wrap:anywhere;container-type:inline-size;
+}
+details.aw * {box-sizing:border-box}
+details.aw summary.aw-head {
+  color:var(--aw-gold);display:flex;list-style:none;align-items:center;
+  justify-content:flex-start;gap:9px;flex-wrap:wrap;cursor:pointer;
+  padding:7px 11px;min-height:42px;max-width:100%;width:fit-content;
+  background:#211f25;border:1px solid #65503c;border-radius:8px;
+  text-transform:none;letter-spacing:0;font:600 15px/1.3 system-ui,sans-serif;
+}
+details.aw summary::-webkit-details-marker{display:none}
+details.aw .aw-pane{
+  flex:none;display:inline-block;width:15px;height:17px;border-radius:9px 9px 2px 2px;
+  border:1.4px solid currentColor;
+  background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,
+             linear-gradient(currentColor,currentColor) 50% 49%/100% 1px no-repeat,
+             linear-gradient(150deg,#155463,#102130 68%);
+}
+details.aw summary.aw-head:after {content:"";width:7px;height:7px;flex:none;
+  border-bottom:1.5px solid;border-right:1.5px solid;transform:rotate(45deg);margin:0 3px 3px auto}
+details.aw .aw-name{color:#ffe1b7}
+details.aw .aw-badge {font:700 10px/1.4 ui-monospace,monospace;letter-spacing:1px;color:#f5c080;
+  padding:2px 5px;border-radius:3px;background:#382c27;text-transform:uppercase}
+details.aw summary.aw-head:hover,details.aw[open] summary.aw-head{background:#302824;border-color:#b58657}
+details.aw[open] summary.aw-head{width:100%;border-radius:9px 9px 0 0}
+details.aw[open] summary.aw-head:after{transform:rotate(225deg);margin-top:5px}
+details.aw summary:focus-visible,details.aw a:focus-visible{outline:3px solid var(--aw-sea);outline-offset:2px}
+details.aw .aw-body{
+  padding:clamp(13px,4cqw,25px);border-radius:0 0 9px 9px;border:1px solid #4f453d;border-top:none;
+  background:radial-gradient(ellipse at 95% 0%,#213739 0%,transparent 57%),#121a21;
+}
+details.aw .aw-kind{color:var(--aw-sea);font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.055em}
+details.aw h4.aw-heading{font:normal 500 clamp(21px,5.7cqw,29px)/1.14 Georgia,serif;letter-spacing:-.02em;color:var(--aw-ink);margin:9px 0 12px;text-transform:none}
+details.aw p.aw-copy{font:inherit;color:var(--aw-ink);margin:0 0 10px;max-width:64ch}
+details.aw ol.aw-cues{display:block;list-style:none;margin:17px 0 0;padding:0}
+details.aw li.aw-cue{list-style:none;margin:0;padding:10px 0;display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:start;border-top:1px solid #39434a}
+details.aw li.aw-cue::before{content:none}
+details.aw .aw-line{color:#e7edea;max-width:60ch;font:400 15px/1.5 system-ui,sans-serif}
+details.aw li.aw-cue a.aw-time{display:inline-flex;align-items:center;justify-content:center;width:76px;min-height:43px;
+  font:600 13px/1.15 ui-monospace,monospace;text-decoration:none;color:var(--aw-sea);border:1px solid #38615f;border-radius:6px;background:#182b2e;padding:5px}
+details.aw li.aw-cue a.aw-time:hover{background:var(--aw-sea);color:#0b2021}
+details.aw small.aw-credit{display:block;margin-top:12px;max-width:66ch;font:400 13px/1.45 system-ui,sans-serif;letter-spacing:0;color:#b3c5c8}
+details.aw .aw-extra{margin:6px 0;text-transform:none}
+details.aw .aw-extra summary{font:500 14px/1.45 system-ui,sans-serif;color:#9cc8c2;cursor:pointer}
+#filmindex .ftitle details.aw {margin:5px 0}
+#filmindex .ftitle details.aw summary.aw-head{padding:6px 9px;font-size:14px}
+.watch-tv > .aw-slot:not([hidden]){padding:0 14px 8px}
+.aw-slot {min-width:0;max-width:100%}
+.aw-slot[hidden]{display:none!important}
+@container (max-width: 280px){
+  details.aw .aw-pane{display:none}
+  details.aw summary.aw-head{font-size:13px;gap:6px;padding:7px}
+  details.aw .aw-badge{font-size:10px;letter-spacing:0}
+  details.aw li.aw-cue{grid-template-columns:1fr;gap:6px}
+  details.aw .aw-copy{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){details.aw *{transition:none!important}}
+.screen .song:has(> #astra-now){flex-wrap:wrap}
+#astra-now{flex:0 0 100%;width:100%}
+#aw-change{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.aw-related details.aw summary.aw-head{width:100%}
+.aw-related .aw-title{order:1;flex-basis:100%;color:var(--aw-ink);font-size:14px;line-height:1.4;overflow-wrap:anywhere}

@@ -192,6 +192,7 @@ function paint(i){
  const x=list[i],next=list[playableFrom(i+1)];
  el('name').textContent=x.title;
  certificate(x.id);
+ window.AstraWindow?.show(el('astra-now'), x.id, x.title);
  labelWork(x.id);
  const maker=makerCredit(x.by),runtime=x.seconds?lengthText(x.seconds):'';
  if(consolePanel)consolePanel.credit(x,maker,runtime);
@@ -242,7 +243,8 @@ function paintIdle(){
   el('chapter').textContent='On after '+spotName(afterFilm(onAir));
  }else paint(onAir);
 }
-function clear(keepGuide=false){
+function clear(keepGuide=false,nextFilmId=''){
+ if(!nextFilmId||el('astra-now').dataset.awCurrent!==nextFilmId)window.AstraWindow?.show(el('astra-now'), '', '');
  close404();
  closeMini();
  queuedAt=0;carry=null;
@@ -375,7 +377,7 @@ function start(i,at=0,skipped=0,step=1,fromSlate=false,options={}){
  browseSeparately(true);
  updateClub(true);
  el('bell-direct').hidden=false;
- clear(options.auto);failures=skipped;idx=pick;queuedAt=at;carry=options.carry||null;
+ clear(options.auto,list[pick].id);failures=skipped;idx=pick;queuedAt=at;carry=options.carry||null;
  const x=list[idx];
  paint(idx);if(port)port.save(bookmark());el('cover').hidden=true;el('screen').hidden=false;el('off').hidden=false;el('return').hidden=!mainChannel();
  const row=rows[idx],g=el('guide');
@@ -560,7 +562,7 @@ async function floatTV(){
     const state=bookmark();
     if(!state)return null;
     clearTimeout(timeout);pendingMini=null;button.disabled=false;
-    clear();mini=m;m.read=read;m.last=state;
+    clear(false,state.id);mini=m;m.read=read;m.last=state;
     document.body.classList.add('away');
     const back=node('button','↙ Bring TV back here','mini-return');
     back.onclick=()=>takeBack(true);
