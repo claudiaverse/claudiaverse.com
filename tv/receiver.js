@@ -1610,9 +1610,22 @@ function addFriends(lineup,showsById){
  ];
  const shows=[{...first,topic:flashNote},...picks.filter(([id])=>showsById.has(id))
   .map(([id,topic])=>({...showsById.get(id),topic}))];
+ const dialUp=[
+  ['FOBLP2u5JS8','Autumn 2002. You type hello. Eliza types back.'],
+  ['fFksWW7pyKw','You think she’s letting you win. Watch what she learns.'],
+  ['Nz2jnGNTWjM','An hour online. Then you left the computer at home.']
+ ];
+ const second=dialUp.filter(([id])=>showsById.has(id)&&inRotation(showsById.get(id)))
+  .map(([id,topic])=>({...showsById.get(id),topic}));
  const channel=programme({n:386,kind:'category',name:'Computers Can Be Your Friends',
-  hint:'Having fun with Claudialikes',keywords:'FUN 386 JxD Claudia-likes',setName:'Dial FUN',shows});
- if(!channel||channel.shows.length<2)return;
+  hint:'Having fun with Claudialikes',keywords:'FUN 386 JxD Claudia-likes dial-up Get Off the Phone',
+  setName:'Dial FUN',shows,sets:second.length===dialUp.length?[{setName:'Get Off the Phone',shows:second}]:[]});
+ if(!channel||channel.programmes[0].shows[0]?.id!==friendsFilm||channel.programmes[0].shows.length<2)return;
+ // Keep the new set complete, even if the programme filter drops a duplicate maker.
+ if(channel.programmes[1]?.shows.length!==dialUp.length)channel.programmes.length=1;
+ // A fresh tune always opens on Dial FUN and its flash warning.
+ channel.selected=0;
+ channel.shows=channel.programmes[0].shows;
  showsById.set(friendsFilm,first);
  lineup.push(channel);
 }
