@@ -194,6 +194,11 @@ function paint(i){
  certificate(x.id);
  window.AstraWindow?.show(el('astra-now'), x.id, x.title);
  labelWork(x.id);
+ if(['@sloprevolt','@theaihobbyguy'].includes(owner(x.handle))){
+  const box=el('open-credit');
+  box.append(openLink('https://sloprevolt.com/','Visit SlopRevolt.com','kit-tag'));
+  box.hidden=false;
+ }
  const maker=makerCredit(x.by),runtime=x.seconds?lengthText(x.seconds):'';
  if(consolePanel)consolePanel.credit(x,maker,runtime);
  else el('maker').textContent=[maker,x.note,runtime].filter(Boolean).join(' · ');
