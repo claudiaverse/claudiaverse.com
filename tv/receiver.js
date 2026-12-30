@@ -1097,6 +1097,7 @@ function selectChannel(c,play=false,i,set=c.selected){
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind==='classic'?'CLASSIC TV':c.kind.toUpperCase())+'   /   '+programmeCount(c).toUpperCase();
  s.classList.remove('invitation');
+ if(c.n===8747&&i===0)el('start').textContent='▶ Play WHO KNOWS';
  if(c.n===48)el('start').textContent='▶ Play Red Dust';
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
  s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?(c.clue||'Half Million Club · Premium'):channelHint(c);
@@ -1434,6 +1435,19 @@ function addDial(lineup,source){
  const vacant=n=>!lineup.some(c=>c.n===n||c.former===n||c.aliases?.includes(n));
  const strands=[
  {
+  "n": 8747,
+  "name": "TRIP",
+  "hint": "SIGTERM opens the door. Five films through nested worlds, a shared dream and a dive off the deep end.",
+  "keywords": "psychedelic trippy surreal dream Who Knows SIGTERM",
+  "ids": [
+   "bPbxydwhJlg",
+   "JIa_zQeYtlc",
+   "zODR8AwHT-s",
+   "QhiHMOSBqJs",
+   "OHCUhxi-h4Y"
+  ]
+ },
+ {
   "n": 48,
   "name": "Outbound",
   "hint": "Red Dust · DJ SHO · Mars, 2069. Then K-07. Six sci-fi films.",
@@ -1532,6 +1546,7 @@ function addDial(lineup,source){
   const shows=ids.map(id=>films.get(id)).filter(Boolean);
   const c=programme({...meta,kind:'category',strand:true,shows});
   if(!c||c.shows.length<3)continue;
+  if(c.n===8747&&c.shows[0].id!==ids[0])continue;
   if(c.n===48&&(c.shows[0].id!=='wGRlYFjb1Ts'||c.shows[1]?.id!=='B9106rtNCwg'))continue;
   lineup.push(c);
  }
