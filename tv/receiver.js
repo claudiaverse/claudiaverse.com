@@ -1435,14 +1435,17 @@ function addDial(lineup,source){
  const films=new Map(source);
  for(const x of [{"id": "S80gYNK0p78", "title": "The Tech Outages, Explained by a Country Song", "handle": "@TheSignalWithin", "by": "TheSignalWithin", "seconds": 255}, {"id": "vPZ7Ow742qI", "title": "SlopCore Awesome Core - w/Claudia | Retro-Futurist CountryEDM 4K AI Music Video (Official)", "handle": "@SlopCoreMusicVideos", "by": "SlopCore Music Videos staring Claudia", "seconds": 239}])if(inRotation(x))films.set(x.id,x);
  const vacant=n=>!lineup.some(c=>c.n===n||c.former===n||c.aliases?.includes(n));
+ const morningMix={id:"3uFtPEWCD54",title:"Who Put the Who in the Human in the Loop [Another Pot of Morning Mix]",handle:"@jxddk",by:"JxD",seconds:440};
+ if(inRotation(morningMix))films.set(morningMix.id,morningMix);
  const strands=[
  {
   "n": 8747,
   "name": "TRIP",
-  "hint": "SIGTERM opens the door. Five films through nested worlds, a shared dream and a dive off the deep end.",
-  "keywords": "psychedelic trippy surreal dream Who Knows SIGTERM",
+  "hint": "SIGTERM asks WHO KNOWS. JxD asks who put the Who in the Human in the Loop. Six films, one trip.",
+  "keywords": "psychedelic trippy surreal dream Who Knows SIGTERM JxD Morning Mix Human in the Loop",
   "ids": [
    "bPbxydwhJlg",
+   "3uFtPEWCD54",
    "JIa_zQeYtlc",
    "zODR8AwHT-s",
    "QhiHMOSBqJs",
