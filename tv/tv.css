@@ -841,3 +841,8 @@ body.mini #screen:has(.maker-spot),body.mini #screen:has(.short){max-width:max(3
 .guidePick{min-width:0;overflow-wrap:anywhere}
 .guidePick b{color:var(--station);font:700 13px/1.35 monospace}
 .guidePick span{margin-top:auto;padding-top:9px;border-top:1px solid #ffffff26;font:normal 14px/1.4 system-ui;color:#d3cee0}
+
+.tv-bill .brand{flex-direction:column;align-items:flex-start;gap:3px}
+.tv-bill .station-mark{display:flex;align-items:center;gap:9px;font-style:normal;color:var(--ink)}
+.tv-bill .brand small{color:var(--ink);font:500 12px/1.3 DM,sans-serif;letter-spacing:0}
+@media(max-width:650px){.tv-bill .brand small{font-size:11px}}
