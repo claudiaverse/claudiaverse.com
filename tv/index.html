@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="../assets/astra-window.css?v=5107f85cd12c"><script defer src="../assets/astra-window.js?v=1895908a87da"></script><script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="../assets/deckwave/handoff.js?v=listen17"></script>
 <script defer src="../assets/deckwave/surround.js?v=duet1"></script>
-<script defer src="screen.js?v=seals20"></script><script defer src="duet.js?v=3a47a56b9f1a"></script><script defer src="gallery.js?v=859832504d5e"></script><script defer src="receiver.js?v=31aa2c3c4aa6"></script><style>
+<script defer src="screen.js?v=seals20"></script><script defer src="duet.js?v=3a47a56b9f1a"></script><script defer src="gallery.js?v=859832504d5e"></script><script defer src="receiver.js?v=fe0c9eb52fc3"></script><style>
 #bell-margin{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;background:linear-gradient(100deg,#162f36,#111829);border:1px solid #39616c;border-radius:9px;color:#f9efd5;margin:0 0 9px;padding:0 10px}
 #bell-open{color:#ffdfac;display:flex;align-items:center;gap:8px;min-height:44px;flex:1;line-height:1.1;font:600 17px/1.15 Georgia,serif;text-decoration:none}
 #bell-open::before{content:"";display:block;width:12px;height:17px;flex-shrink:0;border:1px solid #ffd396;border-radius:9px 9px 1px 1px;background:linear-gradient(90deg,transparent 45%,#ffd396 45% 54%,transparent 54%),linear-gradient(transparent 47%,#ffd396 47% 53%,transparent 53%),linear-gradient(150deg,#538da0,#163038)}
@@ -38,6 +38,42 @@
 #bell-margin [hidden]{display:none!important}
 @media(max-width:540px){#bell-open{font-size:16px}#bell-open small{font-size:11px}#bell-switch{padding:2px 6px}#bell-margin{padding:0 7px;column-gap:5px}#bell-line{font-size:14px}}
 @media(max-width:400px){#bell-open{display:grid;grid-template-columns:15px 1fr;gap:0 7px;padding:3px 0}#bell-open:before{grid-row:1/3}#bell-open small{grid-column:2}}
+/* Keep the film where it is. Give the guide's column to Bell on wide screens. */
+aside.with-reading>:not(#film-reading){display:none!important}
+#film-reading[hidden]{display:none}
+#film-reading{min-width:0;min-height:0;background:#101b23;color:#fff1d9;border:1px solid #456267;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;max-height:max(370px,calc(100dvh - 172px))}
+#film-reading #astra-now,#film-reading details.aw{flex:1 1 auto;margin:0;min-height:0;display:block}
+#film-reading .aw-head{display:none}
+#reading-scroll{overflow-y:auto;scrollbar-color:#497576 #102027;scrollbar-width:thin;overflow-anchor:none}
+#film-reading .aw-body{border:0;border-radius:0;min-height:0;padding:15px;background:linear-gradient(#152931,#101b23 240px)}
+#reading-scroll:focus-visible{outline:2px solid #a2e8db;outline-offset:-3px}
+#film-reading h4.aw-heading{font-size:25px;margin:15px 0 10px}
+#film-reading .aw-method{font:400 12px/1.45 system-ui;margin-top:6px;color:#bcd0d2}
+#film-reading .aw-kind{font:600 11px/1.38 system-ui;letter-spacing:.02em}
+#film-reading .aw-essay .aw-line,#film-reading .aw-essay .aw-copy{font:400 17px/1.48 Georgia,serif}
+#film-reading li.aw-cue{grid-template-columns:60px minmax(0,1fr);gap:10px}
+#film-reading li.aw-cue .aw-time{width:60px;min-height:44px}
+#film-reading [data-second]{justify-content:center;min-width:60px;border:1px solid #38615f;border-radius:6px;padding:4px;background:#182b2e}
+#film-reading [data-second]:is(:hover,:focus-visible,.at-moment){background:#96e3d9;color:#10252c;text-decoration:none}
+#film-reading .reader-tools{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #305254;gap:4px;padding:0 12px}
+#film-reading .reader-tools button{background:none;border:0;border-radius:0;font:600 13px/1 system-ui;color:#9ee3d8;padding:0;min-height:44px}
+#film-reading button:hover{text-decoration:underline}
+#film-reading button:focus-visible{outline:2px solid #ffdaac}
+#film-reading button[hidden]{display:none}
+#film-reading .reader-top{flex:none;background:linear-gradient(116deg,#1e3940,#182532);padding:6px 12px 12px;border-bottom:1px solid #41646a}
+#film-reading .reader-top>div{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#ffdaad;font:500 19px/1.2 Georgia,serif}
+#reading-close{font:600 13px/1.2 system-ui;color:#9ceddf;min-height:44px;min-width:52px;background:transparent;border:0;padding:2px}
+#reading-title,#reading-hint{display:block;font:600 14px/1.35 system-ui;overflow-wrap:anywhere}
+#reading-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#reading-hint:not(:empty){color:#adeadb;margin-top:4px;font-size:12px}
+@media(max-width:860px){
+ #film-reading{max-height:clamp(255px,calc(100dvh - 56vw - 150px),510px);margin:8px 0}
+ #film-reading .reader-top{padding-block:0 8px}
+ #film-reading .reader-top:has(#reading-hint:empty){padding-bottom:0}
+ #reading-title{position:absolute;clip-path:inset(50%);max-width:65vw;height:1px}
+ #film-reading .aw-body{padding:12px 15px}
+}
+@media(max-height:540px){#film-reading{max-height:330px}}
 </style></head>
 <body><span id="aw-change" role="status" aria-atomic="true"></span><header class="tv-bill"><a href="../" class="brand" aria-label="ClaudiaVerse home. Community access for imaginary people."><em class="station-mark"><img src="../assets/on-air.svg" width="38" height="38" alt=""><b>CLAUDIA<span>VERSE</span> <i>TV</i></b></em><small>Community access for imaginary people.</small></a>
 <a class="casting casting-head" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><svg viewBox="0 0 28 28" aria-hidden="true" width="26" height="26"><circle cx="14" cy="14" r="3.2" fill="currentColor"/><path d="M8.8 8.7a7.5 7.5 0 0 0 0 10.6m10.4 0a7.5 7.5 0 0 0 0-10.6M5.5 5.5a12 12 0 0 0 0 17m17 0a12 12 0 0 0 0-17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><strong>Calling All Claudias</strong><span>Introduce your character or film</span><b aria-hidden="true">↗</b></a>
@@ -107,6 +143,12 @@
 <div id="handoff" role="status" hidden></div>
 </div>
 <div id="tuneMore" hidden><span aria-hidden="true"></span><button type="button" hidden></button></div>
+<section id="film-reading" aria-labelledby="reading-title" hidden>
+ <div class="reader-top"><div>Astra’s Window <button type="button" id="reading-close">Close ×</button></div>
+ <strong id="reading-title"></strong><span id="reading-hint" role="status"></span></div>
+ <div id="reading-scroll" tabindex="0" aria-label="Film reading" role="region"></div>
+ <div class="reader-tools"><button type="button" id="reading-top">↑ From the top</button><button type="button" id="reading-find" hidden>Find this scene</button></div>
+</section>
 <div id="miniStrip"><span id="miniStation"></span><span id="miniName"></span><a id="miniLink" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button id="miniNext" type="button">Next ❯</button></div>
 <div class="keys" id="transport" role="group" aria-label="Film controls">
  <button id="back" title="Previous film" aria-label="Previous film" disabled><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h3v16H3zM21 4 8 12l13 8z"/></svg>Prev</span></button>
