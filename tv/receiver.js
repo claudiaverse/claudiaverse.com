@@ -895,8 +895,10 @@ const signatures={
  588:['#ffadcc','#b83886','pulse'],924:['#ffce80','#eb5a42','rings']
 };
 function theme(host,c){
+ const sigterm=c.n===15&&c.hint==='@sigtermusic';
+ host.classList.toggle('sigterm',sigterm);
  const seed=stationSeed(c),h=seed*137.508%360;
- const [a,b,print]=signatures[seed]||['hsl('+h+' 85% 75%)','hsl('+(h+65)+' 76% 50%)',['dots','wave','grid','rings','scan','slash','pulse'][seed%7]];
+ const [a,b,print]=sigterm?['#ff5866','#c80d21','scan']:signatures[seed]||['hsl('+h+' 85% 75%)','hsl('+(h+65)+' 76% 50%)',['dots','wave','grid','rings','scan','slash','pulse'][seed%7]];
  host.style.setProperty('--station',a);host.style.setProperty('--echo',b);host.dataset.print=print;
 }
 // Keep the film and its YouTube link ahead of the club on small screens.
@@ -1178,6 +1180,12 @@ function selectChannel(c,play=false,i,set=c.selected){
  if(c.n===48)el('start').textContent='▶ Play Red Dust';
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
  s.querySelector('strong').textContent=c.n===924?'Working as Intended!':c.name;s.querySelector('p').textContent=featured?(c.clue||'Half Million Club · Premium'):channelHint(c);
+ if(document.body.classList.contains('sigterm')){
+  const mark=new Image();
+  mark.alt=c.name;
+  mark.src='sigterm-4e41c443.jpg';
+  s.querySelector('strong').replaceChildren(mark);
+ }
  if(c.preview)previewSlate(false);
  if(friends){
   const warning=node('span','JxD · '+flashNote);
@@ -1840,7 +1848,7 @@ function addClassics(lineup){
  }
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=74d895fc15f2'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=35b63577d816'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128,300,808]);
