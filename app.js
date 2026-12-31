@@ -690,7 +690,7 @@ function searchFilms(){
   f.doors.some(([,label])=>clean(label.replace(/^\d{6}\s+/,''))===query));
  const matches=direct.length?direct:entries.filter(([,title,cast])=>words.every(w=>title.includes(w)||cast.includes(w)));
  const redacted='5GgNIOJFb_g';
- const hint=matches.some(([f])=>f.id===redacted)?' · Redacted films open their Locker records':' · Opens the original on YouTube';
+ const hint=matches.some(([f])=>f.id===redacted)?' · Redacted films open their Locker records':' · Titles open YouTube';
  $('match').textContent=matches.length?matches.length+(matches.length===1?' video':' videos')+hint:'No match. Try a shorter title or a six-digit locker number.';
  $('hits').innerHTML=matches.map(([f])=>{
    const archived=f.id===redacted;
@@ -698,7 +698,10 @@ function searchFilms(){
    const meta=[f.by,...f.doors.map(plateDigit).filter(Boolean)];
    if(f.id==='rjikMGZupo0')meta.unshift('Rapid flashing lights, especially at 4:16');
    if(archived)meta.unshift('REDACTED · Locker record');
-   return '<a target="_blank" rel="noopener" href="'+href+'"><span><strong>'+esc(f.title)+'</strong><small>'+esc(meta.join(' · '))+'</small></span>'+icon('ext')+'</a>';
+   const primary='<a target="_blank" rel="noopener" href="'+href+'"><span><strong>'+esc(f.title)+'</strong><small>'+esc(meta.join(' · '))+'</small></span>'+icon('ext')+'</a>';
+   if(archived || !window.AstraWindow?.has?.(f.id))return primary;
+   const reader='<a class="film-note" href="/window/#'+f.id+'" target="_blank" rel="noopener noreferrer" aria-label="Open Astra’s Window for '+esc(f.title)+' in a new tab">Window ↗</a>';
+   return '<div class="film-pair">'+primary+reader+'</div>';
  }).join('');
  const term=$('query').value.trim();
  $('gloss').href='terms/'+(term?'?q='+encodeURIComponent(term):'');
