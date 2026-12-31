@@ -1073,6 +1073,12 @@ function selectChannel(c,play=false,i,set=c.selected){
   r.onclick=()=>manual(()=>{selectFilm(j);reveal()});
   const entry=node('div','',mainChannel()?'guide-entry scheduled':'guide-entry');
   entry.append(r,guideLike(x));
+  if(c.n===101 && x.id==='0mtHL3XjvOc'){
+   const read=node('a','Astra’s Window','aw-guide');
+   read.append(node('span','24 moments · Read after watching ↗'));
+   read.href='/window/#0mtHL3XjvOc';read.target='_blank';read.rel='noopener noreferrer';
+   entry.append(read);
+  }
   g.append(entry);rows.push(r);
   insertBreak(j,g);
   if(denied.has(x.id))markUnavailable(j);
