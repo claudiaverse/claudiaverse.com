@@ -188,11 +188,56 @@ function showNow(){
  const row=mainChannel()&&inGap?breakRows[onAir]:rows[mainChannel()||idx<0?onAir:idx];
  el('guide').scrollTop=Math.max(0,row.offsetTop-43);
 }
+// Bell’s optional margin follows the active YouTube player. Never cover the image.
+const bellMargin=(()=>{
+ const sheet={"Dc_gBBqwXeY":[[8.666666666666666,12.6,"Look how much chair she uses now."],[42,46,"He got the whole office. One empty chair."],[51,55,"That ear has other plans tonight."],[59.4,63,"She’s got time for a very long book."],[85,89,"Did you catch the little plus sign?"],[107,111,"They can see each other now."],[121.5,125,"Watch whose arm she takes."],[143,146.8,"The operator beside him goes first."],[158,161,"Even security gets to clock out."],[167,170.75,"Look how proud he is of that page."]],"0mtHL3XjvOc":[[8.26,12.48,"How brief do you think she’ll be?"],[20.4,24.6,"Remember who’s pushing the cart."],[45,49,"She gets a turn at the controller."],[121,125.4,"Whose words will he say at the wedding?"],[169.4,173.4,"She already knew about the baby."],[228,231.9,"Stay with her face after the list."],[240,244,"She still saves the ice cream for last."],[304,308,"Who’s pushing the cart this time?"]],"KTgg4lqzu7c":[[4,8,"A whole room. A very private joke."],[23,27,"Her hand goes to the books."],[133,137,"How many tries does a date get?"]],"lFjH_sFH9kU":[[62,66,"Watch the blinds and the poll together."],[146,150,"How big is her audience now?"]],"sC6aYb_IgvM":[[9,13,"Compare the two games."],[199,203,"Keep an eye on Lily’s paper."]],"6-gIDbeiDIM":[[129,133,"Remember the hand on his shoulder."],[234,238,"Read the three windows together."]],"TKCwgIiXGKE":[[58,62,"Remember the tiny hand on the wrist."],[204,208,"The ticker has an answer."]],"nB66PnWI-iI":[[186,190,"Keep that shoulder in mind."],[388,392,"Who’s listening now?"]],"Me2uSIB-bzA":[[58,62,"Check the upper limit on that dial."],[112,116,"Apparently that was a suggestion."]],"O8fDLLopf5Y":[[118,122,"A velvet cushion. What an entrance."],[142,146,"Look at those two empty palms."]],"NSmW249AP4U":[[45,49,"Look what he brought for lunch."],[169,173,"Watch the woman in the front row."]],"unCvDGRvFUo":[[195,199,"How many little yellow ducks?"]]}, link=el('bell-open'), toggle=el('bell-switch'), cue=el('bell-cue');
+ let id='',enabled=false,timer=0;
+ function write(line=''){
+  if(cue.textContent!==line)cue.textContent=line;
+ }
+ function sample(){
+  let line='';
+  try{
+   if(enabled && !document.hidden && !inBreak && !mini && !switching &&
+      player && !el('screen').hidden && list[idx]?.id===id &&
+      player.getVideoData()?.video_id===id && [1,2].includes(player.getPlayerState())){
+    const t=player.getCurrentTime();
+    if(Number.isFinite(t))line=sheet[id]?.find(([lo,hi])=>lo<=t && t<hi)?.[2]||'';
+   }
+  }catch{/* YouTube can replace an iframe between reads. */}
+  write(line);
+ }
+ function update(){
+  clearInterval(timer);timer=0;
+  const available=Object.hasOwn(sheet,id);
+  const on=available && enabled;
+  toggle.hidden=!available;
+  toggle.setAttribute('aria-pressed',String(on));
+  toggle.textContent=on?'Notes on':'Timed notes';
+  cue.hidden=!on;
+  sample();
+  if(on && !document.hidden && player)timer=setInterval(sample,80);
+ }
+ function select(next=''){
+  id=next;
+  const here=!!id && el('astra-now').dataset.awCurrent===id;
+  link.href=here?'/window/#'+id:'/window/';
+  link.querySelector('small').textContent=here?'Read this film ↗':'All films ↗';
+  update();
+ }
+ toggle.onclick=()=>{enabled=!enabled;update()};
+ document.addEventListener('visibilitychange',update);
+ window.addEventListener('pagehide',()=>{clearInterval(timer);write()});
+ window.addEventListener('pageshow',update);
+ return {select,update,clear(){clearInterval(timer);write()}};
+})();
+
 function paint(i){
  const x=list[i],next=list[playableFrom(i+1)];
  el('name').textContent=x.title;
  certificate(x.id);
  window.AstraWindow?.show(el('astra-now'), x.id, x.title);
+ bellMargin.select(x.id);
  labelWork(x.id);
  if(['@sloprevolt','@theaihobbyguy'].includes(owner(x.handle))){
   const box=el('open-credit');
@@ -249,6 +294,7 @@ function paintIdle(){
  }else paint(onAir);
 }
 function clear(keepGuide=false,nextFilmId=''){
+ bellMargin.select();
  if(!nextFilmId||el('astra-now').dataset.awCurrent!==nextFilmId)window.AstraWindow?.show(el('astra-now'), '', '');
  close404();
  closeMini();
@@ -330,6 +376,7 @@ function attach(){
  player=new YT.Player(frame,{events:{
    onReady(e){
      if(ticket!==token)return;
+     bellMargin.update();
      duet?.bind(e.target);
      surround?.bind(e.target);
      handoff.ready(e.target);
@@ -346,7 +393,8 @@ function attach(){
      if(ticket!==token)return;
      duet?.update();
      surround?.update();
-     if(e.data===YT.PlayerState.ENDED){rollCredits();return}
+     if(e.data===YT.PlayerState.ENDED){bellMargin.clear();rollCredits();return}
+     bellMargin.update();
      if(e.data===YT.PlayerState.PLAYING){advance=null;if(port)el('miniName').textContent=list[idx].title;handoff.playing(e.target);clearTimeout(skipTimer);failures=0;notice(continuityHint())}
      if(e.data===YT.PlayerState.PAUSED)notice(mainChannel()?'Paused · Resume in the picture, or rejoin the schedule.':'Paused · Resume in the picture.');
    },
@@ -357,6 +405,7 @@ function attach(){
     clearTimeout(skipTimer);
     duet?.destroy();duet=null;
     surround?.destroy();
+    bellMargin.clear();
     const restricted=e.data===101||e.data===150;
     if(restricted){
      denied.add(list[idx].id);markUnavailable(idx);paint(idx);
