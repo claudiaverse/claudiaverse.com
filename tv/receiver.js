@@ -1185,6 +1185,7 @@ function selectChannel(c,play=false,i,set=c.selected){
   mark.alt=c.name;
   mark.src='sigterm-4e41c443.jpg';
   s.querySelector('strong').replaceChildren(mark);
+  s.querySelector('p').textContent='Logo and color direction by SIGTERM';
  }
  if(c.preview)previewSlate(false);
  if(friends){
