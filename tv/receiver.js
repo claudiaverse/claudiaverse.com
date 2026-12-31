@@ -1770,7 +1770,7 @@ function addClassics(lineup){
  }
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=867b92891ba8'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=88e821a35e6e'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128,300,808]);
