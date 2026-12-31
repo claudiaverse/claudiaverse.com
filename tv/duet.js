@@ -112,6 +112,13 @@ window.StationDuet=(()=>{
  function title(text){
    if(label.textContent!==text)label.textContent=text;
  }
+ // Scale the same measured display, including clock fallback and standby.
+ let inset;
+ function mirror(){
+   if(!inset)return;
+   inset.clearRect(0,0,inset.canvas.width,inset.canvas.height);
+   inset.drawImage(canvas,0,0,inset.canvas.width,inset.canvas.height);
+ }
  function ink(l=0,r=0,mask=false){
    const ctx=canvas.getContext('2d');if(!ctx)return;
    const w=canvas.width,h=canvas.height,step=w/64;
@@ -125,6 +132,7 @@ window.StationDuet=(()=>{
        for(let y=0;y<4;y++)ctx.fillRect(x+1,y*h/4,step-2,h/4-2);
      }
    }
+   mirror();
  }
  // Missing or incompatible measurements get a time ruler, never a simulated VU.
  function ruler(fraction){
@@ -138,7 +146,7 @@ window.StationDuet=(()=>{
      ctx.fillStyle=mark<=x?'#67e5ea':'#817d99';
      ctx.fillRect(mark,(h-height)/2,3,height);
    }
-   ctx.fillStyle='#fff1cf';ctx.fillRect(x,0,8,h);
+   ctx.fillStyle='#fff1cf';ctx.fillRect(x,0,8,h);mirror();
  }
  function lift(a=0,b=0){
    get('back').style.setProperty('--lift',a.toFixed(3));
@@ -177,7 +185,8 @@ window.StationDuet=(()=>{
    if(t<2)return ['call','Tuned in'];
    return ['', 'On air'];
  }
- function cue(id,position){
+ function cue(id,position,meter){
+   inset=meter?.getContext('2d');
    const abort=new AbortController();
    let bank,player,closed=false,request,timer,last='',shared=false,previous;
    const piano=keyboard(id,abort.signal,refresh);
@@ -276,7 +285,7 @@ window.StationDuet=(()=>{
        closed=true;cancel();abort.abort();listen.onclick=null;
        document.removeEventListener('visibilitychange',refresh);
        calm.removeEventListener('change',refresh);
-       clear('standby','Standby');bank=player=previous=null;
+       inset=null;clear('standby','Standby');bank=player=previous=null;
      }
    };
  }

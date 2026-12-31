@@ -56,8 +56,8 @@ function totalViews(c,counts){
 }
 function compareChannels(a,b){
  if(channelOrder==='views'){
-  // Keep the house address first. Rank creator channels, then list themes by number.
-  const section=c=>c.n===63?0:c.kind==='creator'?1:2;
+  // Lead with the house and CH 101 before ranking creators and themes.
+  const section=c=>c.n===63?0:c.n===101?1:c.kind==='creator'?2:3;
   return section(a)-section(b)||(b.views??-1)-(a.views??-1)||a.n-b.n;
  }
  return a.n-b.n;
@@ -79,7 +79,7 @@ function setupOrder(snapshot){
  for(const c of bank)totalViews(c,snapshot.views);
  if(!bank.some(c=>c.views!=null)){viewPeriod='';return}
  const partial=bank.some(c=>c.partial);
- const method='Only creator channels total views. Each scheduled upload counts once. House and themed sets are unranked. Counts recorded '+viewPeriod+'.'+(partial?' * Some films have no verified count.':'');
+ const method='Only creator channels total views. Each scheduled upload counts once. Channels 63 and 101 lead the guide. House and themed sets are unranked. Counts recorded '+viewPeriod+'.'+(partial?' * Some films have no verified count.':'');
  el('viewMethod').textContent=method;
  el('viewMethod').hidden=false;
  el('presets').before(node('small','YouTube · '+viewPeriod,'viewPeriod'));
@@ -302,6 +302,9 @@ function paintIdle(){
   el('chapter').textContent='On after '+spotName(afterFilm(onAir));
  }else paint(onAir);
 }
+// One miniature instrument follows playback. The scheduled row may be a different film.
+const likeMeter=document.createElement('canvas');
+likeMeter.width=192;likeMeter.height=16;likeMeter.setAttribute('aria-hidden','true');
 function clear(keepGuide=false,nextFilmId=''){
  bellMargin.select();
  if(!nextFilmId||el('astra-now').dataset.awCurrent!==nextFilmId)window.AstraWindow?.show(el('astra-now'), '', '');
@@ -311,6 +314,7 @@ function clear(keepGuide=false,nextFilmId=''){
  positionInFilm();
  if(!switching)handoff.finish();
  if(!keepGuide)el('reels').close();
+ likeMeter.remove();
  clearTimeout(skipTimer);
  token++;
  duet?.destroy();duet=null;
@@ -455,7 +459,9 @@ function start(i,at=0,skipped=0,step=1,fromSlate=false,options={}){
  whenVisible(()=>mountFilm(x,at));
 }
 function mountFilm(x,at){
- duet=consolePanel?.cue(x.id,positionInFilm);
+ const like=rows[idx]?.nextElementSibling;
+ if(consolePanel&&like?.matches('.guide-like'))like.firstElementChild.append(likeMeter);
+ duet=consolePanel?.cue(x.id,positionInFilm,likeMeter);
  if(!port)try{surround=window.DWTV?.setup({screen:el('screen'),id:x.id,faceplate:duet})}catch{surround=null}
  const changing=!el('handoff').hidden;
  const cue=changing||!!carry;
