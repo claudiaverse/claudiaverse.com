@@ -99,7 +99,7 @@ window.StationDuet=(()=>{
  }
  async function fetchBand(id,signal){
    const bucket=(id.charCodeAt(0)*31+id.charCodeAt(1))%128;
-   const r=await fetch('readings/'+bucket+'.json?v='+(bucket===17?'cool1':'1'),{credentials:'omit',signal});
+   const r=await fetch('readings/'+bucket+'.json?v='+(bucket===17?'cool1':bucket===56||bucket===123?'jxd1':'1'),{credentials:'omit',signal});
    if(!r.ok)return null;
    const entry=(await r.json())[id];
    if(!entry)return null;
