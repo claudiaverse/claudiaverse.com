@@ -1657,7 +1657,7 @@ function programme(raw){
    const frenchStrand=c.n===575&&key==='@extraltodeus';
    if(makers.has(key)&&!biologyPair&&!structOpsPair&&!frenchStrand)continue;
    makers.add(key);films.push(x);
-   if(films.length===12)break;
+   if(films.length===(c.n===101?13:12))break;
   }
   return {setName:p.setName,shows:films};
  }).filter(p=>p.shows.length);
@@ -2003,7 +2003,7 @@ function addClassics(lineup){
  }
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=35b63577d816'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=957a84e1fed8'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128,300,808]);
