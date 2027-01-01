@@ -178,11 +178,11 @@ function browseSeparately(on){
  }
 }
 const stamp=()=>Math.floor(Date.now()/1000);
-function slot(t=stamp()){
- const elapsed=((t-anchor/1000)%run+run)%run;
- const i=list.findIndex(x=>elapsed<x.offset+x.seconds+x.gap);
- const at=elapsed-list[i].offset;
- return {i,start:t-elapsed,at,gap:at>=list[i].seconds};
+function slot(t=stamp(),schedule=list,period=run){
+ const elapsed=((t-anchor/1000)%period+period)%period;
+ const i=schedule.findIndex(x=>elapsed<x.offset+x.seconds+x.gap);
+ const at=elapsed-schedule[i].offset;
+ return {i,start:t-elapsed,at,gap:at>=schedule[i].seconds};
 }
 function showNow(){
  const row=mainChannel()&&inGap?breakRows[onAir]:rows[mainChannel()||idx<0?onAir:idx];
@@ -655,12 +655,10 @@ const intermissions={
 };
 const breakRows=[];
 let inGap=false,inBreak=false,enabled=true,breakTimer,voiceBus,context,opening,advance=null;
+const houseBreak=x=>x?.break==='spot'?'spotlight':x?.break||'';
 function afterFilm(i){
  if(active.gallery||active.preview||premium(active))return '';
- if(mainChannel()){
-  const br=list[i]?.break;
-  return br==='spot'?'spotlight':br||'';
- }
+ if(mainChannel())return houseBreak(list[i]);
  if(i===0)return 'id';
  if((i+1)%3!==0)return '';
  return (Math.floor(i/3)+stationSeed(active))%3===2?'id':'spotlight';
@@ -999,7 +997,7 @@ function openGuide(d){
  }else{d.classList.remove('inline');d.showModal()}
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('button')&&!e.target.closest('#browse,#channel,#tabs,#close,#reelClose,#spotMenu,#autoSpots,#now'))armSound();
+ if(e.target.closest('button')&&!e.target.closest('#browse,#channel,#tabs,#close,#reelClose,#spotMenu,#autoSpots,#now,.f-tools,.f-info'))armSound();
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('dialog.inline[open]')?.close()});
 
@@ -1389,7 +1387,7 @@ function browse(kind='all',query=''){
  hideDial();
  el('search').value=query;filter=['guide','open','classic'].includes(kind)?kind:'all';draw();
  openGuide(el('directory'));
- if(!matchMedia('(pointer:coarse)').matches)el('search').focus({preventScroll:true});
+ if(filter!=='guide'&&!matchMedia('(pointer:coarse)').matches)el('search').focus({preventScroll:true});
 }
 // Per-upload records from claudia.locker/assets/film-licences.json.
 // Open materials in a related project never promote an upload to this list.
@@ -1504,11 +1502,21 @@ function drawOpeners(container,term){
  }
  el('results').textContent=shown?count(shown,'station')+' · First film and next up · Select a station.':'No opening match. Try All for individual films.';
 }
+let endListings;
+function closeListings(){
+ if(endListings){endListings();endListings=null}
+}
+el('directory').addEventListener('close',()=>{if(!el('directory').open)closeListings()});
 function draw(){
+ closeListings();
  const term=normalize(el('search').value);
  const container=el('cards');container.replaceChildren();container.scrollTop=0;
  for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
- if(filter==='guide'){drawOpeners(container,term);return}
+ if(filter==='guide'){
+  if(window.cableFive)endListings=window.cableFive(container,term);
+  else drawOpeners(container,term);
+  return;
+ }
  const termsQuery=['ccby','ccby40','creativecommonsattribution'].includes(term)?'CC BY':['cc0','cczero','publicdomain','creativecommonszero'].includes(term)?'CC0':'';
  const openMode=filter==='open'||(filter==='all'&&(termsQuery!==''||['creativecommons','openfilms'].includes(term)));
  const find=openMode&&(termsQuery||['open','openfilms','creativecommons'].includes(term))?'':term;
@@ -1822,7 +1830,7 @@ function addDial(lineup,source){
   if(c.n===48&&(c.shows[0].id!=='wGRlYFjb1Ts'||c.shows[1]?.id!=='B9106rtNCwg'))continue;
   lineup.push(c);
  }
- if(vacant(5))lineup.push({n:5,name:'TV Guide',kind:'guide',hint:'Find an opening film and see what follows',shows:[]});
+ if(vacant(5))lineup.push({n:5,name:'TV Guide',kind:'guide',hint:'Watch the listings roll by. Pick a station to see what’s on.',shows:[]});
 }
 function addLibrary(lineup,showsById){
  const cake={id:'GDcjdba4_Ng',title:'Claude Opus 5.5 Made a Music Video About the OSI Model | Kuih Lapis (Seven Layers)',by:'StructOps',handle:'@structops',seconds:258};
@@ -2239,7 +2247,7 @@ async function init(){
  const n=Number(params.get('ch'));
  const target=byNumber.get(n)||house;
  selectChannel(target.kind==='guide'?house:target);setInterval(tick,1000);
- for(const b of document.querySelectorAll('button:disabled:not(.show)'))b.disabled=false;
+ for(const b of document.querySelectorAll('button:disabled:not(.show,.f-toggle)'))b.disabled=false;
  positionInFilm();
  if(port){joinMini();return}
  if(target.kind==='guide'){
