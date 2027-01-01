@@ -1202,8 +1202,16 @@ const rotatingLoops=new Set([
 const entryClock=new Intl.DateTimeFormat('en-CA',{
  timeZone:zone,year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',hourCycle:'h23'
 });
+// On new creator rows, set publishedAt (YouTube) and listedAt (TV debut)
+// in UTC. A late catalogue addition must not displace a newer release.
+const releaseTime=x=>Date.parse(x.publishedAt||x.listedAt)||0;
 function entryIndex(c,now=new Date()){
  if(!rotatingLoops.has(c.n)||c.preview||c.library||c.gallery||c.kind==='classic'||c.shows.length<2)return 0;
+ if(c.kind==='creator'){
+  const lead=c.shows[0];
+  const age=now-Date.parse(lead.listedAt||lead.publishedAt);
+  if(age>=0&&age<86400000)return 0;
+ }
  const {year,month,day,hour}=Object.fromEntries(entryClock.formatToParts(now).map(p=>[p.type,p.value]));
  const date=Date.UTC(+year,month-1,+day)/86400000;
  // Slot 11 rolls to slot 0. A one-place daily advance repeats the last
@@ -1638,6 +1646,8 @@ function programme(raw){
  if(c.kind==='creator'){
   // An unexpected handle cannot be attributed to a creator or used as filler.
   c.shows=shows.filter(x=>owner(x.handle)===owner(c.hint));
+  // Sort only the filtered creator copy. Story channels and mixes keep their running order.
+  if(rotatingLoops.has(c.n))c.shows.sort((a,b)=>releaseTime(b)-releaseTime(a));
   return oneMaker(c)&&c.shows.length?c:null;
  }
  if(c.kind!=='category')return null;
@@ -2003,7 +2013,7 @@ function addClassics(lineup){
  }
 }
 async function init(){
- const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=957a84e1fed8'),readViews()]);
+ const [res,channels,snapshot]=await Promise.all([fetch('schedule.json?v=sets21'),fetch('channels.json?v=d0a351ccfb73'),readViews()]);
  if(!channels.ok)throw Error('Channels unavailable');
  // Keep reserved numbers out of tuning, search and direct links until assigned.
  const reserved=new Set([64,65,66,67,68,69,128,300,808]);
