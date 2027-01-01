@@ -1687,6 +1687,20 @@ function addDial(lineup,source){
  if(inRotation(morningMix))films.set(morningMix.id,morningMix);
  const strands=[
  {
+  "n": 178,
+  "name": "Pick Me Up",
+  "hint": "Aly Kat asks Is Anybody Home? Six makers answer with dance, brass and uplifting trance.",
+  "keywords": "high energy positive upbeat fast bpm dance swing uplifting Aly Kat",
+  "ids": [
+   "2aJUoKLFQeg",
+   "AqAfHnb5EQg",
+   "pgT4HOFJiqM",
+   "wXwqdnx3jXs",
+   "uqlYHo0n1wc",
+   "1kliA6TfNCk"
+  ]
+ },
+ {
   "n": 8747,
   "name": "TRIP",
   "hint": "SIGTERM asks WHO KNOWS. JxD asks who put the Who in the Human in the Loop. Six films, one trip.",
@@ -1799,6 +1813,7 @@ function addDial(lineup,source){
   const shows=ids.map(id=>films.get(id)).filter(Boolean);
   const c=programme({...meta,kind:'category',strand:true,shows});
   if(!c||c.shows.length<3)continue;
+  if(c.n===178&&c.shows[0].id!==ids[0])continue;
   if(c.n===8747&&c.shows[0].id!==ids[0])continue;
   if(c.n===48&&(c.shows[0].id!=='wGRlYFjb1Ts'||c.shows[1]?.id!=='B9106rtNCwg'))continue;
   lineup.push(c);
