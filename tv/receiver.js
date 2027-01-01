@@ -1016,7 +1016,7 @@ const channelHint=c=>c.clue?c.hint+' · '+c.clue:c.hint;
 // These numbers add up to the year of Mary Shelley's revised Frankenstein.
 // A search opens all three shelves. 1831 itself is not a channel.
 const librarySearch=term=>['1831','frankenstein','maryshelley'].includes(term);
-const curatedSet=c=>!!(c.strand||c.preview||c.library||c.gallery||c.n===386||c.n===236||c.n===575);
+const curatedSet=c=>!!(c.parent||c.strand||c.preview||c.library||c.gallery||c.n===386||c.n===236||c.n===575);
 function channelMatch(term){
  const digits=term.match(/^(?:ch(?:annel)?)?(\d+)$/);
  const exact=digits&&byNumber.get(Number(digits[1]));
@@ -1259,6 +1259,7 @@ function selectChannel(c,play=false,i,set=c.selected){
  if(c.kind==='guide'){browse('guide');return}
  if(play&&!switching)return manual(()=>selectChannel(c,true,i,set));
  chooseSet(c,set);
+ showRelated(c);
  pairTurbo(c);
  const showError=c.n===404&&i===undefined&&!port;
  if(i===undefined)i=entryIndex(c);
@@ -1491,6 +1492,7 @@ function drawOpeners(container,term){
     node('strong',house?'Channel 63 schedule':c.n===48?'Red Dust':x.title),
     node('small',house?'Hourly schedule · Toronto time':makerCredit(x.by)+' · '+lengthText(x.seconds)),
     node('span',house?'Open the house schedule →':x.id===friendsFilm?flashNote:c.preview?'Next stop · WickedAI':'Next film · '+y.title));
+  if(c.parent)b.append(node('span',c.hint));
   b.onclick=()=>{
    el('directory').close();
    if(house||x.id===friendsFilm)selectChannel(c);
@@ -1894,6 +1896,38 @@ function pairTurbo(c){
  // Return to Dial FUN even when the other 386 set was selected. Keep its flash gate.
  button.onclick=()=>selectChannel(target,!fast,0,0);
 }
+// Give selected sets a permanent dial address. Share only the parent's filtered films.
+const extensions=[[548, 70, "Lights on the Floor", "LIT", "You can have the last train. I’m staying for Run It Back."],
+ [327, 71, "Long Distance", "FAR", "Eight love songs. How far can a voice travel before you miss the person?"],
+ [2677, 72, "Hostile Takeover", "BOSS", "The machines have called a meeting. You might want to bring a box."],
+ [5278, 73, "At the End of the World", "LAST", "We open by upping the odds of doom. Save me the last dance."],
+ [5665, 75, "In the Mirror", "LOOK", "Try blinking first. See whether she does it too."],
+ [287, 76, "Behind the Song", "BTS", "One more take. Come see what happened to the first forty."],
+ [672, 77, "Another Planet", "ORB", "Six films off Earth. You can leave your gravity at the door."],
+ [633, 386, "Get Off the Phone", "OFF", "It’s 2002. You just met Eliza and somebody needs the phone."]];
+function addExtensions(lineup){
+ for(const [n,parent,name,word,description] of extensions){
+  const source=lineup.find(c=>c.n===parent);
+  const set=source?.programmes?.find(p=>normalize(p.setName)===normalize(name));
+  if(!set?.shows.length||lineup.some(c=>c.n===n||c.former===n||c.aliases?.includes(n)))continue;
+  lineup.push({n,name,kind:'category',parent,hint:'Dial '+word+' · '+description,
+   keywords:word+' '+source.name,shows:set.shows.slice(),requests:[]});
+ }
+}
+function showRelated(c){
+ const jump=el('setJump');
+ const other=c.parent?byNumber.get(c.parent):bank.find(s=>s.parent===c.n);
+ jump.hidden=!other||!!port;
+ if(jump.hidden)return;
+ jump.textContent='CH '+other.n+' · '+other.name+' →';
+ jump.href='?ch='+other.n;
+ jump.onclick=e=>{
+  if(e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return;
+  e.preventDefault();
+  selectChannel(other,false,undefined,other.n===386?0:other.selected);
+  el('channel').focus({preventScroll:true});reveal();
+ };
+}
 function addFriends(lineup,showsById){
  if(lineup.some(c=>c.n===386||c.former===386))return;
  const first=showsById.get(friendsFilm)||{id:friendsFilm,title:'computers can be your friends ＜3',by:'JxD',handle:'@jxddk',seconds:275};
@@ -2124,6 +2158,7 @@ async function init(){
  if(lineup.some(flagship))addWickedStations(lineup);
  addClassics(lineup);
  addDial(lineup,showsById);
+ addExtensions(lineup);
  if(!res.ok)throw Error('Schedule unavailable');
  const data=(await res.json()).filter(x=>inRotation(x)&&showsById.has(x.id));
  consolePanel?.programme(showsById);

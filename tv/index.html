@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="../assets/astra-window.css?v=5107f85cd12c"><script defer src="../assets/astra-window.js?v=1895908a87da"></script><script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="../assets/deckwave/handoff.js?v=listen17"></script>
 <script defer src="../assets/deckwave/surround.js?v=duet1"></script>
-<script defer src="screen.js?v=seals20"></script><script defer src="duet.js?v=fbecd39a84ba"></script><script defer src="gallery.js?v=859832504d5e"></script><script defer src="receiver.js?v=5d43727399c3"></script><style>
+<script defer src="screen.js?v=seals20"></script><script defer src="duet.js?v=fbecd39a84ba"></script><script defer src="gallery.js?v=859832504d5e"></script><script defer src="receiver.js?v=fedeebf41989"></script><style>
 #bell-margin{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;background:linear-gradient(100deg,#162f36,#111829);border:1px solid #39616c;border-radius:9px;color:#f9efd5;margin:0 0 9px;padding:0 10px}
 #bell-open{color:#ffdfac;display:flex;align-items:center;gap:8px;min-height:44px;flex:1;line-height:1.1;font:600 17px/1.15 Georgia,serif;text-decoration:none}
 #bell-open::before{content:"";display:block;width:12px;height:17px;flex-shrink:0;border:1px solid #ffd396;border-radius:9px 9px 1px 1px;background:linear-gradient(90deg,transparent 45%,#ffd396 45% 54%,transparent 54%),linear-gradient(transparent 47%,#ffd396 47% 53%,transparent 53%),linear-gradient(150deg,#538da0,#163038)}
@@ -86,6 +86,8 @@ aside.with-reading>:not(#film-reading){display:none!important}
 #turbo:active{transform:translateY(2px);border-style:inset}
 #turbo:focus-visible{outline:3px solid white;outline-offset:3px}
 #turbo-to{font-size:13px}
+#setJump:not([hidden]){display:block;flex:none;color:var(--station);padding:11px 10px;font:600 16px/1.35 Barlow,sans-serif;background:#181822;overflow-wrap:anywhere}
+#cards .guidePick span:last-child{white-space:normal;overflow-wrap:anywhere}
 </style></head>
 <body><span id="aw-change" role="status" aria-atomic="true"></span><header class="tv-bill"><a href="../" class="brand" aria-label="ClaudiaVerse home. Community access for imaginary people with real stories."><em class="station-mark"><img src="../assets/on-air.svg" width="38" height="38" alt=""><b>CLAUDIA<span>VERSE</span> <i>TV</i></b></em><small>Community access for imaginary <span>people with real stories.</span></small></a>
 <a class="casting casting-head" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><svg viewBox="0 0 28 28" aria-hidden="true" width="26" height="26"><circle cx="14" cy="14" r="3.2" fill="currentColor"/><path d="M8.8 8.7a7.5 7.5 0 0 0 0 10.6m10.4 0a7.5 7.5 0 0 0 0-10.6M5.5 5.5a12 12 0 0 0 0 17m17 0a12 12 0 0 0 0-17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><strong>Calling All Claudias</strong><span>Introduce your character or film</span><b aria-hidden="true">↗</b></a>
@@ -218,6 +220,7 @@ aside.with-reading>:not(#film-reading){display:none!important}
 </a>
 </section>
 <aside><div class="head"><h2>Programme guide</h2><button id="now">Now ↓</button></div>
+<a id="setJump" hidden></a>
 <select id="setPicker" hidden aria-label="Play another set on this channel"></select>
 <div id="via-gallery" hidden>
  <b>attention.gallery</b> <span id="gallery-date">Dec 2026</span>
