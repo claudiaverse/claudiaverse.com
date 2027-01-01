@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="../assets/astra-window.css?v=5107f85cd12c"><script defer src="../assets/astra-window.js?v=1895908a87da"></script><script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="../assets/deckwave/handoff.js?v=listen17"></script>
 <script defer src="../assets/deckwave/surround.js?v=duet1"></script>
-<script defer src="screen.js?v=seals20"></script><script defer src="duet.js?v=c76a07c8dbdd"></script><script defer src="gallery.js?v=859832504d5e"></script><script defer src="receiver.js?v=189a235c0ba3"></script><style>
+<script defer src="screen.js?v=seals20"></script><script defer src="duet.js?v=c76a07c8dbdd"></script><script defer src="gallery.js?v=859832504d5e"></script><script defer src="receiver.js?v=5d43727399c3"></script><style>
 #bell-margin{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;background:linear-gradient(100deg,#162f36,#111829);border:1px solid #39616c;border-radius:9px;color:#f9efd5;margin:0 0 9px;padding:0 10px}
 #bell-open{color:#ffdfac;display:flex;align-items:center;gap:8px;min-height:44px;flex:1;line-height:1.1;font:600 17px/1.15 Georgia,serif;text-decoration:none}
 #bell-open::before{content:"";display:block;width:12px;height:17px;flex-shrink:0;border:1px solid #ffd396;border-radius:9px 9px 1px 1px;background:linear-gradient(90deg,transparent 45%,#ffd396 45% 54%,transparent 54%),linear-gradient(transparent 47%,#ffd396 47% 53%,transparent 53%),linear-gradient(150deg,#538da0,#163038)}
@@ -78,6 +78,14 @@ aside.with-reading>:not(#film-reading){display:none!important}
 @media(max-width:650px),(min-width:1381px){.tv-bill .brand small{white-space:normal}}
 @media(max-width:650px){.tv-bill .brand{flex:1 1 50%}}
 @media(min-width:1381px){header.tv-bill{column-gap:8px}.tv-bill .brand{flex:1 1 0;max-inline-size:max-content}}
+#turbo-pair:not([hidden]){display:flex;align-items:center;justify-content:center;gap:14px;background:#262531;padding:8px;border-bottom:1px solid #4b4851}
+#turbo-pair .led{display:flex;align-items:center;gap:6px;background:#090d0c;color:#66fa97;font:700 13px/1 monospace;padding:5px 10px;border:2px inset #66626a;border-radius:4px}
+#turbo-pair.fast .led{color:#ff786b}
+#mhz{font:700 25px/1 monospace;text-shadow:0 0 7px currentColor}
+#turbo{background:#e7dabb;color:#282420;border:3px outset #f7edcf;border-radius:4px;padding:0 12px;min-height:44px;font:900 15px/1 monospace;letter-spacing:.03em;box-shadow:0 3px 0 #141319}
+#turbo:active{transform:translateY(2px);border-style:inset}
+#turbo:focus-visible{outline:3px solid white;outline-offset:3px}
+#turbo-to{font-size:13px}
 </style></head>
 <body><span id="aw-change" role="status" aria-atomic="true"></span><header class="tv-bill"><a href="../" class="brand" aria-label="ClaudiaVerse home. Community access for imaginary people with real stories."><em class="station-mark"><img src="../assets/on-air.svg" width="38" height="38" alt=""><b>CLAUDIA<span>VERSE</span> <i>TV</i></b></em><small>Community access for imaginary <span>people with real stories.</span></small></a>
 <a class="casting casting-head" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><svg viewBox="0 0 28 28" aria-hidden="true" width="26" height="26"><circle cx="14" cy="14" r="3.2" fill="currentColor"/><path d="M8.8 8.7a7.5 7.5 0 0 0 0 10.6m10.4 0a7.5 7.5 0 0 0 0-10.6M5.5 5.5a12 12 0 0 0 0 17m17 0a12 12 0 0 0 0-17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><strong>Calling All Claudias</strong><span>Introduce your character or film</span><b aria-hidden="true">↗</b></a>
@@ -145,6 +153,10 @@ aside.with-reading>:not(#film-reading){display:none!important}
 <div class="choose"><button id="start" disabled>▶ &nbsp;Play By Name</button><button id="tune" disabled>Join in progress</button></div></div>
 <div id="screen" hidden></div>
 <div id="handoff" role="status" hidden></div>
+</div>
+<div id="turbo-pair" hidden>
+ <span class="led"><b id="mhz">33</b> MHz</span>
+ <button type="button" id="turbo">TURBO <span aria-hidden="true">⇄</span> <span id="turbo-to"></span></button>
 </div>
 <div id="tuneMore" hidden><span aria-hidden="true"></span><button type="button" hidden></button></div>
 <section id="film-reading" aria-labelledby="reading-title" hidden>

@@ -1259,6 +1259,7 @@ function selectChannel(c,play=false,i,set=c.selected){
  if(c.kind==='guide'){browse('guide');return}
  if(play&&!switching)return manual(()=>selectChannel(c,true,i,set));
  chooseSet(c,set);
+ pairTurbo(c);
  const showError=c.n===404&&i===undefined&&!port;
  if(i===undefined)i=entryIndex(c);
  theme(document.body,c);
@@ -1338,6 +1339,7 @@ function selectChannel(c,play=false,i,set=c.selected){
  const s=el('slate');s.hidden=mainChannel();
  s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind==='classic'?'CLASSIC TV':c.kind.toUpperCase())+'   /   '+programmeCount(c).toUpperCase();
  s.classList.remove('invitation');
+ if(c.n===486&&i===0)el('start').textContent='▶ Play JxD';
  if(c.n===8747&&i===0)el('start').textContent='▶ Play WHO KNOWS';
  if(c.n===48)el('start').textContent='▶ Play Red Dust';
  if(c.n===924)s.querySelector('small').textContent='CH 924   /   WE GO LIVE, NOW\u2026 TO';
@@ -1862,6 +1864,36 @@ function addLibrary(lineup,showsById){
  }
 }
 // FUN on a telephone keypad. Keep creator uploads in their original players.
+// A fixed bill. Keep the full Assembly archive recording out of the short-form pool.
+function addGeekdom(lineup){
+ if(lineup.some(c=>c.n===486||c.former===486||c.aliases?.includes(486)))return;
+ const films=[
+  {"id":"7RQRxRl-VCM","title":"The Hacks, the Frauds & the Amateur Gods","by":"JxD","handle":"@jxddk","seconds":337,"topic":"A half-built game. A whole ska band."},
+  {"id":"LIIBRr31DIU","title":"Making of Second Reality / Future Crew","by":"Mika Tuomi","handle":"@mtuomi","seconds":564,"topic":"Tomi Suominen filmed the crew finishing their demo in 1993."},
+  {"id":"wBSzFV7-RCg","title":"Second Reality by Future Crew","by":"AssemblyTV","handle":"@AssemblyTV","seconds":983,"topic":"Future Crew won the Assembly 1993 PC demo competition with this. Rapid visual effects."},
+  {"id":"nSbsHAux1To","title":"V · Velocity at Assembly 2023 · 4K Intro","by":"Doctor Gekil","handle":"@doctor-gekil","seconds":148,"topic":"Four kilobytes. Code by hepphep, music by Doctor Gekil. Assembly 2023."},
+  {"id":"mV82q3nng0Q","title":"Worlds Collide","by":"xymyl","handle":"@xymyl","seconds":263,"topic":"A guitar, a rubber ball and a hammer. A cassette finds its way into GarageBand."},
+  {"id":"xcZ8p49bY4Y","title":"I'm Not You (Making-of, drawn in code) · Claudia","by":"wilppuse","handle":"@wilppuse","seconds":176,"topic":"Eleven days of work, drawn in code from the production log."}
+ ];
+ const shows=films.filter(x=>x.id==='wBSzFV7-RCg'?eligible(x):inRotation(x));
+ if(shows[0]?.id!==films[0].id||shows.length<3)return;
+ lineup.push({n:486,kind:'category',name:'Ancient Geekdom',hint:'JxD opens the workshop. From a homemade game to a world in four kilobytes.',
+  keywords:'Turbo 486 JxD Future Crew demoscene Second Reality DOS Assembly Velocity code retro',shows,requests:[]});
+}
+function pairTurbo(c){
+ const bar=el('turbo-pair'),fast=c.n===486,target=byNumber.get(fast?386:486);
+ bar.hidden=!!port||!(fast||c.n===386)||!target||target.n!==(fast?386:486);
+ const button=el('turbo');
+ button.onclick=null;
+ if(bar.hidden)return;
+ bar.classList.toggle('fast',fast);
+ el('mhz').textContent=fast?'66':'33';
+ el('turbo-to').textContent='CH '+target.n;
+ button.setAttribute('aria-label','Turbo to CH '+target.n+' · '+target.name);
+ button.title=target.name+' · normal playback speed';
+ // Return to Dial FUN even when the other 386 set was selected. Keep its flash gate.
+ button.onclick=()=>selectChannel(target,!fast,0,0);
+}
 function addFriends(lineup,showsById){
  if(lineup.some(c=>c.n===386||c.former===386))return;
  const first=showsById.get(friendsFilm)||{id:friendsFilm,title:'computers can be your friends ＜3',by:'JxD',handle:'@jxddk',seconds:275};
@@ -2078,6 +2110,7 @@ async function init(){
  }
  addLibrary(lineup,showsById);
  addFriends(lineup,showsById);
+ addGeekdom(lineup);
  window.CTVGallery?.install(lineup,showsById,inRotation);
  addExecutive(lineup,showsById);
  addLanguages(lineup,showsById);
