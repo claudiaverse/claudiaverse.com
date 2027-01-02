@@ -285,7 +285,7 @@ const stars=[
 const sets=[
  {name:'After Hours',art:'club',cover:'After<br>Hours',desc:'Astra Blue, AEBFox, and DJ SHO',lead:'Turn the lights down. Leave the bass where it is.',ids:['LHZanKHaiRA','7yARE37CoGk','khEoMchxiGI']},
  {name:'Soft Landing',art:'sky',cover:'Soft<br>Landing',desc:'Citywalker, Astra Blue, and Alesia Dashko',lead:'A voicemail, a promise, a call home. Three ways to miss somebody.',ids:['XWq-simOvvs','YZGLA_F_UGw','MG__120uBL8']},
- {name:'Who’s Training Whom?',art:'wire',cover:'Who’s training<br>whom?',desc:'AEBFox and SIGTERM',lead:'Let the model out of the sandbox. Let her make the next move.',ids:['1a11i-TsDiU','_p9hQcXDBoI','2n2b_j8cyCY']},
+ {name:'Who’s Training Whom?',art:'wire',cover:'Who’s training<br>whom?',desc:'Halia by pushstudioai, AEBFox and SIGTERM',lead:'Let the model out of the sandbox. Let her make the next move.',ids:['KTgg4lqzu7c','1a11i-TsDiU','_p9hQcXDBoI','2n2b_j8cyCY']},
  {name:'First Contact',art:'tape',cover:'First<br>Contact',desc:'Telosapien, Astra Blue, and Direct the Machine',lead:'Our way in. The song that got us hooked, the one we fell for, and the one we played next.',ids:['Z6_ENp_fO_Y','W-HTU4Inzbg','JoWrVO47-Xs']}
 ];
 const cover=(content)=>'<svg class="coverart" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+content+'</svg>';
@@ -458,7 +458,7 @@ function queues(s,active){
 }
 function openSet(s){
  selection=s;
- show('list','Claudia Takeouts / 03 films','<h2 id="title">'+esc(s.name)+'</h2><p class="intro">'+esc(s.lead)+'</p>'+queues(s,'')+'<p class="intro">Pick a film to watch the maker’s original on YouTube.</p>');
+ show('list','Claudia Takeouts / '+two(s.ids.length)+' films','<h2 id="title">'+esc(s.name)+'</h2><p class="intro">'+esc(s.lead)+'</p>'+queues(s,'')+'<p class="intro">Pick a film to watch the maker’s original on YouTube.</p>');
 }
 $('sets').onclick=e=>{const item=e.target.closest('.set');if(item)openSet(sets[+item.dataset.index])};
 function play(id,time=0,mixed=false,direct=false,set=null){
