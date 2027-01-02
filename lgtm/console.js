@@ -139,7 +139,7 @@ let bank;
   function draw(canvas,key,data,t) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if (w<2 || h<2) return;
-    const scale=Math.min(devicePixelRatio||1,3);
+    const scale=Math.min(Math.max(devicePixelRatio||1,96/w),3);
     if (canvas.width!==Math.round(w*scale)) canvas.width=Math.round(w*scale);
     if (canvas.height!==Math.round(h*scale)) canvas.height=Math.round(h*scale);
     const c=canvas.getContext('2d');
@@ -221,7 +221,8 @@ $('fold').onclick=()=>{
  $('fold').textContent=hide?'Show panels':'Hide panels';$('fold').setAttribute('aria-expanded',String(!hide));
  last=-1;paint(at);
 };
-new ResizeObserver(()=>{last=-1;paint(at)}).observe($('panels'));
+const resize=new ResizeObserver(()=>{last=-1;paint(at)});
+displays.forEach(({canvas})=>resize.observe(canvas));
 if(!location.search.includes('party=off'))fetch('meters.json',{credentials:'omit'}).then(r=>r.json()).then(d=>{
  bank=DWMETERS.decode(d,'3TNpOD6bov8');
  if(!bank||Math.abs(bank.duration-305.006)>.2){bank=null;throw Error('Unmatched display')}

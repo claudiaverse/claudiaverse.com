@@ -15,10 +15,10 @@
 <link rel="manifest" href="party.webmanifest">
 <link rel="apple-touch-icon" href="key.png">
 <link rel="preload" href="../assets/anton.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="party.css?v=2">
+<link rel="stylesheet" href="party.css?v=3">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="console.js?v=2"></script>
-<script defer src="party.js?v=2"></script>
+<script defer src="console.js?v=3"></script>
+<script defer src="party.js?v=3"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -37,25 +37,36 @@
 <div><div class="label"><i></i> 3M watch party <span>✦</span> Special pressing</div>
 <h1>LGTM <span>Looks Good to Me</span></h1>
 <p>by <a href="https://www.youtube.com/channel/UCUtOwdq47Km76XXIwNK7CWQ" target="_blank" rel="noopener">Degenerative Pixels ↗</a></p></div>
-<div class="actions"><button id="souvenir"><svg><use href="#ticket"/></svg>My ticket</button><button id="invite" class="lime"><svg><use href="#people"/></svg>Watch together</button></div>
+<div class="actions"><button id="news"><span>CH 63</span> Bell’s bulletin · 0:15 ▷</button><button id="souvenir"><svg><use href="#ticket"/></svg>My ticket</button><button id="invite" class="lime"><svg><use href="#people"/></svg>Watch together</button></div>
 </section>
 <section id="meeting" hidden aria-label="Shared screening">
 <div><strong id="meetTitle"></strong> <time id="clock"></time><p id="meetDetail"></p></div>
 <button class="lime" id="catch"></button><a href="./" target="_self">Watch solo</a>
 </section>
-<section id="ticker">
-<button id="news"><span>CH 63</span> Watch Bell’s bulletin · 0:15 ▷</button>
-<button id="openLog"><span>View replay</span> <strong id="odo">3,008,450</strong> <small id="atDate">2 Jan 2027</small> ↘</button>
+<section class="press" id="ticker" aria-label="Triple platinum replay">
+ <div id="award"><div class="records" aria-hidden="true">
+<div class="disc"><i>1<span>M</span></i></div>
+<div class="disc"><i>2<span>M</span></i></div>
+<div class="disc"><i>3<span>M</span></i></div>
+</div>
+ <a href="/platinum/#degenerative-pixels" target="_blank" rel="noopener">Triple platinum ↗</a></div>
+ <div class="race"><button id="openLog"><span>Views</span> <strong id="odo">3,008,450</strong> <small id="atDate">2 Jan 2027</small> ↘</button>
+ <strong id="cheer" role="status"></strong>
+ <div id="meters"><span id="meter1"></span><span id="meter2"></span><span id="meter3"></span></div>
+<div id="million"><button data-part="0">From zero</button><button data-part="1">1M → 2M</button><button data-part="2">2M → 3M</button><button id="follow">Follow film</button></div></div>
+ <button id="spin" aria-pressed="false">Pause records</button>
 </section>
-<div class="stage" id="deck">
-<section class="deck" aria-label="Music video">
-<div id="screen">
+<section id="deck" aria-label="Music video">
+ <div class="stage">
+ <div id="screen">
 <a id="start" href="https://www.youtube.com/watch?v=3TNpOD6bov8">
 <img src="press.jpg" alt="" fetchpriority="high" width="1600" height="900">
 <span><svg><use href="#playIcon"/></svg>Play LGTM</span>
 </a>
 </div>
-<div class="console">
+ <div id="panels" role="group" aria-label="Deckwave instruments"></div>
+ </div>
+ <div class="console">
 <div class="track">
 <time id="now">0:00</time>
 <div class="wave"><canvas id="wave" width="1320" height="72" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="Position in video" min="0" max="305" step="1" value="0" aria-valuetext="0:00"></div>
@@ -71,33 +82,20 @@
 </div>
 </div>
 </section>
-<aside class="press" aria-label="Triple platinum award">
-<div class="plate"><span>CV · 02</span><a href="/platinum/#degenerative-pixels" target="_blank" rel="noopener">Triple platinum ↗</a></div>
-<div id="award"><div class="records" aria-hidden="true">
-<div class="disc"><i>1<span>M</span></i></div>
-<div class="disc"><i>2<span>M</span></i></div>
-<div class="disc"><i>3<span>M</span></i></div>
-</div>
-<div class="total"><strong>3,000,000</strong> <span>views</span></div>
-<small>One original. Three house records.</small>
-<button id="spin" aria-pressed="false">Pause records</button></div>
-<div id="game" hidden><div class="plate"><span id="number"></span><span id="points"></span></div><div id="question" aria-live="polite"></div><div id="choices"></div><p id="result" role="status"></p><div class="actions"><button id="clue">Replay clue</button><button id="next" class="lime">Next →</button></div></div>
-<div class="stereo" aria-hidden="true"><i></i><i></i></div>
-<div id="booth"><div class="plate"><span>Astra’s Window</span><button id="notes" aria-pressed="true">On</button></div>
+<div class="comments">
+ <div id="booth"><div class="plate"><span>Astra’s Window</span><button id="notes" aria-pressed="true">On</button></div>
 <p id="line">“I left one box unchecked. You’ll know it when you see it.”</p></div>
-<button id="quiz">Play trivia <span>6 questions →</span></button>
-</aside>
+ <div id="transmit"><strong id="unit">REVIEW DESK</strong><span id="dispatch"></span><i id="keys" aria-hidden="true"><b>L</b><b>G</b><b>T</b><b>M</b></i></div>
 </div>
-<section id="studio" aria-label="Deckwave instruments">
-<div class="studioBar"><strong>DECKWAVE<span>.FM</span></strong><small id="loadStatus">Loading meters…</small><button id="fold" aria-controls="panels" aria-expanded="true">Hide panels</button></div>
-<div id="panels"></div>
-<div id="presets"><button id="lab">Sound lab</button><button id="flight">Flight deck</button><button id="reset">Reset panels</button><button id="replies" aria-pressed="true">Console replies</button></div>
-<div id="transmit"><strong id="unit">REVIEW DESK</strong><span id="dispatch"></span><i id="keys" aria-hidden="true"><b>L</b><b>G</b><b>T</b><b>M</b></i></div>
+<section id="studio" aria-label="Deckwave controls">
+ <div class="studioBar"><strong>DECKWAVE<span>.FM</span></strong><small id="loadStatus">Loading meters…</small><button id="fold" aria-controls="panels" aria-expanded="true">Hide panels</button></div>
+ <div id="presets"><button id="lab">Sound lab</button><button id="flight">Flight deck</button><button id="reset">Reset panels</button><button id="replies" aria-pressed="true">Console replies</button></div>
+ <button id="quiz" aria-expanded="false" aria-controls="game">Play trivia <span>6 questions →</span></button>
 </section>
+<div id="game" hidden><div class="plate"><span id="number"></span><span id="points"></span></div><div id="question" aria-live="polite"></div><div id="choices"></div><p id="result" role="status"></p><div class="actions"><button id="clue">Replay clue</button><button id="next" class="lime">Next →</button></div></div>
 <section id="timeline" aria-label="The road to triple platinum">
-<div class="studioBar"><h2>From zero to 3M</h2><button id="mail">Bell’s letter ↗</button></div>
-<div id="meters"><span id="meter1"></span><span id="meter2"></span><span id="meter3"></span></div>
-<div id="million"><button data-part="0">From zero</button><button data-part="1">1M → 2M</button><button data-part="2">2M → 3M</button><button id="follow">Follow film</button></div>
+<div class="studioBar"><h2>View history</h2><button id="mail">Bell’s letter ↗</button></div>
+
 <div class="historyPlot"><canvas id="graph" width="1400" height="190" aria-hidden="true"></canvas>
 <input type="range" id="point" min="0" max="1" step="1" value="0" aria-label="Inspect a recorded snapshot"></div>
 <div id="historic"><span id="stamp"></span><strong id="readout"></strong><span id="who"></span></div>

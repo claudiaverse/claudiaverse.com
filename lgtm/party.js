@@ -12,7 +12,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let player,frame,ready=false,playing=false,mounted=false,ended=false,wanted=false,warning;
 let length=305,pos=clamp(Math.floor(Number(args.get('t'))||0),304),levels,lights=!reduced.matches,notes=true;
 let spin=true,intermission=0,plays=0,startedThisRound=false,manual=false;
-const canvas=$('wave'),ctx=canvas.getContext('2d'),press=document.querySelector('.press');
+const canvas=$('wave'),ctx=canvas.getContext('2d');
 let lastFrame=-1,lastWave=-1;
 function wave(){
  const x=Math.floor(pos/length*canvas.width);
@@ -33,7 +33,6 @@ function wave(){
 }
 function clearLights(){
  lastFrame=-1;
- for(const key of ['--angle','--l','--r'])press.style.removeProperty(key);
  document.querySelectorAll('.dw u').forEach(el=>el.style.removeProperty('transform'));
 }
 const comments=[
@@ -57,8 +56,6 @@ function render(){
  if(n===lastFrame||!lights||!levels||!playing||Math.abs(length-305)>1.1)return;
  lastFrame=n;
  const lr=levels.charCodeAt(n*2)||0,hit=levels.charCodeAt(n*2+1)||0;
- if(spin)press.style.setProperty('--angle',(pos*28%360)+'deg');
- press.style.setProperty('--l',(lr>>4)*100/15+'%');press.style.setProperty('--r',(lr&15)*100/15+'%');
  const values=[lr>>4,hit>>4,((lr>>4)+(lr&15))/2,hit&15,lr&15];
  document.querySelectorAll('.dw u').forEach((el,i)=>el.style.transform='scaleY('+(.32+values[i]/14)+')');
 }
@@ -230,7 +227,7 @@ function question(){
  }
  const [q,answers,right,note,at]=questions[index];
  $('question').textContent=q;
- $('clue').onclick=()=>cue(at);
+ $('clue').onclick=()=>{play(at);$('screen').scrollIntoView({block:'start'})};
  const buttons=answers.map((a,i)=>{
   const b=document.createElement('button');b.textContent=a;
   b.onclick=()=>{
@@ -243,7 +240,7 @@ function question(){
     else if(k===i){el.className='wrong';el.prepend('× ')}
    });
    $('result').textContent=note;$('next').hidden=false;
-   $('next').textContent=index===5?'Score →':'Next →';$('next').focus({preventScroll:true});
+   $('next').textContent=index===5?'Score →':'Next →';$('next').focus({preventScroll:true});$('game').scrollIntoView({block:'nearest'});
   };
   return b;
  });
@@ -251,10 +248,10 @@ function question(){
 }
 $('quiz').onclick=()=>{
  const open=$('game').hidden;
- $('game').hidden=!open;$('award').hidden=open;
- $('quiz').innerHTML=open?'Back to records <span>←</span>':'Play trivia <span>6 questions →</span>';
+ $('game').hidden=!open;$('quiz').setAttribute('aria-expanded',String(open));
+ $('quiz').innerHTML=open?'Close trivia <span>←</span>':'Play trivia <span>6 questions →</span>';
  if(open&&!$('question').textContent)question();
- if(open&&matchMedia('(max-width:870px)').matches)$('game').scrollIntoView({block:'nearest'});
+ if(open)$('game').scrollIntoView({block:'nearest'});
 };
 $('next').onclick=()=>{
  if(index===questions.length)return ticket();
@@ -328,13 +325,60 @@ function inspect(i){
  $('point').value=i;$('point').setAttribute('aria-valuetext',$('stamp').textContent+' · '+num(v)+' views');
  $('follow').setAttribute('aria-pressed',String(!manual));plot(i);inspected=i;
 }
+// One turntable per million. Follow the film, including backwards seeks.
+// The saved total before playback is an award, not a replay crossing.
+const discs=Array.from(document.querySelectorAll('.disc'));
+const cheers=['First pressing!','Double platinum!','Triple platinum!'];
+let earned=0,previousTime=null,clearCheer;
+function hush(){
+ clearTimeout(clearCheer);
+ $('cheer').textContent='';
+ discs.forEach(d=>d.querySelector('.burst')?.remove());
+}
+function celebrate(i,motion){
+ hush();
+ $('cheer').textContent=(i+1)+'M · '+cheers[i];
+ clearCheer=setTimeout(hush,2600);
+ if(!motion)return;
+ const burst=document.createElement('span');
+ burst.className='burst';
+ for(let j=0;j<14;j++){
+  const bit=document.createElement('b');
+  bit.style.setProperty('--direction',j*360/14+'deg');
+  burst.append(bit);
+ }
+ discs[i].append(burst);
+}
+function updateDiscs(v,preview){
+ const count=preview?0:Math.min(3,Math.floor(v/1e6));
+ const motion=lights&&spin&&!reduced.matches;
+ if(count<earned||preview||previousTime!==null&&pos<previousTime)hush();
+ if(count>earned&&playing&&previousTime!==null&&pos>=previousTime&&pos-previousTime<1)
+  celebrate(count-1,motion);
+ if(count!==earned||previousTime===null){
+  discs.forEach((disc,i)=>disc.classList.toggle('earned',i<count));
+  earned=count;
+ }
+ discs.forEach((disc,i)=>{
+  if(i>=count){disc.style.removeProperty('--angle');return}
+  if(motion&&playing){
+   const start=(i+1)*(length-5)/3;
+   disc.style.setProperty('--angle',((pos-start)*45%360)+'deg');
+  }
+ });
+ previousTime=preview?null:pos;
+}
+
 function historyFrame(){
  if(!rows.length)return;
- const v=(!mounted&&!pos)||ended?rows.at(-1)[1]:Math.min(3e6,3e6*pos/Math.max(1,length-5));
+ const preview=!mounted&&!wanted&&!pos;
+ const v=preview||ended?rows.at(-1)[1]:Math.min(3e6,3e6*pos/Math.max(1,length-5));
+ updateDiscs(v,preview);
  const key=Math.floor(v/1000);if(key===progress)return;progress=key;
  const last=v>=3e6,at=last?rows.length-1:rows.findLastIndex(a=>a[1]<=v);
  const a=at<0?[new Date(opening).toISOString(),0]:rows[at],b=rows[at+1]||a;
  const t=last?timed(a[0]):timed(a[0])+(timed(b[0])-timed(a[0]))*(v-a[1])/(b[1]-a[1]);
+ $('openLog').firstElementChild.textContent=last?'Last check':'Replay';
  $('odo').textContent=last?num(a[1]):'≈ '+num(v);
  $('atDate').textContent=day(t);
  for(let i=1;i<4;i++)$('meter'+i).style.setProperty('--full',clamp(v/1e4-100*(i-1),100)+'%');
@@ -379,10 +423,11 @@ $('openLog').onclick=()=>$('timeline').scrollIntoView({block:'center'});
 $('point').oninput=$('point').onpointerdown=e=>{manual=true;inspect(+e.target.value)};
 $('point').onkeydown=e=>{if(e.key==='Home'||e.key==='End'){e.preventDefault();manual=true;inspect(e.key==='Home'?0:rows.length-1)}};
 $('follow').onclick=()=>{manual=false;inspected=null;progress=-1;historyFrame();pressed($('follow'),true)};
-document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{manual=false;progress=-1;cue(+b.dataset.part*(length-5)/3)});
+document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{manual=false;progress=-1;play(+b.dataset.part*(length-5)/3)});
 $('spin').onclick=()=>{
  spin=!spin;pressed($('spin'),!spin);$('spin').textContent=spin?'Pause records':'Spin records';
  if(spin&&!lights)$('lights').click();
+ historyFrame();
 };
 $('mail').onclick=()=>$('letter').showModal();
 const cues=[
