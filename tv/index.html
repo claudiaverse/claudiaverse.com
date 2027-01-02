@@ -74,6 +74,17 @@ aside.with-reading>:not(#film-reading){display:none!important}
  #film-reading .aw-body{padding:12px 15px}
 }
 @media(max-height:540px){#film-reading{max-height:330px}}
+.tv-bill .lgtm-prize{background:linear-gradient(115deg,#23243a,#192033 56%,#25372a);box-shadow:inset 0 0 0 1px #99c770}
+.tv-bill .lgtm-prize small{color:#c2ff59}
+.tv-bill .lgtm-prize .wai-play{background:#c2ff59}
+.tv-bill .lgtm-prize img{object-fit:contain}
+@media(min-width:651px) and (max-width:800px),(min-width:1381px) and (max-width:1600px){
+ .tv-bill .lgtm-prize{gap:6px;padding-inline:8px}
+ .tv-bill .lgtm-prize img{width:52px}
+ .tv-bill .lgtm-prize small{font-size:10px;letter-spacing:.025em}
+ .tv-bill .lgtm-prize em{font-size:12px}
+}
+@media(max-width:390px){.tv-bill .lgtm-prize img{width:49px}.tv-bill .lgtm-prize small{font-size:10px;letter-spacing:.02em}}
 .tv-bill .brand small span{white-space:nowrap;color:inherit}
 @media(max-width:650px),(min-width:1381px){.tv-bill .brand small{white-space:normal}}
 @media(max-width:650px){.tv-bill .brand{flex:1 1 50%}}
@@ -91,9 +102,9 @@ aside.with-reading>:not(#film-reading){display:none!important}
 </style></head>
 <body><span id="aw-change" role="status" aria-atomic="true"></span><header class="tv-bill"><a href="../" class="brand" aria-label="ClaudiaVerse home. Community access for imaginary people with real stories."><em class="station-mark"><img src="../assets/on-air.svg" width="38" height="38" alt=""><b>CLAUDIA<span>VERSE</span> <i>TV</i></b></em><small>Community access for imaginary <span>people with real stories.</span></small></a>
 <a class="casting casting-head" href="https://claudiaverse.com/join/" target="_blank" rel="noopener noreferrer" title="Introduce your character or film in a new tab"><svg viewBox="0 0 28 28" aria-hidden="true" width="26" height="26"><circle cx="14" cy="14" r="3.2" fill="currentColor"/><path d="M8.8 8.7a7.5 7.5 0 0 0 0 10.6m10.4 0a7.5 7.5 0 0 0 0-10.6M5.5 5.5a12 12 0 0 0 0 17m17 0a12 12 0 0 0 0-17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><strong>Calling All Claudias</strong><span>Introduce your character or film</span><b aria-hidden="true">↗</b></a>
-<a class="wai-prize" href="https://wai.claudiaverse.tv/">
- <span class="wai-vinyl" aria-hidden="true"></span>
- <span><small>Double Platinum · 2M views</small><strong>Working as Intended</strong> <em>by Telosapien</em></span>
+<a class="wai-prize lgtm-prize" href="/lgtm/">
+ <img src="/platinum/three-records.svg" width="70" height="42" alt="">
+ <span><small>Triple Platinum · 3M watch party</small><strong>LGTM</strong> <em>by Degenerative Pixels</em></span>
  <span class="wai-play" aria-hidden="true"></span>
 </a>
 <nav><button type="button" id="guideDirect" aria-haspopup="dialog" aria-controls="directory" disabled>CH 5 · TV Guide</button><a href="https://claudia.locker/">Locker ↗</a><a href="https://claudiaverse.com/dinner/">Dinner ↗</a><a href="https://www.youtube.com/@ClaudiaverseTV">YouTube ↗</a></nav>
