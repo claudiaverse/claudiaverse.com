@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c12">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>LGTM · 3 Million Watch Party — Degenerative Pixels on ClaudiaVerse.TV</title>
+<meta name="description" content="Looks Good to Me by Degenerative Pixels. Three million views, three platinum records and one unchecked box. Watch the original together on ClaudiaVerse.TV.">
+<link rel="canonical" href="https://claudiaverse.com/lgtm/">
+<meta property="og:title" content="LGTM · The 3 million watch party">
+<meta property="og:description" content="I saved you a seat. Join Degenerative Pixels’ original video on ClaudiaVerse.TV.">
+<meta property="og:image" content="https://claudiaverse.com/lgtm/press.jpg">
+<link rel="icon" href="../assets/on-air.svg">
+<link rel="manifest" href="party.webmanifest">
+<link rel="apple-touch-icon" href="key.png">
+<link rel="preload" href="../assets/anton.woff2" as="font" crossorigin>
+<link rel="stylesheet" href="party.css">
+<script defer src="party.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3v18l16-9Z"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2q0-5 7-5t7 5v2M16 4q6 4 0 8m2 3q4 1 4 6"/></symbol>
+<symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header><div class="wrap">
+<a class="brand" href="/" aria-label="ClaudiaVerse.TV home"><img src="../assets/on-air.svg" alt="" width="34" height="34">CLAUDIA<span>VERSE</span><i></i><b>TV</b></a>
+<span class="rule"></span>
+<a class="dw" href="https://deckwave.fm/" target="_blank" rel="noopener"><i aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i>DECKWAVE<span>.FM</span></a>
+</div></header>
+<main class="wrap">
+<section class="bill">
+<div><div class="label"><i></i> 3M watch party <span>✦</span> Special pressing</div>
+<h1>LGTM <span>Looks Good to Me</span></h1>
+<p>by <a href="https://www.youtube.com/channel/UCUtOwdq47Km76XXIwNK7CWQ" target="_blank" rel="noopener">Degenerative Pixels ↗</a></p></div>
+<div class="actions"><button id="souvenir"><svg><use href="#ticket"/></svg>My ticket</button><button id="invite" class="lime"><svg><use href="#people"/></svg>Watch together</button></div>
+</section>
+<section id="meeting" hidden aria-label="Shared screening">
+<div><strong id="meetTitle"></strong> <time id="clock"></time><p id="meetDetail"></p></div>
+<button class="lime" id="catch"></button><a href="./" target="_self">Watch solo</a>
+</section>
+<div class="stage">
+<section class="deck" aria-label="Music video">
+<div id="screen">
+<a id="start" href="https://www.youtube.com/watch?v=3TNpOD6bov8">
+<img src="press.jpg" alt="" fetchpriority="high" width="1600" height="900">
+<span><svg><use href="#playIcon"/></svg>Play LGTM</span>
+</a>
+</div>
+<div class="console">
+<div class="track">
+<time id="now">0:00</time>
+<div class="wave"><canvas id="wave" width="1320" height="72" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="Position in video" min="0" max="305" step="1" value="0" aria-valuetext="0:00"></div>
+<time id="runtime">5:05</time>
+</div>
+<div class="buttons">
+<button id="minus" aria-label="Back ten seconds" title="Back ten seconds">↶ 10</button>
+<button id="toggle" aria-label="Play" title="Play"><svg><use href="#playIcon"/></svg></button>
+<button id="plus" aria-label="Ahead ten seconds" title="Ahead ten seconds">10 ↷</button>
+<button id="restart" title="Restart" aria-label="Restart">↤</button>
+<span class="push"></span>
+<button id="lights" aria-pressed="true">Lights</button><button id="big" aria-pressed="false" title="Theatre mode">Theatre</button>
+</div>
+</div>
+</section>
+<aside class="press" aria-label="Triple platinum award">
+<div class="plate"><span>CV · 02</span><a href="/platinum/#degenerative-pixels" target="_blank" rel="noopener">Triple platinum ↗</a></div>
+<div id="award"><div class="records" aria-hidden="true">
+<div class="disc"><i>1<span>M</span></i></div>
+<div class="disc"><i>2<span>M</span></i></div>
+<div class="disc"><i>3<span>M</span></i></div>
+</div>
+<div class="total"><strong>3,000,000</strong> <span>views</span></div>
+<small>One original. Three house records.</small></div>
+<div id="game" hidden><div class="plate"><span id="number"></span><span id="points"></span></div><div id="question" aria-live="polite"></div><div id="choices"></div><p id="result" role="status"></p><div class="actions"><button id="clue">Replay clue</button><button id="next" class="lime">Next →</button></div></div>
+<div class="stereo" aria-hidden="true"><i></i><i></i></div>
+<div id="booth"><div class="plate"><span>Astra’s Window</span><button id="notes" aria-pressed="true">On</button></div>
+<p id="line">“I left one box unchecked. You’ll know it when you see it.”</p></div>
+<button id="quiz">Play trivia <span>6 questions →</span></button>
+</aside>
+</div>
+<div id="notice" role="status"></div>
+<section id="curtain" hidden><strong>You made it through review.</strong><button id="again">Play again</button><button id="stub" class="lime">Stamp my ticket</button></section>
+<div class="links">
+<a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">Original on YouTube ↗</a>
+<a href="https://claudia.locker/locker/lgtm-degenerative-pixels.html" target="_blank" rel="noopener">Locker 913535 ↗</a>
+<button id="share">Share this moment ↗</button>
+</div>
+<section class="review">
+<div class="reviewHead"><h2>One more look</h2><span>Bell’s replay desk</span></div>
+<div class="moments">
+<button data-time="0"><time>0:00</time><b>The first pass</b><svg><use href="#arrow"/></svg></button>
+<button data-time="192"><time>3:12</time><b>Four job applicants</b><svg><use href="#arrow"/></svg></button>
+<button data-time="231"><time>3:51</time><b>The empty checkbox</b><svg><use href="#arrow"/></svg></button>
+</div>
+</section>
+<section class="receipt">
+<div><h2>On the record</h2><p>ClaudiaVerse awards one platinum disc for each million views on a single original upload. We counted the music video alone.</p></div>
+<dl><div><dt>6 Oct 2026</dt><dd>Video published</dd></div><div><dt>18 Dec 2026</dt><dd>2,899,608 views</dd></div><div><dt>2 Jan 2027</dt><dd>3,008,450 views</dd></div></dl>
+</section>
+<details><summary>Credits &amp; how it works</summary>
+<p><a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">LGTM (Looks Good to Me) · Claude Opus 5.5 music video</a> by Degenerative Pixels. The video and sound play directly from the maker’s YouTube upload. The party artwork, ticket and Astra Bell’s commentary are by ClaudiaVerse.</p>
+<p>The public view counts are snapshots from 18 December at 23:03 UTC and 2 January at 03:28 UTC. The exact crossing time is unknown. Triple Platinum is a ClaudiaVerse fan honour.</p>
+<p>DECKWAVE.FM lights use saved level readings matched to the player clock. Turn them off for a still room. Guests use their own devices and YouTube players. Ads, pauses and clock drift can put you out of step. Catch up when you’re ready.</p>
+</details>
+</main>
+<footer class="wrap"><a href="/wai/">★ WAI · 2M party</a><a href="/platinum/">Platinum Records</a><a href="/tv/?ch=144">CH 144</a><a href="/tv/">Watch TV →</a></footer>
+<dialog id="party" aria-labelledby="partyTitle">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<div class="label">LGTM &nbsp; / &nbsp; 3M</div>
+<h2 id="partyTitle">Watch together</h2>
+<div id="plan"><label>Start the video <select id="delay"><option value="60">in 1 minute</option><option value="120" selected>in 2 minutes</option><option value="300">in 5 minutes</option><option value="900">in 15 minutes</option><option value="1800">in 30 minutes</option></select></label>
+<p id="when"></p><p>Send this link to your friends, then join the countdown. Everyone taps Join on their own device. Late arrivals can catch up.</p></div>
+<input readonly id="url" aria-label="Link to share">
+<div class="actions"><button id="copy">Copy link</button><a id="enter" class="lime" target="_self">Join countdown →</a></div>
+<p id="copied" role="status"></p>
+</dialog>
+<dialog id="printer" aria-labelledby="printTitle">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<div class="label">ClaudiaVerse.TV</div><h2 id="printTitle">The review slip</h2>
+<canvas id="ticketArt" width="1440" height="840" role="img" aria-label="Souvenir ticket for the LGTM three million watch party"></canvas>
+<label for="guest">Your name on the ticket <small>· optional, stays here</small></label>
+<input id="guest" maxlength="24" autocomplete="off" placeholder="Guest">
+<label class="check"><input id="approve" type="checkbox"> Looks good to me</label>
+<div class="actions"><button id="save" class="lime">Save ticket ↓</button><button id="keep">Back to the party</button></div>
+<p id="printing" role="status"></p>
+</dialog>
+</body>
+</html>

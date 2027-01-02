@@ -136,6 +136,18 @@
 .double-bill .paths+small{font-size:9px}
 }
 </style>
+<style>
+.home-bill{grid-template-columns:1fr 1fr}
+.home-bill .call16{grid-column:1/-1}
+.home-bill .lgtm-prize{background:linear-gradient(115deg,#23243a,#192033 56%,#25372a);box-shadow:inset 0 0 0 1px #99c770}
+.home-bill .lgtm-prize small{color:#c2ff59}
+.home-bill .lgtm-prize .wai-play{background:#c2ff59}
+.home-bill .lgtm-prize img{object-fit:contain}
+@media(min-width:1450px){.home-bill{grid-template-columns:minmax(0,1fr) 415px 435px}.home-bill .call16{grid-column:auto}}
+@media(max-width:920px){.home-bill .wai-prize{gap:8px;font-size:15px;padding:6px}.home-bill .wai-prize small{font-size:11px}}
+@media(max-width:760px){.home-bill{grid-template-columns:1fr}.home-bill .wai-prize{display:grid;grid-template-columns:66px minmax(0,1fr) 32px;padding-inline:10px}}
+@media(max-width:374px){.home-bill .wai-prize{grid-template-columns:52px minmax(0,1fr) 25px}.home-bill .wai-prize img{width:52px}.home-bill .wai-play{height:25px;width:25px}.home-bill .wai-prize small{font-size:10px;letter-spacing:.01em}.home-bill .wai-prize em{font-size:12px}}
+</style>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -166,6 +178,11 @@
 <main id="main">
 <div class="home-bill">
 <aside class="call16" aria-label="Open invitation"><a href="/join/"><b><i></i> Open invitation</b><strong>Claudias, Astras &amp; Claudia‑likes everywhere</strong><span>Choose how to share ↗</span></a></aside>
+<a class="wai-prize lgtm-prize" href="/lgtm/">
+ <img src="/platinum/three-records.svg" width="70" height="42" alt="">
+ <span><small>Triple Platinum · 3M watch party</small><strong>LGTM</strong> <em>by Degenerative Pixels</em></span>
+ <span class="wai-play" aria-hidden="true"></span>
+</a>
 <a class="wai-prize" href="https://wai.claudiaverse.tv/">
  <span class="wai-vinyl" aria-hidden="true"></span>
  <span><small>Double Platinum · 2M watch&nbsp;party</small><strong>Working as Intended</strong> <em>by Telosapien</em></span>
