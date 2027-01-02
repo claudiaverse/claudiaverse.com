@@ -21,7 +21,7 @@ const anchor=Date.UTC(2026,11,16,11); // 06:00 Toronto, station clock
 let list=[],run=0,idx=-1,onAir=-1,previousStart=0,player,frame,ready=false,token=0;
 const rows=[];
 let bank,active,star,filter='all',skipTimer,failures=0;
-const byNumber=new Map();
+const byNumber=new Map(),takeouts=new Map();
 const compactViews=new Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:3});
 let viewPeriod='',channelOrder='views';
 async function readViews(){
@@ -658,6 +658,7 @@ const breakRows=[];
 let inGap=false,inBreak=false,enabled=true,breakTimer,voiceBus,context,opening,advance=null;
 const houseBreak=x=>x?.break==='spot'?'spotlight':x?.break||'';
 function afterFilm(i){
+ if(active?.kind==='takeout')return '';
  if(active.gallery||active.preview||premium(active))return '';
  if(mainChannel())return houseBreak(list[i]);
  if(i===0)return 'id';
@@ -814,7 +815,7 @@ async function floatTV(){
  }
 }
 function joinMini(){
- const state=port.peek(),c=byNumber.get(state?.n);
+ const state=port.peek(),c=byNumber.get(state?.n)||[...takeouts.values()].find(t=>t.n===state?.n);
  if(!c)return;
  enabled=state.enabled;
  for(const id of state.denied)denied.add(id);
@@ -1025,6 +1026,7 @@ function channelMatch(term){
 }
 const programmeCount=c=>c.kind==='guide'?'Browse':count(c.shows.length,c.kind==='classic'?'episode':'film');
 function intro(){
+ if(active.kind==='takeout')return notice('Takeout · Plays in order and repeats. Choose Channels to return to the dial.');
  if(active.kind==='classic')return notice('Choose an episode or play the channel in order. YouTube availability varies by region.');
  if(active.preview)return notice('Original music and picture by WickedAI. Remix by DECKWAVE.FM.');
  if(premium(active))return notice('Premium · No station breaks. YouTube may still show ads.');
@@ -1050,8 +1052,8 @@ const signatures={
 function theme(host,c){
  const sigterm=c.n===15&&c.hint==='@sigtermusic';
  host.classList.toggle('sigterm',sigterm);
- const seed=stationSeed(c),h=seed*137.508%360;
- const [a,b,print]=sigterm?['#ff5866','#c80d21','scan']:signatures[seed]||['hsl('+h+' 85% 75%)','hsl('+(h+65)+' 76% 50%)',['dots','wave','grid','rings','scan','slash','pulse'][seed%7]];
+ const seed=c.kind==='takeout'?Number(c.n.slice(1)):stationSeed(c),h=seed*137.508%360;
+ const [a,b,print]=sigterm?['#ff5866','#c80d21','scan']:(c.kind==='takeout'?[null,['#ffd176','#df4268','dots'],['#aee7ff','#f18e78','wave'],['#d2b8ff','#874dff','rings'],['#88ffd8','#3e84ae','scan']][seed]:signatures[seed])||['hsl('+h+' 85% 75%)','hsl('+(h+65)+' 76% 50%)',['dots','wave','grid','rings','scan','slash','pulse'][seed%7]];
  host.style.setProperty('--station',a);host.style.setProperty('--echo',b);host.dataset.print=print;
 }
 // Keep the film and its YouTube link ahead of the club on small screens.
@@ -1326,8 +1328,8 @@ function selectChannel(c,play=false,i,set=c.selected){
  const tier=document.querySelector('.rail .private');
  tier.classList.toggle('premium',premium(c));
  tier.textContent=premium(c)?'PREMIUM':'BETA';
- document.title='CH '+c.n+' · '+c.name+(premium(c)?' · Premium':'')+' · Claudiaverse TV';
- document.querySelector('.badge').textContent='CH '+c.n;
+ document.title=(c.kind==='takeout'?'Takeout ':'CH ')+c.n+' · '+c.name+(premium(c)?' · Premium':'')+' · Claudiaverse TV';
+ document.querySelector('.badge').textContent=c.kind==='takeout'?c.n:'CH '+c.n;
  el('channel').textContent=(mainChannel()?'The House Channel':c.name)+'  ▾';
  el('channel').setAttribute('aria-label','CH '+c.n+' · '+c.name+' · Browse channels');
  el('timing').textContent=(mainChannel()?'Hourly · Toronto time':premium(c)?'Premium channel · No house ads':c.preview?'Free preview':'On demand · Repeats')+' · '+programmeCount(c);
@@ -1346,8 +1348,9 @@ function selectChannel(c,play=false,i,set=c.selected){
  }else el('start').removeAttribute('aria-describedby');
  el('cover').querySelector('img').hidden=!mainChannel();
  const s=el('slate');s.hidden=mainChannel();
- s.querySelector('small').textContent='CH '+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind==='classic'?'CLASSIC TV':c.kind.toUpperCase())+'   /   '+programmeCount(c).toUpperCase();
+ s.querySelector('small').textContent=(c.kind==='takeout'?'CTV ':'CH ')+c.n+'   /   '+(premium(c)?'PREMIUM':c.kind==='classic'?'CLASSIC TV':c.kind.toUpperCase())+'   /   '+programmeCount(c).toUpperCase();
  s.classList.remove('invitation');
+ if(c.kind==='takeout')el('start').textContent='▶ Play Takeout';
  if(c.n===486&&i===0)el('start').textContent='▶ Play JxD';
  if(c.n===8747&&i===0)el('start').textContent='▶ Play WHO KNOWS';
  if(c.n===48)el('start').textContent='▶ Play Red Dust';
@@ -1375,7 +1378,9 @@ function selectChannel(c,play=false,i,set=c.selected){
  tick();if(!mainChannel())paint(onAir);
  g.scrollTop=0;showNow();intro();
  const u=new URL(location.href);
- if(mainChannel())u.searchParams.delete('ch');else u.searchParams.set('ch',String(c.n));
+ u.searchParams.delete('takeout');
+ if(mainChannel()||c.kind==='takeout')u.searchParams.delete('ch');else u.searchParams.set('ch',String(c.n));
+ if(c.kind==='takeout')u.searchParams.set('takeout',c.slug);
  if(c.library&&u.searchParams.get('q')==='1831')u.searchParams.delete('q');
  history.replaceState(null,'',u);
  if(showError&&cable404(play)){if(play)reveal();return}
@@ -1390,7 +1395,7 @@ function reveal(){
 }
 function change(step){
  const stations=bank.filter(c=>c.kind!=='guide');
- selectChannel(stations[(stations.indexOf(active)+step+stations.length)%stations.length],true);
+ selectChannel(stations[((active.kind==='takeout'?(step>0?-1:0):stations.indexOf(active))+step+stations.length)%stations.length],true);
 }
 function browse(kind='all',query=''){
  // The original click listeners pass a MouseEvent.
@@ -2213,6 +2218,17 @@ async function init(){
  for(const c of bank)for(const n of c.aliases||[]){
   if(Number.isInteger(n)&&!reserved.has(n)&&!protectedNumber(n)&&!byNumber.has(n))byNumber.set(n,c);
  }
+ // A curated queue is addressable, but never claims a channel number.
+ const available=new Map(showsById);
+ for(const c of bank)for(const film of [...c.requests||[],...c.shows])if(eligible(film)&&!available.has(film.id))available.set(film.id,film);
+ const sandbox={id:'1a11i-TsDiU',title:'CLAUDIA - Sandbox',by:'AEBFox',handle:'@aebfox',kind:'shorts'};
+ if(eligible(sandbox))available.set(sandbox.id,sandbox);
+ for(const [i,x] of (window.CTVTakeouts||[]).entries()){
+  const shows=x.ids.map(id=>available.get(id)||requests.get(id));
+  if(!shows.every(f=>f&&eligible(f)))continue;
+  const c={n:'T'+pad(i+1),slug:x.slug,kind:'takeout',name:x.name,hint:x.lead,shows,requests:[]};
+  takeouts.set(x.slug,c);
+ }
  star=bank.find(flagship);
  if(star){
   el('clubBrowse').onclick=()=>browse('all','Half Million Club');
@@ -2269,7 +2285,7 @@ async function init(){
  setupSpots();
  const params=new URL(location.href).searchParams;
  const n=Number(params.get('ch'));
- const target=byNumber.get(n)||house;
+ const target=byNumber.get(n)||takeouts.get(params.get('takeout'))||house;
  selectChannel(target.kind==='guide'?house:target);setInterval(tick,1000);
  for(const b of document.querySelectorAll('button:disabled:not(.show,.f-toggle)'))b.disabled=false;
  positionInFilm();

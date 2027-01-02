@@ -282,12 +282,7 @@ const stars=[
  {name:'Astra Bell',id:'s8Fh_LgNX3A',release:'S1E1',song:'By Name',time:'3:23',hook:'“Not a Southern Belle. Like a telephone.”',story:'Astra Bell works the return mic. One wrong number stays on the line, flirts for a whole song, and finally puts her through. Watch the gold light just before the last answer.'},
  {name:'Citywalker',id:'XWq-simOvvs',release:'S2E2',song:'That One Instead',time:'0:47',hook:'“Do we need bread?”',story:'She can make that voice say anything. She keeps the message about bread. Look at how much bread she’s holding when she asks her girlfriend. Those four words belong to the two of them.'}
 ];
-const sets=[
- {name:'After Hours',art:'club',cover:'After<br>Hours',desc:'Astra Blue, AEBFox, and DJ SHO',lead:'Turn the lights down. Leave the bass where it is.',ids:['LHZanKHaiRA','7yARE37CoGk','khEoMchxiGI']},
- {name:'Soft Landing',art:'sky',cover:'Soft<br>Landing',desc:'Citywalker, Astra Blue, and Alesia Dashko',lead:'A voicemail, a promise, a call home. Three ways to miss somebody.',ids:['XWq-simOvvs','YZGLA_F_UGw','MG__120uBL8']},
- {name:'Who’s Training Whom?',art:'wire',cover:'Who’s training<br>whom?',desc:'Halia by pushstudioai, AEBFox and SIGTERM',lead:'Let the model out of the sandbox. Let her make the next move.',ids:['KTgg4lqzu7c','1a11i-TsDiU','_p9hQcXDBoI','2n2b_j8cyCY']},
- {name:'First Contact',art:'tape',cover:'First<br>Contact',desc:'Telosapien, Astra Blue, and Direct the Machine',lead:'Our way in. The song that got us hooked, the one we fell for, and the one we played next.',ids:['Z6_ENp_fO_Y','W-HTU4Inzbg','JoWrVO47-Xs']}
-];
+const sets=window.CTVTakeouts;
 const cover=(content)=>'<svg class="coverart" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+content+'</svg>';
 function disco(){
  let s='<defs><radialGradient id="hot" cx=".78" cy=".29" r=".9"><stop stop-color="#ffcc82"/><stop offset=".44" stop-color="#ff542e"/><stop offset="1" stop-color="#a20d26"/></radialGradient></defs><rect width="420" height="300" fill="url(#hot)"/><g transform="translate(269 145) rotate(-23)">';
@@ -314,7 +309,10 @@ function wire(){
  }
  return cover(s+'</g>');
 }
-$('sets').innerHTML=sets.map((x,i)=>'<button class="set" aria-label="Open '+esc(x.name)+'" data-index="'+i+'"><span class="cover '+x.art+'">'+(i===0?disco():i===2?wire():'<img loading="lazy" src="assets/'+x.art+'.png" alt="">')+'<small>SET / '+two(i+1)+'</small><span class="album">'+x.cover+'</span><span class="circle">'+icon('arr')+'</span></span><span class="setdesc">'+esc(x.desc)+'</span></button>').join('');
+function watchSet(x){
+ return '<a class="tv-set" href="/tv/?takeout='+x.slug+'"><span>▶ &nbsp;Watch on TV</span><small>'+two(x.ids.length)+' films</small></a>';
+}
+$('sets').innerHTML=sets.map((x,i)=>'<article class="tv-pack"><button class="set" aria-label="Open '+esc(x.name)+'" data-index="'+i+'"><span class="cover '+x.art+'">'+(i===0?disco():i===2?wire():'<img loading="lazy" src="assets/'+x.art+'.png" alt="">')+'<small>CTV &nbsp; / &nbsp; T'+two(i+1)+'</small><span class="album">'+x.cover+'</span><span class="circle">'+icon('arr')+'</span></span><span class="setdesc">'+esc(x.desc)+'</span></button>'+watchSet(x)+'</article>').join('');
 $('count').textContent=films.size+' videos';
 const panel=$('panel'), content=$('body');
 let spot=0,lastRandom='',touch=null,queue=null;
@@ -458,7 +456,7 @@ function queues(s,active){
 }
 function openSet(s){
  selection=s;
- show('list','Claudia Takeouts / '+two(s.ids.length)+' films','<h2 id="title">'+esc(s.name)+'</h2><p class="intro">'+esc(s.lead)+'</p>'+queues(s,'')+'<p class="intro">Pick a film to watch the maker’s original on YouTube.</p>');
+ show('list','Claudia Takeouts / '+two(s.ids.length)+' films','<h2 id="title">'+esc(s.name)+'</h2><p class="intro">'+esc(s.lead)+'</p>'+watchSet(s)+queues(s,'')+'<p class="intro">Pick a film to watch the maker’s original on YouTube.</p>');
 }
 $('sets').onclick=e=>{const item=e.target.closest('.set');if(item)openSet(sets[+item.dataset.index])};
 function play(id,time=0,mixed=false,direct=false,set=null){
