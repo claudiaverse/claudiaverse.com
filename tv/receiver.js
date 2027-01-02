@@ -998,7 +998,7 @@ function openGuide(d){
  }else{d.classList.remove('inline');d.showModal()}
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('button')&&!e.target.closest('#browse,#channel,#tabs,#close,#reelClose,#spotMenu,#autoSpots,#now,.f-tools,.f-info'))armSound();
+ if(e.target.closest('button')&&!e.target.closest('#browse,#guideDirect,#channel,#tabs,#close,#reelClose,#spotMenu,#autoSpots,#now,.f-tools,.f-info'))armSound();
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('dialog.inline[open]')?.close()});
 
@@ -2231,6 +2231,8 @@ async function init(){
  }
  buildDial();
  el('browse').onclick=el('channel').onclick=browse;
+ el('guideDirect').onclick=()=>browse('guide');
+ el('guideDirect').disabled=false;
  el('search').oninput=draw;
  el('close').onclick=()=>el('directory').close();
  for(const b of el('tabs').children)b.onclick=()=>{
