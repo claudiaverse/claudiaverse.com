@@ -127,6 +127,39 @@ function ident(n){
   '<rect width="448" height="184" fill="url(#fiveSky)"/>'+stars+'<g fill="#0b1233">'+items[kind<0?4:kind]+'</g></svg>';
 }
 
+// One guide-only player. Reuse it when the list redraws for a search or sort.
+let tune,control,failed=false;
+function busy(){return idx>=0||!!frame||!!player||!!mini||!!port||inBreak}
+function reflect(){
+ if(!control)return;
+ const on=!!tune&&!tune.paused;
+ control.disabled=!!busy();
+ control.setAttribute('aria-pressed',String(on));
+ control.title=control.disabled?'Stop the film to play guide music':failed?'Music unavailable. Try again':(on?'Stop':'Play')+' Settle the Deltas · Astra · ClaudiaVerse instrumental';
+ control.setAttribute('aria-label',control.title);
+ control.textContent=failed?'Retry':on?'♫ On':'♫ Music';
+}
+function hush(){
+ tune?.pause();
+ reflect();
+}
+function music(){
+ if(busy()||document.hidden||!el('directory').open||filter!=='guide')return;
+ if(tune&&!tune.paused){hush();return}
+ failed=false;
+ if(!tune){
+  tune=new Audio('settle-instrumental.mp3?v=f766e9234d04');
+  tune.loop=true;
+  tune.addEventListener('play',reflect);
+  tune.addEventListener('pause',reflect);
+  tune.addEventListener('error',()=>{failed=true;reflect()});
+ }else if(tune.error)tune.load();
+ tune.play().catch(e=>{if(e.name!=='AbortError')failed=true;reflect()});
+ reflect();
+}
+listings.hush=hush;
+window.addEventListener('pagehide',hush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 let order='number',still=false;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function listings(container,term){
@@ -145,7 +178,8 @@ function listings(container,term){
  sort.title='Change listing order';sort.hidden=!viewPeriod;
  sort.onclick=()=>{order=order==='number'?'views':'number';draw();d.querySelector('.f-sort').focus()};
  sort.className='f-sort';
- top.append(pause,sort,all);
+ control=node('button','','f-music');control.onclick=music;reflect();
+ top.append(pause,sort,control,all);
  d.querySelector('.dirTop').append(top);
  bar.append(node('span','CH'),node('span','Station / First up'),node('span','Then'));
  roll.setAttribute('role','group');roll.setAttribute('aria-label','Programme listings. Select for details or use the play button to tune.');
@@ -190,7 +224,7 @@ function listings(container,term){
  }
  function tune(item){
   const {c,i,x,house}=item;
-  d.close();
+  hush();d.close();
   if(house||denied.has(x.id)||x.id===friendsFilm)selectChannel(c);
   else if(c.n===404)selectChannel(c,true);
   else selectChannel(c,true,i);
@@ -209,6 +243,21 @@ function listings(container,term){
   const picture=node('div','','f-art'),words=node('div','','f-copy');
   // Only locally drawn, constant geometry enters the SVG. All programme text uses textContent.
   picture.innerHTML=ident(c.n);
+  const badge=node('div','','f-badge');
+  badge.setAttribute('aria-hidden','true');
+  const glyphs={
+   63:'<path d="M25 65h50l-7-11V39a18 18 0 0 0-36 0v15zM43 73a7 7 0 0 0 14 0" fill="#ffde79"/><path d="M15 47q0-19 12-28m58 28q0-19-12-28" fill="none" stroke="#81e7ed" stroke-width="5"/>',
+   101:'<path fill="#ffd971" d="M48 6Q52 45 89 49Q52 53 48 93Q44 53 7 49Q44 45 48 6"/><circle cx="74" cy="24" r="8" fill="#90eaf1"/>',
+   178:'<path d="M12 58h17l10-33 13 54 12-42 7 21h16" stroke="#ff9680" stroke-linejoin="round" fill="none" stroke-width="8"/>',
+   386:'<rect x="16" y="21" width="68" height="51" rx="6" fill="none" stroke="#7ae6bb" stroke-width="6"/><path d="M29 36l10 10-10 10m17 0h20M32 81h36" fill="none" stroke="#ffe399" stroke-width="6"/>',
+   486:'<path d="M16 23h21l19 27-19 27H16l20-27zm31 0h20l20 27-20 27H47l20-27z" fill="#ff9862"/>',
+   48:'<circle cx="50" cy="50" r="32" fill="#ff7857"/><path d="M24 34h52M19 43h62M19 52h62M23 61h54M30 70h40" stroke="#a42743" stroke-width="3"/><ellipse cx="50" cy="50" rx="48" ry="12" transform="rotate(-29 50 50)" stroke="#fff1b2" stroke-width="5" fill="none"/><path d="M76 12v21m-10-10h20" stroke="white" stroke-width="5"/>',
+   633:'<path d="M13 24l19-7 11 23-11 7q6 15 22 21l7-11 23 11-7 19Q27 86 13 24" fill="#ffdd5f"/><path d="M54 14a32 32 0 0 1 32 32M54 27a19 19 0 0 1 19 19" stroke="#7af7ef" stroke-width="7" fill="none"/>'
+  };
+  if(glyphs[c.n])badge.innerHTML='<svg viewBox="0 0 100 100">'+glyphs[c.n]+'</svg>';
+  else badge.textContent=c.name.split(/[^a-zA-Z0-9]+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('').toUpperCase()||c.n;
+  const lock=node('div','','f-lock');
+  lock.append(badge);picture.append(lock);
   const tag=node('div','','f-tag');
   tag.append(node('b','CH '+c.n),node('span',house?'House schedule':c.preview?'Free preview':c.kind==='classic'?'Classic TV':premium(c)?'Premium':oneMaker(c)?'Creator':'Mix'));
   picture.append(tag);
@@ -311,7 +360,7 @@ function listings(container,term){
  d.addEventListener('keydown',keys);
  if(still||reduce.matches||term||items.length<2)setPlayback(false);else start();
  const timer=setInterval(()=>{
-  clockNow();
+  clockNow();if(busy())hush();else reflect();
   const item=rowsByChannel.get(63);
   if(!item)return;
   const next=details(item.c);
@@ -325,7 +374,7 @@ function listings(container,term){
   container.removeEventListener('focusin',onFocus);d.removeEventListener('keydown',keys);
   search.removeEventListener('pointerdown',onSearch);
   search.removeEventListener('focus',onSearch);
-  top.remove();d.classList.remove('five');title.removeAttribute('aria-label');
+  control=null;top.remove();d.classList.remove('five');title.removeAttribute('aria-label');
   search.placeholder='Find a channel, creator or film';
  };
 }

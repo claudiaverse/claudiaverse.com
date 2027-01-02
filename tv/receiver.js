@@ -459,6 +459,7 @@ function paintIdle(){
 const likeMeter=document.createElement('canvas');
 likeMeter.width=192;likeMeter.height=16;likeMeter.setAttribute('aria-hidden','true');
 function clear(keepGuide=false,nextFilmId=''){
+ window.cableFive?.hush?.();
  filmReading.before(nextFilmId);
  if(!nextFilmId||el('astra-now').dataset.awCurrent!==nextFilmId)window.AstraWindow?.show(el('astra-now'), '', '');
  bellMargin.select();
@@ -1506,8 +1507,9 @@ let endListings;
 function closeListings(){
  if(endListings){endListings();endListings=null}
 }
-el('directory').addEventListener('close',()=>{if(!el('directory').open)closeListings()});
+el('directory').addEventListener('close',()=>{if(!el('directory').open){window.cableFive?.hush?.();closeListings()}});
 function draw(){
+ if(filter!=='guide')window.cableFive?.hush?.();
  closeListings();
  const term=normalize(el('search').value);
  const container=el('cards');container.replaceChildren();container.scrollTop=0;

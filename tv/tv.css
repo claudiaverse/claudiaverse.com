@@ -1086,3 +1086,15 @@ body.sigterm #presets button:hover{background:#351016;border-color:var(--station
 .five .f-info:focus-visible{outline:3px solid #f5f6ff;outline-offset:-4px}
 .five #cards:has(.f-pick[hidden]) .f-lineup{grid-column:1/-1}
 .five #results{display:block;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+
+.f-lock{position:absolute;inset:0 0 0;display:flex;align-items:center;justify-content:center;gap:12px;padding:5px 16px 32px;background:linear-gradient(90deg,#050f36c4,#09143c69);z-index:2;color:white;text-shadow:0 2px 4px #071531}
+.f-lock b{font:900 clamp(16px,2cqw,28px)/1.04 DM,sans-serif;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
+.f-badge{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;background:#07194a;border:2px solid #ffe493;color:#ffdf72;font:italic 900 23px/1 Bar,sans-serif;box-shadow:0 2px 8px #07142f90}
+.f-badge svg{width:90%;height:90%}
+@media(max-width:960px),(max-height:650px){.f-lock b{display:none}.f-lock{padding:0 0 23px}.f-badge{width:48px;height:48px;font-size:20px}}
+
+.f-tools .f-music[aria-pressed=true]{background:#b3eee0;color:#092047;border-color:#defcf6}
+@container five (max-width:380px){
+ .five .f-tools{gap:3px}
+ .five .f-tools button{font-size:12px;min-width:0;padding-inline:4px}
+}
