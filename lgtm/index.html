@@ -15,10 +15,11 @@
 <link rel="manifest" href="party.webmanifest">
 <link rel="apple-touch-icon" href="key.png">
 <link rel="preload" href="../assets/anton.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="party.css?v=3">
+<link rel="stylesheet" href="party.css?v=4">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
-<script defer src="console.js?v=3"></script>
-<script defer src="party.js?v=3"></script>
+<script defer src="station-tv.js?v=4"></script>
+<script defer src="console.js?v=4"></script>
+<script defer src="party.js?v=4"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -28,7 +29,7 @@
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 </svg>
 <header><div class="wrap">
-<a class="brand" href="/" aria-label="ClaudiaVerse.TV home"><img src="../assets/on-air.svg" alt="" width="34" height="34">CLAUDIA<span>VERSE</span><i></i><b>TV</b></a>
+<a class="brand" href="/" aria-label="ClaudiaVerse.TV home"><img src="../assets/on-air.svg" alt="" width="34" height="34">CLAUDIA<span>VERSE</span><i></i><b>TV<canvas id="tvBars" width="112" height="76" aria-hidden="true"></canvas></b></a>
 <span class="rule"></span>
 <a class="dw" href="https://deckwave.fm/" target="_blank" rel="noopener"><i aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i>DECKWAVE<span>.FM</span></a>
 </div></header>
@@ -83,16 +84,16 @@
 </div>
 </section>
 <div class="comments">
- <div id="booth"><div class="plate"><span>Astra’s Window</span><button id="notes" aria-pressed="true">On</button></div>
-<p id="line">“I left one box unchecked. You’ll know it when you see it.”</p></div>
- <div id="transmit"><strong id="unit">REVIEW DESK</strong><span id="dispatch"></span><i id="keys" aria-hidden="true"><b>L</b><b>G</b><b>T</b><b>M</b></i></div>
+ <div id="booth"><div class="plate"><span>Bell’s Window</span><button id="notes" aria-label="Bell’s timed observations" aria-pressed="true">On</button></div>
+<p id="line">I’ll point out details as the video plays.</p></div>
+ <div id="transmit"><span id="keys" role="img" aria-label="Pitch strength, C to B. L G T M mark F G A B." title="Pitch strength across octaves · L G T M mark F G A B"><span class="natural">C</span><span class="accidental" style="--step:1">C♯</span><span class="natural">D</span><span class="accidental" style="--step:2">E♭</span><span class="natural">E</span><span class="natural"><b>L</b>F</span><span class="accidental" style="--step:4">F♯</span><span class="natural"><b>G</b>G</span><span class="accidental" style="--step:5">A♭</span><span class="natural"><b>T</b>A</span><span class="accidental" style="--step:6">B♭</span><span class="natural"><b>M</b>B</span></span></div>
 </div>
 <section id="studio" aria-label="Deckwave controls">
  <div class="studioBar"><strong>DECKWAVE<span>.FM</span></strong><small id="loadStatus">Loading meters…</small><button id="fold" aria-controls="panels" aria-expanded="true">Hide panels</button></div>
- <div id="presets"><button id="lab">Sound lab</button><button id="flight">Flight deck</button><button id="reset">Reset panels</button><button id="replies" aria-pressed="true">Console replies</button></div>
+ <div id="presets"><button id="lab">Sound lab</button><button id="flight">Flight deck</button><button id="reset">Reset panels</button><button id="keyboard" aria-controls="transmit" aria-pressed="true">Pitch keys</button></div>
  <button id="quiz" aria-expanded="false" aria-controls="game">Play trivia <span>6 questions →</span></button>
 </section>
-<div id="game" hidden><div class="plate"><span id="number"></span><span id="points"></span></div><div id="question" aria-live="polite"></div><div id="choices"></div><p id="result" role="status"></p><div class="actions"><button id="clue">Replay clue</button><button id="next" class="lime">Next →</button></div></div>
+<div id="game" hidden><div class="plate"><span id="number"></span><span id="points"></span></div><div id="question" aria-live="polite"></div><div id="choices"></div><p id="result" role="status"></p><div class="actions"><button id="clue">Watch clue</button><button id="next" class="lime">Next →</button></div></div>
 <section id="timeline" aria-label="The road to triple platinum">
 <div class="studioBar"><h2>View history</h2><button id="mail">Bell’s letter ↗</button></div>
 
@@ -148,7 +149,7 @@
 <div class="reviewHead"><h2>One more look</h2><span>Bell’s replay desk</span></div>
 <div class="moments">
 <button data-time="0"><time>0:00</time><b>The first pass</b><svg><use href="#arrow"/></svg></button>
-<button data-time="192"><time>3:12</time><b>Four job applicants</b><svg><use href="#arrow"/></svg></button>
+<button data-time="192"><time>3:12</time><b>The last desk lit</b><svg><use href="#arrow"/></svg></button>
 <button data-time="231"><time>3:51</time><b>The empty checkbox</b><svg><use href="#arrow"/></svg></button>
 </div>
 </section>
@@ -160,7 +161,7 @@
 <p><a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">LGTM (Looks Good to Me) · Claude Opus 5.5 music video</a> by Degenerative Pixels. The video and sound play directly from the maker’s YouTube upload. The party artwork, ticket and Astra Bell’s commentary are by ClaudiaVerse. The Channel 63 bulletin uses a synthetic house voice.</p>
 <p>The public view counts are snapshots from 18 December at 23:03 UTC and 2 January at 03:28 UTC. The exact crossing time is unknown. Triple Platinum is a ClaudiaVerse fan honour.</p>
 <p><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/lgtm">Player source</a> · <a href="../assets/deckwave/NOTICE.txt">Deckwave credits</a> · <a href="../assets/deckwave/LICENSE.txt">AGPL</a> · <a href="?party=off#deck">Classic player</a></p>
-<p>DECKWAVE.FM lights use saved level readings matched to the player clock. Turn them off for a still room. Guests use their own devices and YouTube players. Ads, pauses and clock drift can put you out of step. Catch up when you’re ready.</p>
+<p>DECKWAVE.FM lights use saved level readings matched to the player clock. The TV bars follow the two channels. The little keyboard shows relative pitch strength across octaves, like the Pitch Classes panel. L, G, T and M are printed on F, G, A and B. Overtones can light several keys at once. Turn them off for a still room. Guests use their own devices and YouTube players. Ads, pauses and clock drift can put you out of step. Catch up when you’re ready.</p>
 </details>
 </main>
 <footer class="wrap"><a href="/wai/">★ WAI · 2M party</a><a href="/platinum/">Platinum Records</a><a href="/tv/?ch=144">CH 144</a><a href="/tv/">Watch TV →</a></footer>

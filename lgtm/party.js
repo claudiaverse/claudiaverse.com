@@ -9,6 +9,7 @@ const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const fmt=ms=>new Date(ms).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
 const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let buffering=false;
 let player,frame,ready=false,playing=false,mounted=false,ended=false,wanted=false,warning;
 let length=305,pos=clamp(Math.floor(Number(args.get('t'))||0),304),levels,lights=!reduced.matches,notes=true;
 let spin=true,intermission=0,plays=0,startedThisRound=false,manual=false;
@@ -35,21 +36,87 @@ function clearLights(){
  lastFrame=-1;
  document.querySelectorAll('.dw u').forEach(el=>el.style.removeProperty('transform'));
 }
+// Observations follow the original upload's clock, including seeks.
 const comments=[
- [0,'“I left one box unchecked. You’ll know it when you see it.”'],
- [30,'“I’d like to meet the person who still has time to read the code.”'],
- [90,'“Every indicator is green. How’s the person watching them?”'],
- [150,'“Watch what happens when the letters get their own desks.”'],
- [192,'“Four little green job applicants. I’d hire the T.”'],
- [205,'“I keep looking past the good news on the dashboard.”'],
- [231,'“One square still open. My favourite character in the entire report.”'],
- [251,'“Somebody’s going to have to sign that.”'],
- [292,'“I’ve read the whole thing. This may delay approval.”']
+ [0,'There’s a name above that first message. Remember Brad.'],
+ [5,'I get nervous when someone says “quick” on a Friday.'],
+ [11,'The message has outgrown its little chat window.'],
+ [17,'Look how small the chat looks from inside the code.'],
+ [22,'Top left. How many files did they actually open?'],
+ [26,'They’re assembling our new colleague in midair.'],
+ [31,'I liked him better before he came with a monthly rate.'],
+ [35,'There’s a whole auditorium watching one tiny stick figure.'],
+ [40,'That little figure gets the entire stage to himself.'],
+ [44,'Even the hands at the meeting have to spell it out.'],
+ [47,'Count how many things get to be the top priority.'],
+ [51,'Keep an eye on Greg, bottom row, under Ruth.'],
+ [55,'That whole year has to fit to the left of the red line.'],
+ [59,'A little gold key. Remember who gets to keep it.'],
+ [63,'That beige monitor has been waiting since 2009.'],
+ [67,'Count the exclamation marks. That ought to do it.'],
+ [72,'Read the small print beside all those green ticks.'],
+ [76,'That rising graph just stood on its end.'],
+ [79,'I can see the wires going in. I’d like a look inside.'],
+ [84,'Four separate stamps. Somebody had to approve each letter.'],
+ [89,'Top right. We’re at forty thousand lines. Save that number.'],
+ [92,'The stamp gets there before the stopwatch finishes.'],
+ [96,'Even the letters are starting to pass for numbers.'],
+ [100,'I was wondering where they’d put the shipping department.'],
+ [104,'Five on Friday. Even the clock wants to go home.'],
+ [108,'Count the people at that table. We’ll be back.'],
+ [112,'Bottom row, centre desk. Watch that little green light.'],
+ [118,'The bot gets a speech bubble. Everybody else gets red ink.'],
+ [123,'The corrections are multiplying faster than the apology.'],
+ [128,'Someone’s correcting the library card in red ink.'],
+ [133,'Tuesday. That’s quite a young library.'],
+ [136,'Greg! I remember when you were a box on the org chart.'],
+ [139,'Watch where the last of Greg’s salary goes.'],
+ [143,'G., 2014. He even signed the warning.'],
+ [146,'Two identical charges on one very small receipt.'],
+ [149,'I’m watching the bug underneath that green stamp.'],
+ [153,'The ticket on the left is giving the help desk orders.'],
+ [158,'Same box. That crack is new.'],
+ [162,'Watch the number in the upper right again.'],
+ [166,'We’ve added fifty thousand lines. Same stopwatch.'],
+ [171,'All those green checks are coming apart.'],
+ [176,'The same four letters are going back out to sea.'],
+ [181,'Another Friday. Another little trip to the cloud.'],
+ [185,'Third chair from the left. That’s a very short executive.'],
+ [189,'There’s our green light. Bottom row, right in the middle.'],
+ [194,'Same apology. This time the floor’s on fire.'],
+ [198,'His little feet are getting awfully close to those flames.'],
+ [202,'Two clocks. I wish either one of them said morning.'],
+ [206,'There’s that gold key from the first minute.'],
+ [209,'Watch the red rows turn green, one service at a time.'],
+ [214,'The price tag on the right is the part that gets me.'],
+ [218,'I’d like you to compare his first answer with his second.'],
+ [223,'He’s changed the greeting.'],
+ [227,'Look where the blue arrow lands at the blameless review.'],
+ [230,'Watch the empty square. How long does it stay empty?'],
+ [233,'A remedy already. Still no cause.'],
+ [237,'That’s a lot of zeroes on one person’s cheque.'],
+ [240,'Every red stamp is somebody who tried to tell Brad.'],
+ [244,'There’s Greg’s handwriting again.'],
+ [247,'That red pen finally got around to circling back.'],
+ [251,'Look inside the little monitor. Then look inside that one.'],
+ [255,'The counter hit a million. Follow the paper people.'],
+ [259,'Same three seconds. I’m starting to suspect the stopwatch.'],
+ [263,'The letters and the numbers are almost interchangeable now.'],
+ [267,'That ship’s made three trips. Same four containers.'],
+ [272,'Back to the boardroom. Count the people this time.'],
+ [276,'Look how much empty chair there is above all those heads.'],
+ [279,'Find the green light one last time.'],
+ [283,'Oh. That’s who gets the desk.'],
+ [286,'The credits have to pass review too.'],
+ [292,'Back to Brad’s chat. That’s how we came in.'],
+ [296,'I’ve heard the start of this message before.'],
+ [301,'I hope Greg has his phone on silent.']
 ];
+
 function render(){
  $('now').textContent=time(pos);$('seek').value=pos;$('seek').setAttribute('aria-valuetext',time(pos));
  wave();
- const line=!notes?'Commentary off.':ended?'“I have one request. Run it back.”':comments.filter(([s])=>s<=pos).at(-1)[1];
+ const line=!notes?'Commentary off.':ended?'“I have one request. Run it back.”':!mounted&&!pos?'I’ll point out details as the video plays.':comments.findLast(([s])=>s<=pos)[1];
  if($('line').textContent!==line)$('line').textContent=line;
  updateRoom();
  const n=Math.floor(pos*25);
@@ -73,12 +140,13 @@ $('big').onclick=()=>{
 };
 function status(message){$('notice').textContent=message}
 function setPlaying(active){
+ buffering=false;
  if(active){startedThisRound=true;cancelBreak()}
  playing=active;
  const btn=$('toggle');
  btn.title=active?'Pause':'Play';btn.setAttribute('aria-label',btn.title);
  btn.innerHTML=active?'Ⅱ':'<svg><use href="#playIcon"/></svg>';
- if(!active)clearLights();
+ if(!active){clearLights();window.lgtmRack?.(pos,false)}
 }
 function failure(){
  cancelBreak();
@@ -113,7 +181,7 @@ function mount(start,play){
      armed=false;ended=false;$('curtain').hidden=true;setPlaying(true);status('');tick();
     }
     if(e.data===2&&!ended){setPlaying(false);tick()}
-    if(e.data===3)clearLights();
+    if(e.data===3){buffering=true;clearLights();window.lgtmRack?.(pos,false)}
    }
   }});
  };
@@ -126,7 +194,7 @@ function tick(){
  if(Number.isFinite(s))pos=clamp(s,length);
  render();
 }
-setInterval(()=>{if(playing&&!document.hidden)tick()},40);
+setInterval(()=>{if(playing&&!buffering&&!document.hidden)tick()},40);
 function play(at){
  cancelBreak();manual=false;
  armed=false;ended=false;$('curtain').hidden=true;wanted=true;
@@ -205,13 +273,14 @@ if(Number.isSafeInteger(shared)&&shared>0&&shared<Date.now()+86400000){
 }
 // The review desk
 const questions=[
- ['In a code review, what does LGTM stand for?', ['Let’s Get This Merged','Looks Good to Me','Let’s Give Them Money'],1,'Looks Good to Me. The other two sound like management.'],
- ['Which model gets a billing in the video title?', ['Claude Opus 5.5','Claude Sonnet 4.5','Claude Haiku 3.5'],0,'Claude Opus 5.5. Check the original video title.'],
- ['Who gets to tell the story?', ['The CEO','A delighted customer','A developer'],2,'A developer watching the price of all those quick approvals add up.',0],
- ['At 3:12, what gets a little green box of its own?', ['Each team lead','Each letter of LGTM','Each security breach'],1,'Four letters, four different angles. Bell would hire the T.',189],
- ['What caught Bell’s eye on the report at 3:51?', ['An empty checkbox','A coffee ring','An upside-down signature'],0,'One square still open. Somebody left a decision for you.',228],
- ['Which plays earned this third record?', ['Every cover together','The Topic track and video','The original video alone'],2,'Degenerative Pixels crossed three million on the original music video alone.']
+ ['In a code review, what does LGTM usually mean?', ['Let’s Get This Merged','Looks Good to Me','Let Greg Test Mine'],1,'Looks Good to Me. Greg has quite enough on his plate.',19],
+ ['A customer clicks Pay once. Which receipt would you flag?', ['Two charges for the same order','One charge plus a subtotal','One charge with a receipt number'],0,'Two charges for one order. That little duplicate line is the whole joke.',143],
+ ['What do programmers call an error in their code?', ['A fork','A branch','A bug'],2,'A bug. This one even gets a scientific illustration.',148],
+ ['A dashboard is green, but customers can’t sign in. What would you check first?', ['The shade of green','A customer sign-in','The stock price'],1,'Try signing in. A dashboard can only report what it measures.',209],
+ ['What’s the best way to know a backup works?', ['Restore a test copy','Check the file name','Ask the bot twice'],0,'Restore a test copy. Asking twice can get you the same wrong answer twice.',218],
+ ['How many single-upload views earn three ClaudiaVerse platinum records?', ['Three thousand','Three hundred thousand','Three million'],2,'One house record per million views on the same original upload.']
 ];
+
 let index=0,score=0,answered=false;
 function question(){
  const done=index===questions.length;
@@ -298,7 +367,7 @@ const num=n=>Math.round(n).toLocaleString('en-US');
 const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
 const timed=s=>Date.parse(s.length===10?s+'T12:00:00Z':s);
 const dayMs=86400000;
-let rows=[],inspected=null,progress=-1,respond=true;
+let rows=[],inspected=null,progress=-1;
 const opening=Date.parse('2026-10-06T00:38:43Z');
 const graph=$('graph'),pen=graph.getContext('2d');
 function plot(x){
@@ -430,44 +499,16 @@ $('spin').onclick=()=>{
  historyFrame();
 };
 $('mail').onclick=()=>$('letter').showModal();
-const cues=[
- [0,'Intake','312 files. Who brought the second chair?'],
- [20,'Manager','We’ve taken ten minutes off every review.'],
- [36,'Developer','That was the entire review.'],
- [57,'Intake','Another green light. Nobody’s gone home.'],
- [76,'Payroll','The dashboard got a bonus.'],
- [98,'Security','Who signed for the door?'],
- [121,'Developer','The same person who signed for the wall.'],
- [145,'Intake','I’ve got four applicants for one job.'],
- [170,'Review','Please take a number. Letters also accepted.'],
- [192,'Personnel','L. G. T. M. You’re all hired.'],
- [210,'Review','Have we checked everything?'],
- [231,'Human','Leave that one for me.'],
- [255,'Console','Waiting for an actual answer.'],
- [277,'Human','I’m reading it.'],
- [299,'Console','Take your time.']
-];
-let lastCue=-1;
 function updateRoom(){
  if(classic)return;
  historyFrame();
- if(lights||!playing||lastCue===-1)window.lgtmRack?.(pos);
- if(!respond)return;
- const k=cues.findLastIndex(c=>pos>=c[0]);
- if(lastCue!==k){
-  lastCue=k;$('unit').textContent=cues[k][1];$('dispatch').textContent=cues[k][2];
- }
- const mask=playing&&lights&&levels?(levels.charCodeAt(2*Math.floor(pos*25)+1)||0):0;
- const level=Math.max(mask>>4,mask&15);
- Array.from($('keys').children).forEach((key,i)=>{
-  const lit=pos>=231&&i===3?$('approve').checked:level>2*i+2;
-  if(lit!==key.classList.contains('hot'))key.classList.toggle('hot',lit);
- });
+ window.lgtmRack?.(pos,playing&&lights&&!buffering);
 }
-$('replies').onclick=()=>{
- respond=!respond;pressed($('replies'),respond);$('transmit').hidden=!respond;updateRoom()
+$('keyboard').onclick=()=>{
+ const visible=$('transmit').hidden;
+ $('transmit').hidden=!visible;
+ pressed($('keyboard'),visible);
 };
-$('approve').addEventListener('change',updateRoom);
 function cancelBreak(){
  clearInterval(intermission);intermission=0;$('cancelReplay').hidden=true;
  $('endMessage').textContent='You made it through review.';

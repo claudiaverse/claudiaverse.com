@@ -194,7 +194,33 @@ const choices=[
  {levels:'Channels',drops:'Bass change',timeline:'Band timeline'},
  {chroma:'Pitch classes',stereo:'Stereo history',peaks:'Track peaks'}
 ];
-let last=-1,at=0;
+// Match the Deckwave pitch-class panel. Sum each class across octaves.
+// LGTM are ink on four naturals, not a note sequence.
+const piano=Array.from($('keys').children);
+const bins=Array.from({length:230},(_,k)=>{
+ const f=(k+3)*44100/2048;
+ return (Math.round(69+12*Math.log2(f/440))%12+12)%12;
+});
+const tv=$('tvBars');
+let shown=-1;
+function signs(t,active){
+ const i=bank&&active?Math.min(historyRows.length-1,Math.floor(t*25)):-1;
+ if(i===shown)return;
+ shown=i;
+
+ if(i<0){
+  drawStationTV(tv,null);
+  piano.forEach(k=>k.style.removeProperty('--strength'));
+  return;
+ }
+ const {freq,vu}=bank.frame((i+.001)/25);
+ const weights=new Float32Array(12);
+ for(let k=0;k<bins.length;k++)weights[bins[k]]+=freq[k+3]/255;
+ const peak=Math.max(2,...weights);
+ piano.forEach((k,j)=>k.style.setProperty('--strength',(weights[j]/peak)**4));
+ drawStationTV(tv,vu,historyRows[i].slice(6));
+}
+let last=-1,at=0,live=false;
 const displays=choices.map((list,i)=>{
  const label=document.createElement('label'),sel=document.createElement('select'),canvas=document.createElement('canvas');
  sel.setAttribute('aria-label','Instrument '+(i+1));canvas.setAttribute('aria-hidden','true');
@@ -202,8 +228,10 @@ const displays=choices.map((list,i)=>{
  sel.onchange=()=>{last=-1;paint(at)};
  label.append(sel,canvas);$('panels').append(label);return {sel,canvas};
 });
-function paint(t){
+function paint(t,active=live){
+ live=active;
  at=t;
+ signs(t,active);
  if(!bank||$('panels').hidden)return;
  const s=Math.min(t,bank.duration-.001),i=Math.floor(s*25);
  if(last===i)return;
