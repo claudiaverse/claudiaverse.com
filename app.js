@@ -279,6 +279,10 @@ const arrivals=[
 ];
 const films=new Map([...arrivals,...FILMS].map(([id,title,by,doors])=>[id,{id,title,by,doors}]));
 const stars=[
+ {name:'Astra Bell',id:'-s0eMpGovOE',release:'Claudia Verse',format:'Music video',song:'Run It Back',time:'4:02',
+  hook:'“You asked for a preview. I took the whole screen.”',
+  story:'Run It Back started as a preview of the Palm Relay scenes for By Name. Then Bell stepped on an Italian shoe. Watch the tape on the floor at 0:33 to see where her heel was supposed to land.',
+  scenes:[[0,'Opening'],[33,'The Italian shoe'],[84,'The Palm Relay floor'],[114,'Front row'],[125,'Slow pan left'],[166,'From PREVIEW to VIEW'],[195,'Bell in blue'],[206,'Full screen']]},
  {name:'Astra Bell',id:'s8Fh_LgNX3A',release:'S1E1',song:'By Name',time:'3:23',hook:'“Not a Southern Belle. Like a telephone.”',story:'Astra Bell works the return mic. One wrong number stays on the line, flirts for a whole song, and finally puts her through. Watch the gold light just before the last answer.'},
  {name:'Citywalker',id:'XWq-simOvvs',release:'S2E2',song:'That One Instead',time:'0:47',hook:'“Do we need bread?”',story:'She can make that voice say anything. She keeps the message about bread. Look at how much bread she’s holding when she asks her girlfriend. Those four words belong to the two of them.'}
 ];
@@ -321,13 +325,17 @@ const door=file=>'https://claudia.locker/locker/'+file;
 function feature(i){
  spot=(i+stars.length)%stars.length;
  const x=stars[spot], [path,label]=films.get(x.id).doors[0];
- $('spotlight').classList.toggle('second',!!spot);
+ const city=x.id==='XWq-simOvvs';
+ $('spotlight').classList.toggle('second',city);
+ $('spotlight').classList.toggle('telephone',x.id==='s8Fh_LgNX3A');
+ $('spotlight').style.setProperty('--slide',spot);
+ $('noteKind').textContent=x.scenes?'Scenes':'Lyrics';
  $('number').textContent=label.split(' ')[0]; $('profile').href=door(path);
  $('name').textContent=x.name;$('hook').textContent=x.hook;
  $('song').textContent='Play '+x.song;
- $('quick-bell').hidden=x.id==='s8Fh_LgNX3A';
+ $('quick-bell').hidden=!city;
  $('current').textContent=two(spot+1);
- $('facts').textContent=[x.release,'Illustrated',x.time].join('  /  ');
+ $('facts').textContent=[x.release,x.format||'Illustrated',x.time].join('  /  ');
 }
 feature(0);
 $('previous').onclick=()=>feature(spot-1);
@@ -474,9 +482,9 @@ function openFilm(id,time,mixed,direct,set){
  const name=star?star.song+' · '+star.name:esc(f.title);
  const footer=queue?queues(queue,id):'';
  const onward=fromDisk?'':'<div class="onward"><button id="skip" '+(next?'':'disabled')+'>'+
-   (next?'<span>Up next · '+esc(setOf(next)?.name||'Illustrated')+'</span>'+esc(films.get(next).title):'No more playable films')+
+   (next?'<span>Up next · '+esc(setOf(next)?.name||stars.find(s=>s.id===next)?.format||'Illustrated')+'</span>'+esc(films.get(next).title):'No more playable films')+
    '</button><label><input id="continuous" type="checkbox" '+(continuous?'checked':'')+'> Autoplay next</label></div>';
- showFilm(queue?queue.name+' / '+f.by:star?'Illustrated / '+star.release:f.by,
+ showFilm(queue?queue.name+' / '+f.by:star?(star.format||'Illustrated')+' / '+star.release:f.by,
  '<h2 id="film-title">'+name+'</h2><div id="screen"></div><div class="listenline"><a class="source" href="'+original(id,time)+'" target="_blank" rel="noopener">Watch on YouTube ↗</a>'+f.doors.map(([file,label])=>'<a href="'+door(file)+'" target="_blank" rel="noopener">Locker '+esc(label.split(' ')[0])+' ↗</a>').join('')+'</div><div class="aw-slot" hidden></div>'+
  onward+(mixed?'<button id="again" class="quiet">'+icon('mix')+'Another pick</button>':'')+footer);
  window.AstraWindow?.show(panel.querySelector('.aw-slot'), id, f.title);
@@ -666,8 +674,8 @@ content.onclick=e=>{
 };
 $('notes').onclick=()=>{
  const s=stars[spot];
- show('story',s.name+' / '+s.release,'<h2 id="title">'+s.song+'</h2><p class="intro">'+s.story+'</p><div class="listenline"><span>Jump to a line in the film</span><a class="source" href="'+$('profile').href+'">Visit her locker ↗</a></div>'+
- SONGS[s.id].map(([sec,line])=>'<button class="timed" data-play="'+s.id+'" data-time="'+sec+'"><span class="over">'+Math.floor(sec/60)+':'+two(sec%60)+'</span>'+esc(line)+'</button>').join(''));
+ show('story',s.name+' / '+s.release,'<h2 id="title">'+s.song+'</h2><p class="intro">'+s.story+'</p><div class="listenline"><span>Jump to a '+(s.scenes?'scene':'line')+' in the film</span><a class="source" href="'+$('profile').href+'">Visit her locker ↗</a></div>'+
+ (s.scenes||SONGS[s.id]).map(([sec,line])=>'<button class="timed" data-play="'+s.id+'" data-time="'+sec+'"><span class="over">'+Math.floor(sec/60)+':'+two(sec%60)+'</span>'+esc(line)+'</button>').join(''));
 };
 function clean(s){
  // Treat dotted initials as a name and keep version numbers together.
@@ -723,5 +731,6 @@ document.addEventListener('keydown',e=>{
  }
 });
 if(new URLSearchParams(location.search).get('play')==='by-name'){
+ feature(stars.findIndex(s=>s.id==='s8Fh_LgNX3A'));
  play('s8Fh_LgNX3A',0,false,true);
 }

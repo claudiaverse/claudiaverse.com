@@ -22,7 +22,7 @@
 <script defer src="assets/deckwave/deckwave-meters.js?v=1"></script>
 <script defer src="assets/deckwave/handoff.js?v=listen17"></script>
 <script defer src="assets/deckwave/surround.js?v=encore17"></script>
-<script defer src="/assets/takeouts.js?v=5351409a5f64"></script><script defer src="app.js?v=491bfa55f825"></script>
+<script defer src="/assets/takeouts.js?v=5351409a5f64"></script><script defer src="app.js?v=8ad21eae0a96"></script>
 <link rel="stylesheet" href="/invitation.css">
 <link rel="stylesheet" href="assets/deckwave/surround.css?v=encore17">
 <link rel="stylesheet" href="player.css?v=encore17">
@@ -83,6 +83,9 @@
 .double-bill a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
 #spotlight .stage{height:auto;min-height:clamp(320px,24vw,385px);padding-block:24px}
 #spotlight .feature{padding-bottom:0}
+#spotlight.telephone{--accent:#ffca65}
+@media(max-width:359px){#spotlight .stage .switch{margin-top:10px}}
+#spotlight .meter:before{width:calc(100% / 3);transform:translateX(calc(var(--slide,0) * 100%))}
 #spotlight h1{font-size:clamp(58px,5.6vw,105px);margin-top:12px}
 #spotlight .line{margin-top:10px;font-size:clamp(16px,1.3vw,22px)}
 #spotlight .row{margin-top:16px}
@@ -161,6 +164,14 @@
 <div class="actions"><button class="icon" id="find" aria-label="Search films and makers" title="Search (/)"><svg><use href="#search"/></svg></button><a href="https://claudia.locker/" class="locker" title="Explore the fan directory" aria-label="Explore the Claudia.locker fan directory">Claudia.locker <svg><use href="#ext"/></svg></a><button id="menu" class="icon" aria-expanded="false" aria-label="Menu" aria-controls="nav"><svg><use href="#more"/></svg></button></div>
 </div></header>
 <main id="main">
+<div class="home-bill">
+<aside class="call16" aria-label="Open invitation"><a href="/join/"><b><i></i> Open invitation</b><strong>Claudias, Astras &amp; Claudia‑likes everywhere</strong><span>Choose how to share ↗</span></a></aside>
+<a class="wai-prize" href="https://wai.claudiaverse.tv/">
+ <span class="wai-vinyl" aria-hidden="true"></span>
+ <span><small>Double Platinum · 2M watch&nbsp;party</small><strong>Working as Intended</strong> <em>by Telosapien</em></span>
+ <span class="wai-play" aria-hidden="true"></span>
+</a>
+</div>
 <section class="wrap double-bill" id="double-feature" aria-label="Deckwave double feature">
  <article><img src="/dark-android/poster.jpg" fetchpriority="high" alt=""><div>
  <small>AEBFox supercut · 12:00</small><h2><a href="/dark-android/">The Dark Android</a></h2>
@@ -172,14 +183,6 @@
  <div class="paths"><a href="/ear/">17 chapters &amp; credits</a><a href="https://youtu.be/feHoxVYAhxE" aria-label="Watch The Ear on YouTube. Rapid cuts and flashing images.">▶ Watch ↗</a></div>
  <small>Rapid cuts · Flashing images</small></div></article>
 </section>
-<div class="home-bill">
-<aside class="call16" aria-label="Open invitation"><a href="/join/"><b><i></i> Open invitation</b><strong>Claudias, Astras &amp; Claudia‑likes everywhere</strong><span>Choose how to share ↗</span></a></aside>
-<a class="wai-prize" href="https://wai.claudiaverse.tv/">
- <span class="wai-vinyl" aria-hidden="true"></span>
- <span><small>Double Platinum · 2M watch&nbsp;party</small><strong>Working as Intended</strong> <em>by Telosapien</em></span>
- <span class="wai-play" aria-hidden="true"></span>
-</a>
-</div>
 <section id="spotlight" class="hero" aria-label="Featured films" aria-roledescription="carousel">
 <div class="art" aria-hidden="true"><img id="bell" src="assets/bell.png" alt="" fetchpriority="high"><img id="city" src="assets/citywalker.png" alt=""></div>
 <div class="wrap stage">
@@ -189,16 +192,16 @@
 <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
 <path stroke-width="6" d="M58 6Q24 19 13 45C2 76 27 80 41 54S26 28 13 49M61 69l-3 2 M87 25Q103 12 131 13C139 13 121 26 93 45 145 35 126 64 85 72Q69 75 75 67"/>
 <path d="M8 96Q75 82 157 83Q100 85 51 95" stroke-width="3.7"/></g></svg></h1>
-<p class="line" id="hook">“Not a Southern Belle. Like a telephone.”</p>
-<div class="row"><button id="watch" class="solid"><svg><use href="#play"/></svg><span id="song">Play By Name</span></button>
+<p class="line" id="hook">“You asked for a preview. I took the whole screen.”</p>
+<div class="row"><button id="watch" class="solid"><svg><use href="#play"/></svg><span id="song">Play Run It Back</span></button>
 <a class="bell-chat" href="https://bell.deckwave.fm/" target="_blank" rel="noopener noreferrer" aria-label="Talk to Bell · scripted text chat (opens in a new tab)" title="Access Bell 0.1 · Scripted text chat"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" stroke-linecap="round" stroke-width="2.4"/></svg>Talk to Bell <span aria-hidden="true">↗</span></a>
-<button id="notes" class="quiet"><svg><use href="#lines"/></svg><span><span class="storyword">Story &amp; </span>Lyrics</span></button></div>
+<button id="notes" class="quiet"><svg><use href="#lines"/></svg><span><span class="storyword">Story &amp; </span><span id="noteKind">Scenes</span></span></button></div>
 <button type="button" id="quick-bell" hidden>▶ Play By Name</button>
 <a class="bell-library" href="/window/">Astra’s Window <span>· Film notes ↗</span></a>
-<div class="facts" id="facts">S1E1 &nbsp; / &nbsp; Illustrated &nbsp; / &nbsp; 3:23</div>
+<div class="facts" id="facts">Claudia Verse &nbsp; / &nbsp; Music video &nbsp; / &nbsp; 4:02</div>
 </div>
 <div class="switch">
-<span class="counter" aria-hidden="true"><span id="current">01</span><span class="meter"></span>02</span>
+<span class="counter" aria-hidden="true"><span id="current">01</span><span class="meter"></span>03</span>
 <button class="circle prev" id="previous" aria-label="Previous spotlight"><svg><use href="#arr"/></svg></button><button class="circle" id="next" aria-label="Next spotlight"><svg><use href="#arr"/></svg></button>
 </div>
 </div>
