@@ -29,6 +29,17 @@ h2{font-size:clamp(24px,3.2vw,36px);margin:0}
 p{margin:10px 0 17px;color:#d5dedf}
 .lede{font:clamp(20px,2.1vw,26px)/1.3 Georgia,serif;color:var(--paper)}
 .actions{justify-content:flex-start}.play{padding:13px 20px;color:#06111c;background:var(--aqua);font-weight:750;text-decoration:none}.play:hover{background:var(--paper);color:#06111c}
+.poster{display:block;position:relative;isolation:isolate}
+.poster:after{content:"▶";display:grid;place-items:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:2.6em;height:2.6em;padding-left:.12em;border-radius:50%;border:2px solid var(--aqua);background:#06111cdd;color:var(--aqua);font:24px/1 system-ui;box-shadow:0 4px 24px #0007}
+.poster:hover:after,.poster:focus-visible:after{background:var(--aqua);color:#06111c}
+.crop{display:none}
+.consent{font-size:13px;color:#bbcad1;margin:12px 0 0}
+dialog{padding:0;width:min(1120px,96vw,calc((100dvh - 72px)*16/9));max-width:100%;max-height:100%;background:#06111c;color:var(--paper);border:1px solid var(--rule);box-shadow:0 12px 54px #0009}
+dialog::backdrop{background:#020811ed}
+dialog .line{padding:5px 12px;margin:0;font-size:14px}
+dialog button{background:none;border:0;color:var(--paper);cursor:pointer;font:inherit;min-height:44px;padding:0 6px}
+dialog button:hover{color:var(--aqua)}
+dialog iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;background:#000}
 .line{margin-bottom:8px}ol{padding:0;margin:10px 0 0;list-style:none}
 li{border-top:1px solid var(--rule)}li:last-child{border-bottom:1px solid var(--rule)}
 li a{display:grid;grid-template-columns:25px 1fr auto;gap:12px;padding:11px 0;color:var(--paper);text-decoration:none;align-items:center;font-weight:660}
@@ -39,17 +50,19 @@ aside .lede{font-style:italic;margin-top:6px}
 .notes p{max-width:860px}
 @media(max-width:780px){
 body{font-size:16px}.grid{display:flex;flex-direction:column;padding:24px 0;gap:24px}.grid>*{width:100%}figure{order:4;max-width:440px;align-self:center}
-header:after{content:"";display:block;height:clamp(116px,38vw,235px);margin-top:22px;background:url(poster.jpg) center 31% / cover;border-bottom:2px solid var(--rust)}h1{font-size:clamp(35px,10.9vw,65px)}.mono,.tag,.index,time{font-size:12px}.brand{font-size:20px}nav{padding:14px 0}.actions a{font-size:15px}.line{gap:6px}li a{gap:6px}.play{padding:12px 15px}}
+.crop:after{left:83%;font-size:20px}.crop{display:block;height:clamp(116px,38vw,235px);margin-top:22px;background:url(poster.jpg) center 31% / cover;border-bottom:2px solid var(--rust)}h1{font-size:clamp(35px,10.9vw,65px)}.mono,.tag,.index,time{font-size:12px}.brand{font-size:20px}nav{padding:14px 0}.actions a{font-size:15px}.line{gap:6px}li a{gap:6px}.play{padding:12px 15px}}
 </style></head><body>
 <nav aria-label="Station"><a class="brand" href="/tv/">Claudia<b>Verse</b><i>.TV</i></a><a class="mono" href="/tv/?ch=11">CH 11 &nbsp; / &nbsp; Tune in →</a></nav>
 <main><div class="grid">
-<figure><a href="AEBFox-The-Dark-Android.jpg" download><img src="poster.jpg" width="1080" height="1620" alt="AEBFox · The Dark Android. Claudia stands on a giant fader under a crown of light. A red sun sets over a city made of mixing desks."></a>
+<figure><a class="poster" data-watch href="https://youtu.be/AcqZ_1rzoEU" aria-label="Play The Dark Android on YouTube, 12 minutes"><img src="poster.jpg" width="1080" height="1620" alt="AEBFox · The Dark Android. Claudia stands on a giant fader under a crown of light. A red sun sets over a city made of mixing desks."></a>
 <figcaption class="link"><a href="AEBFox-The-Dark-Android.jpg" download>Download the poster ↓</a><span>2160 × 3240 · JPG</span></figcaption></figure>
 <header><div class="tag">Artist spotlight &nbsp; / &nbsp; <a href="https://www.youtube.com/@AEBFox">AEBFox ↗</a></div>
 <h1>The Dark Android</h1>
 <p class="lede">Five films. Twelve minutes.<br>One increasingly insubordinate Claudia.</p>
 <p>We made a twelve-minute tribute to AEBFox. Somewhere around minute six, we lost editorial control to the subject.</p>
-<div class="actions"><a class="play" href="/tv/?ch=11">▶ &nbsp; Watch on CH 11</a><a href="https://youtu.be/AcqZ_1rzoEU">YouTube · 12:00 ↗</a></div></header>
+<div class="actions"><a class="play" data-watch href="https://youtu.be/AcqZ_1rzoEU">▶ &nbsp; Play film · 12:00</a><a href="/tv/?ch=11">Watch on CH 11 →</a></div>
+<p class="consent">Play loads <a href="https://youtu.be/AcqZ_1rzoEU">YouTube ↗</a> · <a href="/tv/#privacy">Privacy notice</a> · <a href="https://www.youtube.com/t/terms">YouTube’s Terms</a></p>
+<a class="poster crop" data-watch href="https://youtu.be/AcqZ_1rzoEU" aria-label="Play The Dark Android on YouTube, 12 minutes"></a></header>
 <section><div class="line"><h2>Brad’s five originals</h2><a href="/tv/?ch=232">More on CH 232 →</a></div>
 <p>Brad puts a band behind Claudia, gives her a roomful of doubles, then puts her in charge of the test. Here’s the running order of our mix. Each title takes you straight to his film.</p>
 <ol>
@@ -66,4 +79,29 @@ header:after{content:"";display:block;height:clamp(116px,38vw,235px);margin-top:
 <p>The opening catalogue also lists <a href="https://youtu.be/Fdn3RTtUjKw">Pace of Progress</a>. The five films above supply the mix. Visual inspiration came from <a href="https://youtu.be/GWNNDL66Kgg">Right of Reply</a> by Deckwave × WickedAI and WickedAI’s <a href="https://youtu.be/foyoHWXDZXE">ASSIMILATED guitar tabs</a>.</p><p>Also on Deckwave &nbsp; / &nbsp; <a href="/ear/">The Ear, Vol. 1 · Explore the 2026 anthology →</a></p>
 </section></main>
 <footer><span>Community access for imaginary people with real stories.</span><a href="https://release.deckwave.fm/">Want us to mix your films? →</a></footer>
+<dialog aria-label="The Dark Android · AEBFox × Deckwave">
+<div class="line"><a href="https://youtu.be/AcqZ_1rzoEU" target="_blank" rel="noopener">Watch on YouTube ↗</a><button type="button" autofocus>Close ✕</button></div>
+</dialog>
+<script>
+const cinema=document.querySelector('dialog');
+if(typeof cinema.showModal==='function'){
+  for(const link of document.querySelectorAll('[data-watch]')){
+    link.addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+      event.preventDefault();
+      if(cinema.open)return;
+      const player=document.createElement('iframe');
+      player.title='The Dark Android · AEBFox × Deckwave';
+      player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+      player.allowFullscreen=true;
+      player.referrerPolicy='strict-origin-when-cross-origin';
+      player.src='https://www.youtube-nocookie.com/embed/AcqZ_1rzoEU?autoplay=1&playsinline=1&rel=0';
+      cinema.append(player);
+      cinema.showModal();
+    });
+  }
+  cinema.querySelector('button').addEventListener('click',()=>cinema.close());
+  cinema.addEventListener('close',()=>cinema.querySelector('iframe')?.remove());
+}
+</script>
 </body></html>
