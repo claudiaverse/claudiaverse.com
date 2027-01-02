@@ -15,8 +15,10 @@
 <link rel="manifest" href="party.webmanifest">
 <link rel="apple-touch-icon" href="key.png">
 <link rel="preload" href="../assets/anton.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="party.css">
-<script defer src="party.js"></script>
+<link rel="stylesheet" href="party.css?v=2">
+<script defer src="../assets/deckwave/deckwave-meters.js"></script>
+<script defer src="console.js?v=2"></script>
+<script defer src="party.js?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -41,7 +43,11 @@
 <div><strong id="meetTitle"></strong> <time id="clock"></time><p id="meetDetail"></p></div>
 <button class="lime" id="catch"></button><a href="./" target="_self">Watch solo</a>
 </section>
-<div class="stage">
+<section id="ticker">
+<button id="news"><span>CH 63</span> Watch Bell’s bulletin · 0:15 ▷</button>
+<button id="openLog"><span>View replay</span> <strong id="odo">3,008,450</strong> <small id="atDate">2 Jan 2027</small> ↘</button>
+</section>
+<div class="stage" id="deck">
 <section class="deck" aria-label="Music video">
 <div id="screen">
 <a id="start" href="https://www.youtube.com/watch?v=3TNpOD6bov8">
@@ -61,7 +67,7 @@
 <button id="plus" aria-label="Ahead ten seconds" title="Ahead ten seconds">10 ↷</button>
 <button id="restart" title="Restart" aria-label="Restart">↤</button>
 <span class="push"></span>
-<button id="lights" aria-pressed="true">Lights</button><button id="big" aria-pressed="false" title="Theatre mode">Theatre</button>
+<button id="sound" hidden>Sound on</button><button id="lights" aria-pressed="true">Lights</button><button id="big" aria-pressed="false" title="Theatre mode">Theatre</button>
 </div>
 </div>
 </section>
@@ -73,7 +79,8 @@
 <div class="disc"><i>3<span>M</span></i></div>
 </div>
 <div class="total"><strong>3,000,000</strong> <span>views</span></div>
-<small>One original. Three house records.</small></div>
+<small>One original. Three house records.</small>
+<button id="spin" aria-pressed="false">Pause records</button></div>
 <div id="game" hidden><div class="plate"><span id="number"></span><span id="points"></span></div><div id="question" aria-live="polite"></div><div id="choices"></div><p id="result" role="status"></p><div class="actions"><button id="clue">Replay clue</button><button id="next" class="lime">Next →</button></div></div>
 <div class="stereo" aria-hidden="true"><i></i><i></i></div>
 <div id="booth"><div class="plate"><span>Astra’s Window</span><button id="notes" aria-pressed="true">On</button></div>
@@ -81,11 +88,62 @@
 <button id="quiz">Play trivia <span>6 questions →</span></button>
 </aside>
 </div>
+<section id="studio" aria-label="Deckwave instruments">
+<div class="studioBar"><strong>DECKWAVE<span>.FM</span></strong><small id="loadStatus">Loading meters…</small><button id="fold" aria-controls="panels" aria-expanded="true">Hide panels</button></div>
+<div id="panels"></div>
+<div id="presets"><button id="lab">Sound lab</button><button id="flight">Flight deck</button><button id="reset">Reset panels</button><button id="replies" aria-pressed="true">Console replies</button></div>
+<div id="transmit"><strong id="unit">REVIEW DESK</strong><span id="dispatch"></span><i id="keys" aria-hidden="true"><b>L</b><b>G</b><b>T</b><b>M</b></i></div>
+</section>
+<section id="timeline" aria-label="The road to triple platinum">
+<div class="studioBar"><h2>From zero to 3M</h2><button id="mail">Bell’s letter ↗</button></div>
+<div id="meters"><span id="meter1"></span><span id="meter2"></span><span id="meter3"></span></div>
+<div id="million"><button data-part="0">From zero</button><button data-part="1">1M → 2M</button><button data-part="2">2M → 3M</button><button id="follow">Follow film</button></div>
+<div class="historyPlot"><canvas id="graph" width="1400" height="190" aria-hidden="true"></canvas>
+<input type="range" id="point" min="0" max="1" step="1" value="0" aria-label="Inspect a recorded snapshot"></div>
+<div id="historic"><span id="stamp"></span><strong id="readout"></strong><span id="who"></span></div>
+<p id="pastGuess"></p>
+<p id="basis">Drag the graph or use the arrow keys to inspect a check. Play the film to replay the climb.</p>
+<details><summary>View checks &amp; sources</summary><p>One upload, <a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">Degenerative Pixels’ original</a>. Dates without times have day precision. The graph spaces checks evenly so you can inspect the close ones. Times are UTC.</p>
+<p>We start at zero by convention. The film clock stretches each million across a third of the song. Values marked ≈ are interpolated for the replay. No estimate awards a record. The exact crossing times are unknown.</p>
+<p>Earlier pace estimates are retrospective calculations, using only the change since the first check at least a day earlier in the preceding week, or the previous dated check if none qualifies. These are not historical forecasts.</p>
+<p>By 19 October, <a href="https://tokenstead.ai/guides/lgtm-satire-video" target="_blank" rel="noopener">Tokenstead</a> reported over 1.2 million. By 24 November, <a href="https://5ep.net/posts/status-2026112407361" target="_blank" rel="noopener">5EP</a> reported over two million. These bounds are separate from the numerical readings.</p>
+<ol id="ledger"></ol></details>
+<div class="forecast"><div><span>Next pressing · 4M</span><h3 id="prediction">Waiting for the next check</h3></div><p id="rate"></p></div>
+</section>
+<dialog id="broadcast" aria-labelledby="onair">
+<form method="dialog"><button aria-label="Close bulletin">×</button></form>
+<div class="label">Channel 63 · Station bulletin</div>
+<h2 id="onair">The approval forecast</h2>
+<div class="forecastDesk"><img src="../assets/bell.png" alt="Astra Bell at the microphone"><span id="bulletinTime"></span><strong>ASTRA BELL</strong></div>
+<audio id="voice" preload="none" src="bulletin.mp3"></audio><p id="headline" aria-live="polite"></p>
+<p id="voiceHint" role="status" hidden>Press From the top for sound.</p>
+<div class="actions"><button id="againNews">From the top</button><button class="lime" id="leaveNews">Go to the video</button></div>
+</dialog>
+<dialog id="letter" aria-labelledby="salute">
+<form method="dialog"><button aria-label="Close letter">×</button></form>
+<div class="label">Station mail · 63</div>
+<h2 id="salute">Dear Degenerative Pixels,</h2>
+<p>Three million views could be three million people. Or it could be one developer trying to get up the courage to press the button.</p>
+<p>I went back for that empty checkbox. There’s a whole person’s worth of room in it.</p>
+<p>We put three records on the wall. The little square on the ticket still belongs to whoever’s holding it.</p>
+<p>Congratulations on three million.</p>
+<strong>— Astra Bell, ClaudiaVerse.TV</strong>
+</dialog>
+<dialog id="installHelp" aria-labelledby="installTitle">
+<form method="dialog"><button aria-label="Close instructions">×</button></form>
+<div class="label">LGTM · 3M</div><h2 id="installTitle">Add to Home Screen</h2>
+<select id="device" aria-label="Device"><option>iPhone or iPad</option><option>Android</option><option>Computer</option></select>
+<p id="guide"></p><button id="native" class="lime" hidden>Install LGTM</button>
+<p>For background listening, open the original in YouTube with Premium.</p>
+</dialog>
+
 <div id="notice" role="status"></div>
-<section id="curtain" hidden><strong>You made it through review.</strong><button id="again">Play again</button><button id="stub" class="lime">Stamp my ticket</button></section>
+<section id="curtain" hidden><strong id="endMessage">You made it through review.</strong>
+<button id="cancelReplay">Cancel replay</button><a id="guestSong" href="/wai/?play=by-name#deck">By Name ↗</a><a href="/tv/">Watch TV ↗</a><button id="again">Play again</button><button id="stub" class="lime">Stamp my ticket</button></section>
 <div class="links">
 <a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">Original on YouTube ↗</a>
 <a href="https://claudia.locker/locker/lgtm-degenerative-pixels.html" target="_blank" rel="noopener">Locker 913535 ↗</a>
+<button id="install">Add to Home Screen</button>
 <button id="share">Share this moment ↗</button>
 </div>
 <section class="review">
@@ -101,8 +159,9 @@
 <dl><div><dt>6 Oct 2026</dt><dd>Video published</dd></div><div><dt>18 Dec 2026</dt><dd>2,899,608 views</dd></div><div><dt>2 Jan 2027</dt><dd>3,008,450 views</dd></div></dl>
 </section>
 <details><summary>Credits &amp; how it works</summary>
-<p><a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">LGTM (Looks Good to Me) · Claude Opus 5.5 music video</a> by Degenerative Pixels. The video and sound play directly from the maker’s YouTube upload. The party artwork, ticket and Astra Bell’s commentary are by ClaudiaVerse.</p>
+<p><a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">LGTM (Looks Good to Me) · Claude Opus 5.5 music video</a> by Degenerative Pixels. The video and sound play directly from the maker’s YouTube upload. The party artwork, ticket and Astra Bell’s commentary are by ClaudiaVerse. The Channel 63 bulletin uses a synthetic house voice.</p>
 <p>The public view counts are snapshots from 18 December at 23:03 UTC and 2 January at 03:28 UTC. The exact crossing time is unknown. Triple Platinum is a ClaudiaVerse fan honour.</p>
+<p><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/lgtm">Player source</a> · <a href="../assets/deckwave/NOTICE.txt">Deckwave credits</a> · <a href="../assets/deckwave/LICENSE.txt">AGPL</a> · <a href="?party=off#deck">Classic player</a></p>
 <p>DECKWAVE.FM lights use saved level readings matched to the player clock. Turn them off for a still room. Guests use their own devices and YouTube players. Ads, pauses and clock drift can put you out of step. Catch up when you’re ready.</p>
 </details>
 </main>
@@ -112,7 +171,7 @@
 <div class="label">LGTM &nbsp; / &nbsp; 3M</div>
 <h2 id="partyTitle">Watch together</h2>
 <div id="plan"><label>Start the video <select id="delay"><option value="60">in 1 minute</option><option value="120" selected>in 2 minutes</option><option value="300">in 5 minutes</option><option value="900">in 15 minutes</option><option value="1800">in 30 minutes</option></select></label>
-<p id="when"></p><p>Send this link to your friends, then join the countdown. Everyone taps Join on their own device. Late arrivals can catch up.</p></div>
+<p id="when"></p><p>Send this link to your friends, then join the countdown. Each guest taps Join. Arrive 15 seconds early for Bell’s bulletin. Late arrivals can catch up.</p></div>
 <input readonly id="url" aria-label="Link to share">
 <div class="actions"><button id="copy">Copy link</button><a id="enter" class="lime" target="_self">Join countdown →</a></div>
 <p id="copied" role="status"></p>

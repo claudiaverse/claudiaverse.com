@@ -1,3 +1,4 @@
+// ClaudiaVerse.TV LGTM watch party · AGPL-3.0-or-later
 // LGTM · one original YouTube player. Only the station meter data drives the lights.
 (() => {
 'use strict';
@@ -10,6 +11,7 @@ const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let player,frame,ready=false,playing=false,mounted=false,ended=false,wanted=false,warning;
 let length=305,pos=clamp(Math.floor(Number(args.get('t'))||0),304),levels,lights=!reduced.matches,notes=true;
+let spin=true,intermission=0,plays=0,startedThisRound=false,manual=false;
 const canvas=$('wave'),ctx=canvas.getContext('2d'),press=document.querySelector('.press');
 let lastFrame=-1,lastWave=-1;
 function wave(){
@@ -50,11 +52,12 @@ function render(){
  wave();
  const line=!notes?'Commentary off.':ended?'“I have one request. Run it back.”':comments.filter(([s])=>s<=pos).at(-1)[1];
  if($('line').textContent!==line)$('line').textContent=line;
+ updateRoom();
  const n=Math.floor(pos*25);
  if(n===lastFrame||!lights||!levels||!playing||Math.abs(length-305)>1.1)return;
  lastFrame=n;
  const lr=levels.charCodeAt(n*2)||0,hit=levels.charCodeAt(n*2+1)||0;
- press.style.setProperty('--angle',(pos*28%360)+'deg');
+ if(spin)press.style.setProperty('--angle',(pos*28%360)+'deg');
  press.style.setProperty('--l',(lr>>4)*100/15+'%');press.style.setProperty('--r',(lr&15)*100/15+'%');
  const values=[lr>>4,hit>>4,((lr>>4)+(lr&15))/2,hit&15,lr&15];
  document.querySelectorAll('.dw u').forEach((el,i)=>el.style.transform='scaleY('+(.32+values[i]/14)+')');
@@ -73,6 +76,7 @@ $('big').onclick=()=>{
 };
 function status(message){$('notice').textContent=message}
 function setPlaying(active){
+ if(active){startedThisRound=true;cancelBreak()}
  playing=active;
  const btn=$('toggle');
  btn.title=active?'Pause':'Play';btn.setAttribute('aria-label',btn.title);
@@ -80,6 +84,7 @@ function setPlaying(active){
  if(!active)clearLights();
 }
 function failure(){
+ cancelBreak();
  clearTimeout(warning);setPlaying(false);
  status('Player unavailable? Open the original on YouTube below.');
 }
@@ -105,11 +110,12 @@ function mount(start,play){
    onAutoplayBlocked(){status('Press play in the video to start with sound.')},
    onError:failure,
    onStateChange(e){
-    if(e.data===0){ended=true;pos=length;$('curtain').hidden=false;setPlaying(false);render()}
+    if(e.data===0){ended=true;pos=length;$('curtain').hidden=false;setPlaying(false);render();if(startedThisRound){startedThisRound=false;startBreak()}}
     if(e.data===1){
+     $('sound').hidden=!(player.isMuted?.()||player.getVolume?.()===0);
      armed=false;ended=false;$('curtain').hidden=true;setPlaying(true);status('');tick();
     }
-    if(e.data===2){setPlaying(false);tick()}
+    if(e.data===2&&!ended){setPlaying(false);tick()}
     if(e.data===3)clearLights();
    }
   }});
@@ -125,28 +131,32 @@ function tick(){
 }
 setInterval(()=>{if(playing&&!document.hidden)tick()},40);
 function play(at){
+ cancelBreak();manual=false;
  armed=false;ended=false;$('curtain').hidden=true;wanted=true;
  pos=clamp(at,Math.max(0,length-.25));render();
  if(!mounted)mount(pos,true);
  else if(ready){player.seekTo(pos,true);player.playVideo()}
  else status('Use the YouTube controls if the player is still connecting.');
 }
+$('sound').onclick=()=>{if(ready){player.unMute?.();player.setVolume?.(100);$('sound').hidden=true;if(!playing)player.playVideo()}};
 $('start').onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();play(pos)}};
 $('toggle').onclick=()=>{
  if(ready&&playing){wanted=false;player.pauseVideo()}
  else if(ready&&!ended){armed=false;player.playVideo()}
  else play(ended?0:pos)
 };
-$('minus').onclick=()=>play(pos-10);$('plus').onclick=()=>play(pos+10);
+function seek(s){
+ if(ready&&!playing&&!ended){pos=clamp(s,length-.25);player.seekTo(pos,true);render()}
+ else play(s)
+}
+$('minus').onclick=()=>seek(pos-10);$('plus').onclick=()=>seek(pos+10);
 $('restart').onclick=$('again').onclick=()=>play(0);
-$('seek').onchange=e=>play(+e.target.value);
+$('seek').onchange=e=>seek(+e.target.value);
 function cue(at){play(at);$('screen').scrollIntoView({block:'center'})}
 document.querySelectorAll('[data-time]').forEach(el=>el.onclick=()=>cue(+el.dataset.time));
 if(pos)$('start').querySelector('span').append(' · '+time(pos));
-render();
-
 // The URL carries only a start time. Each viewer opts in on their own device.
-let armed=false,shared=Number(args.get('at'))*1000;
+let armed=false,introShown=false,shared=Number(args.get('at')||args.get('show'))*1000;
 const party=$('party');
 function shareLink(instant){
  const u=new URL(home);
@@ -174,6 +184,7 @@ function sync(){
  }
  $('catch').hidden=false;
  if(t<0){
+  if(armed&&t>=-15&&!document.hidden&&!introShown&&!document.querySelector('dialog[open]'))bulletin(15+t);
   $('meetTitle').textContent=armed?'You’re in. Starting in':'Party starts in';
   $('clock').textContent=time(Math.ceil(-t));
   $('meetDetail').textContent=fmt(shared);
@@ -182,7 +193,7 @@ function sync(){
   $('meetTitle').textContent='Party time';$('clock').textContent=time(t);
   $('meetDetail').textContent='Playing on separate devices. Catch up after ads or pauses.';
   $('catch').textContent='Catch up';
-  if(armed&&!document.hidden){play(t);status('If the video hasn’t started, tap Catch up.')}
+  if(armed&&!document.hidden){if($('broadcast').open){$('voice').pause();$('broadcast').close()}play(t);status('If the video hasn’t started, tap Catch up.')}
  }
 }
 if(Number.isSafeInteger(shared)&&shared>0&&shared<Date.now()+86400000){
@@ -190,7 +201,7 @@ if(Number.isSafeInteger(shared)&&shared>0&&shared<Date.now()+86400000){
  $('catch').onclick=()=>{
   if(Date.now()>=shared){play((Date.now()-shared)/1000);return}
   armed=!armed;
-  if(armed){if(!mounted)mount(0,false);if(ready&&playing)player.pauseVideo()}
+  if(armed){introShown=false;if(!mounted)mount(0,false);if(ready&&playing)player.pauseVideo()}
   sync();
  };
  sync();setInterval(sync,250);
@@ -282,4 +293,206 @@ $('save').onclick=()=>{
  a.href=$('ticketArt').toDataURL('image/png');a.download='LGTM-3M-ticket.png';a.click();
  $('printing').textContent='Ticket created on this device.';
 };
+
+// History, the independently checked count and the video clock are separate.
+const classic=args.get('party')==='off';
+document.body.classList.toggle('classic',classic);
+const num=n=>Math.round(n).toLocaleString('en-US');
+const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+const timed=s=>Date.parse(s.length===10?s+'T12:00:00Z':s);
+const dayMs=86400000;
+let rows=[],inspected=null,progress=-1,respond=true;
+const opening=Date.parse('2026-10-06T00:38:43Z');
+const graph=$('graph'),pen=graph.getContext('2d');
+function plot(x){
+ const w=graph.width,h=graph.height,dx=(w-32)/(rows.length-1);
+ const y=v=>h-14-v*(h-30)/Math.max(3100000,rows.at(-1)[1]);
+ pen.clearRect(0,0,w,h);
+ for(let i=1;i<=3;i++){pen.fillStyle='#28364a';pen.fillRect(0,y(i*1e6),w,1)}
+ pen.strokeStyle='#62dcea';pen.lineWidth=3;pen.beginPath();
+ rows.forEach((r,i)=>pen.lineTo(16+i*dx,y(r[1])));pen.stroke();
+ rows.forEach((r,i)=>{
+  pen.fillStyle=i===x?'#c2ff59':'#9bcbd4';pen.beginPath();pen.arc(16+i*dx,y(r[1]),i===x?9:4,0,7);pen.fill();
+ });
+ pen.fillStyle='#c2ff59';pen.fillRect(16+dx*x,0,2,h);
+}
+function inspect(i){
+ if(!rows.length)return;
+ const [date,v,source]=rows[i];
+ $('stamp').textContent=day(timed(date))+(date.length>10?' · '+date.slice(11,19)+' UTC':'');
+ $('readout').textContent=num(v)+' views';
+ $('who').textContent=source||'Channel 63 · YouTube check';
+ const since=rows.slice(0,i).find(r=>{const gap=(timed(date)-timed(r[0]))/dayMs;return gap>=1&&gap<=7})||rows.slice(0,i).reverse().find(r=>timed(date)-timed(r[0])>=dayMs);
+ const pace=since?(v-since[1])*dayMs/(timed(date)-timed(since[0])):0;
+ $('pastGuess').textContent=pace>0&&v<3e6?'At the pace since '+day(timed(since[0]))+', 3M would have landed around '+day(timed(date)+(3e6-v)*dayMs/pace)+'.':v>=3e6?'Triple Platinum confirmed on this check.':'';
+ $('point').value=i;$('point').setAttribute('aria-valuetext',$('stamp').textContent+' · '+num(v)+' views');
+ $('follow').setAttribute('aria-pressed',String(!manual));plot(i);inspected=i;
+}
+function historyFrame(){
+ if(!rows.length)return;
+ const v=(!mounted&&!pos)||ended?rows.at(-1)[1]:Math.min(3e6,3e6*pos/Math.max(1,length-5));
+ const key=Math.floor(v/1000);if(key===progress)return;progress=key;
+ const last=v>=3e6,at=last?rows.length-1:rows.findLastIndex(a=>a[1]<=v);
+ const a=at<0?[new Date(opening).toISOString(),0]:rows[at],b=rows[at+1]||a;
+ const t=last?timed(a[0]):timed(a[0])+(timed(b[0])-timed(a[0]))*(v-a[1])/(b[1]-a[1]);
+ $('odo').textContent=last?num(a[1]):'≈ '+num(v);
+ $('atDate').textContent=day(t);
+ for(let i=1;i<4;i++)$('meter'+i).style.setProperty('--full',clamp(v/1e4-100*(i-1),100)+'%');
+ if(!manual){
+  if(at<0){
+   $('stamp').textContent='Before the first dated count';$('readout').textContent='≈ '+num(v);$('who').textContent='Replay estimate';$('pastGuess').textContent='';inspected=-1;
+   $('point').value=0;$('point').setAttribute('aria-valuetext','Before the first reading');plot(0);
+  }else if(inspected!==at)inspect(at);
+ }
+}
+function receive(d){
+ if(d.id!==id||d.channel!=='UCUtOwdq47Km76XXIwNK7CWQ'||!Array.isArray(d.checks)||!d.checks.length)return;
+ let prev=opening;
+ for(const r of d.checks){
+  if(!Array.isArray(r)||!Number.isSafeInteger(r[1])||r[1]<0||!(timed(r[0])>prev)||r[3]&&!/^https:\/\//.test(r[3]))return;
+  prev=timed(r[0]);
+ }
+ if(d.checks.length<=rows.length||!rows.every((r,i)=>JSON.stringify(r)===JSON.stringify(d.checks[i])))return;
+ rows=d.checks;
+ $('point').max=rows.length-1;
+ $('ledger').replaceChildren(...rows.map(([date,v,name,url])=>{
+  const li=document.createElement('li'),when=document.createElement('time'),count=document.createElement('strong'),src=document.createElement(url?'a':'span');
+  when.dateTime=date;when.textContent=date.replace('T',' ').replace('Z','');
+  count.textContent=num(v);src.textContent=name||'Channel 63 · YouTube';
+  if(url){src.href=url;src.target='_blank';src.rel='noopener'}
+  li.append(when,count,src);return li;
+ }));
+ const [date,v]=rows.at(-1),ref=rows.find(a=>a[0]==='2026-12-18T23:03:47Z');
+ if(ref&&v>ref[1]&&v<4e6){
+  const pace=(v-ref[1])*dayMs/(timed(date)-timed(ref[0]));
+  $('prediction').textContent='Around '+day(timed(date)+(4e6-v)*dayMs/pace);
+  $('rate').textContent='About '+num(pace)+' views a day from 18 Dec to '+day(timed(date))+'. A straight-line guess if that pace holds. The counter uses saved checks only.';
+ }
+ progress=-1;historyFrame();if(manual)inspect(inspected);
+}
+async function refresh(){
+ if(document.hidden||classic)return;
+ try{const r=await fetch('count.json',{cache:'no-cache'});if(r.ok)receive(await r.json())}catch{}
+}
+refresh();setInterval(refresh,60000);
+$('openLog').onclick=()=>$('timeline').scrollIntoView({block:'center'});
+$('point').oninput=$('point').onpointerdown=e=>{manual=true;inspect(+e.target.value)};
+$('point').onkeydown=e=>{if(e.key==='Home'||e.key==='End'){e.preventDefault();manual=true;inspect(e.key==='Home'?0:rows.length-1)}};
+$('follow').onclick=()=>{manual=false;inspected=null;progress=-1;historyFrame();pressed($('follow'),true)};
+document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{manual=false;progress=-1;cue(+b.dataset.part*(length-5)/3)});
+$('spin').onclick=()=>{
+ spin=!spin;pressed($('spin'),!spin);$('spin').textContent=spin?'Pause records':'Spin records';
+ if(spin&&!lights)$('lights').click();
+};
+$('mail').onclick=()=>$('letter').showModal();
+const cues=[
+ [0,'Intake','312 files. Who brought the second chair?'],
+ [20,'Manager','We’ve taken ten minutes off every review.'],
+ [36,'Developer','That was the entire review.'],
+ [57,'Intake','Another green light. Nobody’s gone home.'],
+ [76,'Payroll','The dashboard got a bonus.'],
+ [98,'Security','Who signed for the door?'],
+ [121,'Developer','The same person who signed for the wall.'],
+ [145,'Intake','I’ve got four applicants for one job.'],
+ [170,'Review','Please take a number. Letters also accepted.'],
+ [192,'Personnel','L. G. T. M. You’re all hired.'],
+ [210,'Review','Have we checked everything?'],
+ [231,'Human','Leave that one for me.'],
+ [255,'Console','Waiting for an actual answer.'],
+ [277,'Human','I’m reading it.'],
+ [299,'Console','Take your time.']
+];
+let lastCue=-1;
+function updateRoom(){
+ if(classic)return;
+ historyFrame();
+ if(lights||!playing||lastCue===-1)window.lgtmRack?.(pos);
+ if(!respond)return;
+ const k=cues.findLastIndex(c=>pos>=c[0]);
+ if(lastCue!==k){
+  lastCue=k;$('unit').textContent=cues[k][1];$('dispatch').textContent=cues[k][2];
+ }
+ const mask=playing&&lights&&levels?(levels.charCodeAt(2*Math.floor(pos*25)+1)||0):0;
+ const level=Math.max(mask>>4,mask&15);
+ Array.from($('keys').children).forEach((key,i)=>{
+  const lit=pos>=231&&i===3?$('approve').checked:level>2*i+2;
+  if(lit!==key.classList.contains('hot'))key.classList.toggle('hot',lit);
+ });
+}
+$('replies').onclick=()=>{
+ respond=!respond;pressed($('replies'),respond);$('transmit').hidden=!respond;updateRoom()
+};
+$('approve').addEventListener('change',updateRoom);
+function cancelBreak(){
+ clearInterval(intermission);intermission=0;$('cancelReplay').hidden=true;
+ $('endMessage').textContent='You made it through review.';
+}
+function startBreak(){
+ cancelBreak();
+ if(document.hidden||classic||$('meeting').hidden===false)return;
+ plays++;const guest=plays%2===0;
+ const stop=Date.now()+15000;
+ $('cancelReplay').hidden=false;$('cancelReplay').textContent=guest?'Stay here':'Cancel replay';
+ const step=()=>{
+  if(document.hidden||document.querySelector('dialog[open]'))return cancelBreak();
+  const left=Math.ceil((stop-Date.now())/1000);
+  if(left>0){$('endMessage').textContent=(guest?'By Name':'LGTM replay')+' in '+left+'s';return}
+  cancelBreak();
+  if(guest)location.assign($('guestSong').href);
+  else play(0)
+ };
+ intermission=setInterval(step,250);step()
+}
+$('cancelReplay').onclick=cancelBreak;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelBreak();else refresh()});
+document.addEventListener('click',e=>{if(intermission&&e.target.closest('a,button,input,select'))cancelBreak()},true);
+const stories=[
+ [0,'Channel 63.'],
+ [1.8,'Three million views for Looks Good to Me, by Degenerative Pixels.'],
+ [6.98,'We asked one viewer to approve this bulletin.'],
+ [10.15,'She actually read it.'],
+ [12.36,'Which is why we’re running a little late.']
+];
+let bulletinTimer,returnPlay=false;
+function bulletin(offset=0){
+ const dlg=$('broadcast');
+ if(!dlg.open){
+  returnPlay=playing;if(playing&&ready)player.pauseVideo();
+  dlg.showModal();
+ }
+ introShown=true;
+ const voice=$('voice');
+ const zero=Date.now()-offset*1000;
+ $('voiceHint').hidden=true;
+ voice.currentTime=offset;
+ voice.play().catch(()=>{if(dlg.open)$('voiceHint').hidden=false});
+ clearInterval(bulletinTimer);
+ function frame(){
+  const t=!voice.paused&&!armed?voice.currentTime:(Date.now()-zero)/1000;
+  if(t>=15||(!armed&&voice.ended)){dlg.close();return}
+  $('bulletinTime').textContent='ON AIR · '+time(15-t);
+  $('headline').textContent=stories.filter(s=>s[0]<=t).at(-1)[1];
+ }
+ frame();bulletinTimer=setInterval(frame,60)
+}
+$('news').onclick=()=>bulletin();
+$('againNews').onclick=()=>bulletin();
+$('leaveNews').onclick=()=>{$('voice').pause();$('broadcast').close()};
+$('broadcast').onbeforetoggle=e=>{if(e.newState==='closed')$('voice').pause()};
+$('broadcast').onclose=()=>{$('voice').pause();clearInterval(bulletinTimer);if(returnPlay&&!armed&&ready&&!document.hidden)player.playVideo();returnPlay=false};
+let installPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('native').hidden=false});
+$('native').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('native').hidden=true}};
+$('device').onchange=()=>$('guide').textContent=[
+ 'Open this page in Safari. Tap Share, choose Add to Home Screen and tap Add.',
+ 'In your browser menu choose Add to Home screen or Install app. Confirm the shortcut.',
+ 'Use the install icon in the address bar if offered, or save the party as a bookmark.'
+][$('device').selectedIndex];
+$('install').onclick=()=>{
+ $('device').selectedIndex=/iPhone|iPad|iPod/.test(navigator.userAgent)?0:/Android/.test(navigator.userAgent)?1:2;
+ $('device').onchange();$('installHelp').showModal()
+};
+
+
+render();
 })();
