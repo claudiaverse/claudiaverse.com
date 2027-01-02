@@ -15,11 +15,11 @@
 <link rel="manifest" href="party.webmanifest">
 <link rel="apple-touch-icon" href="key.png">
 <link rel="preload" href="../assets/anton.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="party.css?v=6">
+<link rel="stylesheet" href="party.css?v=7">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="station-tv.js?v=4"></script>
 <script defer src="console.js?v=5"></script>
-<script defer src="party.js?v=6"></script>
+<script defer src="party.js?v=7"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -45,14 +45,14 @@
 <button class="lime" id="catch"></button><a href="./" target="_self">Watch solo</a>
 </section>
 <section class="press" id="ticker" aria-label="Triple platinum replay">
- <div id="award"><div class="records" aria-hidden="true">
-<div class="disc"><i>1<span>M</span></i></div>
-<div class="disc"><i>2<span>M</span></i></div>
-<div class="disc"><i>3<span>M</span></i></div>
+ <div id="award"><div class="records" role="group" aria-label="Replay a million-view milestone">
+<button class="disc" title="Replay the 1M celebration" aria-label="Replay the 1 million celebration"><i>1<span>M</span></i></button>
+<button class="disc" title="Replay the 2M celebration" aria-label="Replay the 2 million celebration"><i>2<span>M</span></i></button>
+<button class="disc" title="Replay the 3M celebration" aria-label="Replay the 3 million celebration"><i>3<span>M</span></i></button>
 </div>
  <a href="/platinum/#degenerative-pixels" target="_blank" rel="noopener">Triple platinum ↗</a></div>
  <div class="race"><button id="openLog"><span>Views</span> <strong id="odo">3,008,450</strong> <small id="atDate">2 Jan 2027</small> ↘</button>
- <strong id="cheer" role="status"></strong>
+ <strong id="cheer" role="status"></strong><span id="recordHint"></span>
  <div id="meters"><span id="meter1"></span><span id="meter2"></span><span id="meter3"></span></div>
 <div id="million"><button data-part="0">From zero</button><button data-part="1">1M → 2M</button><button data-part="2">2M → 3M</button><button id="follow">Follow film</button></div></div>
  <button id="spin" aria-pressed="false">Pause records</button>
@@ -83,11 +83,21 @@
 </div>
 </div>
 </section>
+<section id="encore" hidden aria-label="Stamp the M">
+ <div id="mHead"><strong>Stamp the M</strong><span id="mHelp">Tap once as each M lands in the last five LGTMs.</span></div>
+ <div id="mScore" aria-label="Five stamp positions"><i></i><i></i><i></i><i></i><i></i></div>
+ <div id="mState" role="status"></div>
+ <button id="mHit" aria-keyshortcuts="m" aria-describedby="mHelp">Stamp <kbd>M</kbd></button>
+ <button id="mAgain" hidden>Retry</button>
+ <button id="mTicket" hidden>My ticket ↗</button>
+ <button id="mLeave" aria-label="Close Stamp the M">×</button>
+</section>
+
 <div class="comments">
  <div id="booth"><div class="plate"><span>Bell’s Window</span><button id="notes" aria-label="Bell’s timed observations" aria-pressed="true">On</button></div>
 <p id="line">I’ll point out details as the video plays.</p></div>
  <div id="transmit"><span id="keys" role="img" aria-label="Pitch strength, C to B. L G T M mark F G A B." title="Pitch strength across octaves · L G T M mark F G A B"><span class="natural">C</span><span class="accidental" style="--step:1">C♯</span><span class="natural">D</span><span class="accidental" style="--step:2">E♭</span><span class="natural">E</span><span class="natural"><b>L</b>F</span><span class="accidental" style="--step:4">F♯</span><span class="natural"><b>G</b>G</span><span class="accidental" style="--step:5">A♭</span><span class="natural"><b>T</b>A</span><span class="accidental" style="--step:6">B♭</span><span class="natural"><b>M</b>B</span></span>
-  <span id="wordMeter" title="One count each time all four letters are sung"><small aria-hidden="true">$lgtm_num</small><span id="lgtm_num" role="img" aria-label="Completed L G T M phrases, 0">00</span></span></div>
+  <span id="wordMeter" title="One count each time all four letters are sung"><small aria-hidden="true">$num_lgtm</small><span id="num_lgtm" role="img" aria-label="Completed L G T M phrases, 0">00</span></span></div>
  <div id="prodMeters">
   <span title="The bot’s Done claims since the last ship to prod"><small>$num_isnt_done</small><b id="num_isnt_done">00</b></span>
   <span title="Seconds of the song since they last shipped to prod"><small>Since prod</small><b id="since_prod">—</b></span>
@@ -96,24 +106,49 @@
 <section id="studio" aria-label="Deckwave controls">
  <div class="studioBar"><strong>DECKWAVE<span>.FM</span></strong><small id="loadStatus">Loading meters…</small><button id="fold" aria-controls="panels" aria-expanded="true">Hide panels</button></div>
  <div id="presets"><button id="lab">Sound lab</button><button id="flight">Flight deck</button><button id="reset">Reset panels</button><button id="keyboard" aria-controls="transmit prodMeters" aria-pressed="true">Pitch keys</button></div>
+ <button id="playM" aria-expanded="false" aria-controls="encore" title="Play the final five LGTMs from 4:40">Stamp the <kbd>M</kbd></button>
  <button id="quiz" aria-expanded="false" aria-controls="game">Play trivia <span>6 questions →</span></button>
 </section>
 <div id="game" hidden><div class="plate"><span id="number"></span><span id="points"></span></div><div id="question" aria-live="polite"></div><div id="choices"></div><p id="result" role="status"></p><div class="actions"><button id="clue">Watch clue</button><button id="next" class="lime">Next →</button></div></div>
 <section id="timeline" aria-label="The road to triple platinum">
-<div class="studioBar"><h2>View history</h2><button id="mail">Bell’s letter ↗</button></div>
-
-<div class="historyPlot"><canvas id="graph" width="1400" height="190" aria-hidden="true"></canvas>
-<input type="range" id="point" min="0" max="1" step="1" value="0" aria-label="Inspect a recorded snapshot"></div>
-<div id="historic"><span id="stamp"></span><strong id="readout"></strong><span id="who"></span></div>
-<p id="pastGuess"></p>
-<p id="basis">Drag the graph or use the arrow keys to inspect a check. Play the film to replay the climb.</p>
-<details><summary>View checks &amp; sources</summary><p>One upload, <a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">Degenerative Pixels’ original</a>. Dates without times have day precision. The graph spaces checks evenly so you can inspect the close ones. Times are UTC.</p>
-<p>We start at zero by convention. The film clock stretches each million across a third of the song. Values marked ≈ are interpolated for the replay. No estimate awards a record. The exact crossing times are unknown.</p>
-<p>Earlier pace estimates are retrospective calculations, using only the change since the first check at least a day earlier in the preceding week, or the previous dated check if none qualifies. These are not historical forecasts.</p>
-<p>By 19 October, <a href="https://tokenstead.ai/guides/lgtm-satire-video" target="_blank" rel="noopener">Tokenstead</a> reported over 1.2 million. By 24 November, <a href="https://5ep.net/posts/status-2026112407361" target="_blank" rel="noopener">5EP</a> reported over two million. These bounds are separate from the numerical readings.</p>
-<ol id="ledger"></ol></details>
-<div class="forecast"><div><span>Next pressing · 4M</span><h3 id="prediction">Waiting for the next check</h3></div><p id="rate"></p></div>
+ <div class="studioBar historyTitle"><h2>The road to 3M</h2><span id="historySize">View history · UTC</span><button id="mail">Bell’s letter ↗</button></div>
+ <div class="historyPlot">
+  <canvas id="graph" width="1400" height="210" aria-hidden="true"></canvas>
+  <input type="range" id="point" min="0" max="1" step="1" value="0" aria-label="Inspect a recorded snapshot" aria-describedby="basis">
+ </div>
+ <div id="historic">
+  <button id="earlier" aria-label="Previous view count">←</button>
+  <div class="observation"><strong id="readout">Loading counts…</strong><time id="stamp"></time><a id="who" target="_blank" rel="noopener"></a></div>
+  <button id="later" aria-label="Next view count">→</button>
+  <button id="trackFilm" aria-pressed="true">Follow film</button>
+ </div>
+ <p id="pastGuess"></p>
+ <p id="basis">Drag across the dates or step through each check with the arrows. Choose a million to see the two counts either side of it.</p>
+ <section id="finish" aria-label="The counts around each million" hidden>
+  <div class="finishHead">
+   <div id="gates" role="group" aria-label="Choose a million">
+    <button data-gate="1" aria-pressed="false">1M</button>
+    <button data-gate="2" aria-pressed="false">2M</button>
+    <button data-gate="3" aria-pressed="true">3M</button>
+   </div>
+   <span id="margin"></span>
+   <button id="land">▶ Replay 3M</button>
+  </div>
+  <div id="photo">
+   <a id="beforeGate" target="_blank" rel="noopener"><small></small><b></b><span></span></a>
+   <div><b id="spanTime"></b><small>between checks</small></div>
+   <a id="afterGate" target="_blank" rel="noopener"><small></small><b></b><span></span></a>
+  </div>
+ </section>
+ <details id="sources"><summary>View checks &amp; sources</summary>
+ <p>One upload, <a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">Degenerative Pixels’ original</a>. The Internet Archive captures show the public counter on YouTube at the time each page was saved. Times are UTC. Checks without a time are placed at midday for drawing the curve.</p>
+ <p>Each million gets a third of the song before the five-second coda. The replay follows the dated counts, slowing down for the last 131 views. The opening zero is a convention. An ≈ marks an estimate between checks. We know which readings straddle each million. The exact crossing times are unknown.</p>
+ <p>For the earlier pace estimates we use the oldest check from one to seven days before the selected one. When there’s a gap, we use the nearest check at least a day earlier.</p>
+ <p>By 19 October, <a href="https://tokenstead.ai/guides/lgtm-satire-video" target="_blank" rel="noopener">Tokenstead</a> reported over 1.2 million. By 24 November, <a href="https://5ep.net/posts/status-2026112407361" target="_blank" rel="noopener">5EP</a> reported over two million. These rounded figures are separate from the numerical readings.</p>
+ <ol id="ledger"></ol></details>
+ <div class="forecast"><div><span>Next pressing · 4M</span><h3 id="prediction">Waiting for the next check</h3></div><p id="rate"></p></div>
 </section>
+
 <dialog id="broadcast" aria-labelledby="onair">
 <form method="dialog"><button aria-label="Close bulletin">×</button></form>
 <div class="label">Channel 63 · Station bulletin</div>
@@ -160,13 +195,13 @@
 </section>
 <section class="receipt">
 <div><h2>On the record</h2><p>ClaudiaVerse awards one platinum disc for each million views on a single original upload. We counted the music video alone.</p></div>
-<dl><div><dt>6 Oct 2026</dt><dd>Video published</dd></div><div><dt>18 Dec 2026</dt><dd>2,899,608 views</dd></div><div><dt>2 Jan 2027</dt><dd>3,008,450 views</dd></div></dl>
+<dl><div><dt>6 Oct 2026</dt><dd>Video published</dd></div><div><dt>31 Dec 2026</dt><dd>3,000,855 views</dd></div><div><dt>2 Jan 2027</dt><dd>3,008,450 views</dd></div></dl>
 </section>
 <details><summary>Credits &amp; how it works</summary>
 <p><a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">LGTM (Looks Good to Me) · Claude Opus 5.5 music video</a> by Degenerative Pixels. The video and sound play directly from the maker’s YouTube upload. The party artwork, ticket and Astra Bell’s commentary are by ClaudiaVerse. The Channel 63 bulletin uses a synthetic house voice.</p>
-<p>The public view counts are snapshots from 18 December at 23:03 UTC and 2 January at 03:28 UTC. The exact crossing time is unknown. Triple Platinum is a ClaudiaVerse fan honour.</p>
+<p>The first archived count above three million is from 31 December at 22:21:36 UTC. The exact crossing time is unknown. Triple Platinum is a ClaudiaVerse fan honour.</p>
 <p><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/lgtm">Player source</a> · <a href="../assets/deckwave/NOTICE.txt">Deckwave credits</a> · <a href="../assets/deckwave/LICENSE.txt">AGPL</a> · <a href="?party=off#deck">Classic player</a></p>
-<p>DECKWAVE.FM lights use saved level readings matched to the player clock. The TV bars follow the two channels. The little keyboard shows relative pitch strength across octaves, like the Pitch Classes panel. L, G, T and M are printed on F, G, A and B. Overtones can light several keys at once. The four keys turn green as the letters are sung. Each M completes one count on $lgtm_num. The bot’s “Done!” and “All done!” each add one to $num_isnt_done. Each time they sing “prod” the count clears and the seconds start over. Both follow the song when you pause or seek. Switch Lights off to keep just the numbers. Guests use their own devices and YouTube players. Ads, pauses and clock drift can put you out of step. Catch up when you’re ready.</p>
+<p>DECKWAVE.FM lights use saved level readings matched to the player clock. The TV bars follow the two channels. The little keyboard shows relative pitch strength across octaves, like the Pitch Classes panel. L, G, T and M are printed on F, G, A and B. Overtones can light several keys at once. The four keys turn green as the letters are sung. Each M completes one count on $num_lgtm. The bot’s “Done!” and “All done!” each add one to $num_isnt_done. Each time they sing “prod” the count clears and the seconds start over. Both follow the song when you pause or seek. Switch Lights off to keep just the numbers. Stamp the M starts at 4:40. Tap the stamp or press M on the five closing calls to put your best score on your ticket. Guests use their own devices and YouTube players. Ads, pauses and clock drift can put you out of step. Catch up when you’re ready.</p>
 </details>
 </main>
 <footer class="wrap"><a href="/wai/">★ WAI · 2M party</a><a href="/platinum/">Platinum Records</a><a href="/tv/?ch=144">CH 144</a><a href="/tv/">Watch TV →</a></footer>

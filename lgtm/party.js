@@ -108,8 +108,8 @@ const comments=[
  [279,'Find the green light one last time.'],
  [283,'Oh. That’s who gets the desk.'],
  [286,'The credits have to pass review too.'],
- [292,'Back to Brad’s chat. That’s how we came in.'],
- [296,'I’ve heard the start of this message before.'],
+ [291,'Back to chat. Listen for one last M.'],
+ [295,'Greg left at five. Brad made it one whole minute.'],
  [301,'I hope Greg has his phone on silent.']
 ];
 
@@ -134,7 +134,7 @@ const spellings=[
  [291600,291920,292140,292430,293380]
 ];
 const stamped=Array.from(document.querySelectorAll('#keys b'),b=>b.parentElement);
-const tally=$('lgtm_num');
+const tally=$('num_lgtm');
 let lastCount=-1,letters=-1;
 function spelling(t){
  const ms=Math.round(t*1000);
@@ -252,14 +252,98 @@ function mount(start,play){
  if(window.YT?.Player)attach();
  else{window.onYouTubeIframeAPIReady=attach;const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';api.onerror=failure;document.head.append(api)}
 }
+// Stamp the M. Only the original player supplies time. Never start a second clock.
+const finale=spellings.slice(-5),marks=Array.from($('mScore').children);
+let round=null,best=null;
+function closeRound(){
+ round=null;
+ $('encore').hidden=true;
+ $('playM').setAttribute('aria-expanded','false');
+}
+function beginRound(){
+ const begin=finale[0][0]/1000-3.6;
+ round={next:0,hits:0,finished:false,waiting:true,last:begin};
+ $('playM').setAttribute('aria-expanded','true');
+ $('encore').hidden=false;
+ $('mState').textContent='Five to catch';
+ for(const t of marks){t.className='';t.textContent='M'}
+ $('mHit').classList.remove('onM');$('mHit').dataset.note='';
+ $('mHit').hidden=false;$('mAgain').hidden=$('mTicket').hidden=true;
+ $('mHelp').textContent='Tap or press M as she sings each M. Listen past the credits.';
+ if(!$('game').hidden)$('quiz').click();
+ play(begin,true);
+ $('mHit').focus({preventScroll:true});
+ const deck=$('deck'),end=$('encore').getBoundingClientRect().bottom;
+ if(end-deck.getBoundingClientRect().top<innerHeight-8)deck.scrollIntoView({block:'start'});
+ else $('encore').scrollIntoView({block:'end'});
+}
+function scoreM(hit){
+ const slot=marks[round.next++];
+ slot.className=hit?'got':'miss';slot.textContent=hit?'M':'×';
+ if(hit)round.hits++;
+ $('mState').textContent=(hit?'Stamped!':'Missed')+' · '+round.hits+'/5';
+ if(round.next<5)return;
+ round.finished=true;
+ best=Math.max(best??0,round.hits);
+ $('mState').textContent=round.hits+'/5 · '+(round.hits===5?'Ship it!':'In review');
+ $('mHelp').textContent='Best this visit · '+best+'/5. It’s on your ticket.';
+ const focused=document.activeElement===$('mHit');
+ $('mHit').hidden=true;$('mAgain').hidden=$('mTicket').hidden=false;
+ if(focused)$('mTicket').focus({preventScroll:true});
+}
+function syncM(t){
+ if(!round||round.finished||!ready||!playing||buffering||document.hidden)return;
+ if(round.waiting){
+  if(Math.abs(t-round.last)>3)return;
+  round.waiting=false;
+ }
+ if(t<round.last-.5||t>round.last+2.5){closeRound();return}
+ round.last=t;
+ while(!round.finished&&t*1000>finale[round.next][3]+540)scoreM(false);
+ if(round.finished)return;
+ const [l,g,tee,m]=finale[round.next],now=t*1000;
+ const active=now>=m-280;
+ const hint=active?'now':now>=l-400?'soon':'';
+ if(marks[round.next].className!==hint)marks[round.next].className=hint;
+ $('mHit').classList.toggle('onM',active&&lights);
+ const step=now>=m?'M':now>=tee?'T':now>=g?'G':now>=l?'L':'';
+ if($('mHit').dataset.note!==step)$('mHit').dataset.note=step;
+}
+function stampM(){
+ if(!round||round.finished)return;
+ if(!playing||!ready||buffering){$('mState').textContent='Waiting for play';return}
+ const t=player.getCurrentTime();
+ if(!Number.isFinite(t))return;
+ syncM(t);
+ if(!round||round.waiting||round.finished)return;
+ const delta=t*1000-finale[round.next][3];
+ if(delta< -280){
+  if(!round.next||t*1000-finale[round.next-1][3]>700)$('mState').textContent='Wait for M';
+  return;
+ }
+ scoreM(true);
+}
+$('playM').onclick=()=>round?closeRound():beginRound();
+$('mAgain').onclick=beginRound;
+$('mHit').onclick=stampM;
+$('mLeave').onclick=()=>{closeRound();$('playM').focus({preventScroll:true})};
+$('mTicket').onclick=ticket;
+document.addEventListener('keydown',e=>{
+ if(!round||e.altKey||e.ctrlKey||e.metaKey||e.repeat||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return;
+ if(e.key==='Escape')$('mLeave').click();
+ else if(e.key.toLowerCase()==='m'&&!round.finished){e.preventDefault();stampM()}
+});
+
+
 function tick(){
  if(!ready||ended)return;
  const s=player.getCurrentTime?.();
- if(Number.isFinite(s))pos=clamp(s,length);
+ if(Number.isFinite(s)){pos=clamp(s,length);syncM(pos)}
  render();
 }
 setInterval(()=>{if(playing&&!buffering&&!document.hidden)tick()},40);
-function play(at){
+function play(at,keepRound=false){
+ if(round&&!keepRound)closeRound();
  cancelBreak();manual=false;
  armed=false;ended=false;$('curtain').hidden=true;wanted=true;
  pos=clamp(at,Math.max(0,length-.25));render();
@@ -275,6 +359,7 @@ $('toggle').onclick=()=>{
  else play(ended?0:pos)
 };
 function seek(s){
+ if(round)closeRound();
  if(ready&&!playing&&!ended){pos=clamp(s,length-.25);player.seekTo(pos,true);render()}
  else play(s)
 }
@@ -381,6 +466,7 @@ function question(){
 }
 $('quiz').onclick=()=>{
  const open=$('game').hidden;
+ if(open&&round)closeRound();
  $('game').hidden=!open;$('quiz').setAttribute('aria-expanded',String(open));
  $('quiz').innerHTML=open?'Close trivia <span>←</span>':'Play trivia <span>6 questions →</span>';
  if(open&&!$('question').textContent)question();
@@ -410,7 +496,8 @@ function draw(){
  g.strokeRect(-203,-76,407,148);
  txt($('approve').checked?'✓ APPROVED':'□ IN REVIEW',-179,23,'bold 62px monospace',g.strokeStyle,360);g.restore();
  rect(0,718,1440,122,ink);txt('claudiaverse.com/lgtm/',53,796,'bold 44px monospace',white);
- for(let i=0;i<67;i++)rect(838+i*8,745,1+(i*13%7),64,lime);
+ if(best!==null)txt('M STAMPS  '+best+' / 5',724,792,'bold 34px monospace',lime,349);
+ for(let i=best===null?0:34;i<67;i++)rect(838+i*8,745,1+(i*13%7),64,lime);
 }
 function ticket(){
  draw();$('printing').textContent='';$('printer').showModal();document.fonts.ready.then(draw);
@@ -424,40 +511,154 @@ $('save').onclick=()=>{
  $('printing').textContent='Ticket created on this device.';
 };
 
-// History, the independently checked count and the video clock are separate.
+// Every sample belongs to the original upload. Only the replay interpolates.
 const classic=args.get('party')==='off';
 document.body.classList.toggle('classic',classic);
 const num=n=>Math.round(n).toLocaleString('en-US');
 const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
 const timed=s=>Date.parse(s.length===10?s+'T12:00:00Z':s);
-const dayMs=86400000;
-let rows=[],inspected=null,progress=-1;
-const opening=Date.parse('2026-10-06T00:38:43Z');
+const dayMs=86400000,opening=Date.parse('2026-10-06T00:38:43Z');
 const graph=$('graph'),pen=graph.getContext('2d');
-function plot(x){
- const w=graph.width,h=graph.height,dx=(w-32)/(rows.length-1);
- const y=v=>h-14-v*(h-30)/Math.max(3100000,rows.at(-1)[1]);
- pen.clearRect(0,0,w,h);
- for(let i=1;i<=3;i++){pen.fillStyle='#28364a';pen.fillRect(0,y(i*1e6),w,1)}
- pen.strokeStyle='#62dcea';pen.lineWidth=3;pen.beginPath();
- rows.forEach((r,i)=>pen.lineTo(16+i*dx,y(r[1])));pen.stroke();
- rows.forEach((r,i)=>{
-  pen.fillStyle=i===x?'#c2ff59':'#9bcbd4';pen.beginPath();pen.arc(16+i*dx,y(r[1]),i===x?9:4,0,7);pen.fill();
- });
- pen.fillStyle='#c2ff59';pen.fillRect(16+dx*x,0,2,h);
+const paint=['#c2ff59','#76eaff','#ff966f'];
+let rows=[],dates=[],gates=[],inspected=null,progress=-1,selectedGate=3,replay=[];
+const dated=i=>day(dates[i])+(rows[i][0].length>10?' · '+rows[i][0].slice(11,19)+' UTC':'');
+const ramp=(a,b,f)=>a+(b-a)*f;
+function gateAt(n){
+ const after=rows.findIndex(r=>r[1]>=n*1e6);
+ if(after<1)return null;
+ const before=after-1;
+ const share=(n*1e6-rows[before][1])/(rows[after][1]-rows[before][1]);
+ return {before,after,centre:ramp(dates[before],dates[after],share)};
 }
+function routeClock(){
+ // First two acts follow the calendar. Stretch the last narrow gap so it can be seen.
+ gates=[1,2,3].map(gateAt);
+ const [first,second,third]=gates;
+ replay=[[0,opening],[100,first.centre],[200,second.centre],
+  [296,dates[third.before]],[297.4,dates[third.before]],[300,third.centre],
+  [300.75,dates[third.after]],[302.6,dates[third.after]],[305,dates.at(-1)]];
+}
+function sample(at){
+ const step=replay.findLastIndex(([s])=>at>=s);
+ const [lo,t0]=replay[step], [hi,t1]=replay[step+1]||[306,t0];
+ const t=ramp(t0,t1,(at-lo)/(hi-lo));
+ const i=dates.findLastIndex(d=>d<=t);
+ const a=i<0?0:rows[i][1],b=rows[i+1]?.[1]??a;
+ const start=i<0?opening:dates[i];
+ const v=b===a?a:ramp(a,b,(t-start)/(dates[i+1]-start));
+ const tier=Math.min(3,Math.floor(at/100));
+ // Round down at a boundary until the record actually spins.
+ return {t,i,v:clamp(Math.round(v),tier<3?(tier+1)*1e6-1:rows.at(-1)[1]),exact:t===start&&i>=0};
+}
+function showGate(n){
+ selectedGate=n;
+ const {before,after}=gates[n-1];
+ const ms=dates[after]-dates[before], seconds=Math.round(ms/1000);
+ const gap=seconds<7200?Math.floor(seconds/60)+'m '+seconds%60+'s':
+  Math.floor(seconds/86400)+'d '+Math.floor(seconds%86400/3600)+'h '+Math.floor(seconds%3600/60)+'m '+seconds%60+'s';
+ $('finish').hidden=false;
+ $('finish').style.setProperty('--gate',paint[n-1]);
+ document.querySelectorAll('[data-gate]').forEach(b=>pressed(b,+b.dataset.gate===n));
+ $('spanTime').textContent=gap;
+ $('margin').textContent=num(n*1e6-rows[before][1])+' short → '+num(rows[after][1]-n*1e6)+' over';
+ $('land').textContent='▶ Replay '+n+'M';
+ for(const [name,i,caption] of [['beforeGate',before,'Last below'],['afterGate',after,'First above']]){
+  const a=$(name);
+  a.querySelector('small').textContent=caption+' '+n+'M ↗';
+  a.querySelector('b').textContent=num(rows[i][1]);
+  a.querySelector('span').textContent=dated(i);
+  a.href=rows[i][3]||'https://www.youtube.com/watch?v='+id;
+ }
+}
+function plot(i){
+ if(!rows.length)return;
+ const w=graph.clientWidth,h=graph.clientHeight;
+ if(!w||!h)return;
+ const d=Math.min(devicePixelRatio||1,2);
+ graph.width=Math.round(w*d);graph.height=Math.round(h*d);
+ pen.setTransform(d,0,0,d,0,0);
+ const left=12,right=w-40,base=h-27,top=22;
+ const x=t=>left+(right-left)*clamp((t-opening)/(dates.at(-1)-opening),1);
+ const y=v=>base-(base-top)*v/Math.max(rows.at(-1)[1],3100000);
+ pen.font='bold 11px Consolas, monospace';pen.textBaseline='middle';
+ for(const [n,gate] of gates.entries()){
+  const yy=y((n+1)*1e6),color=paint[n];
+  pen.fillStyle='#354055';pen.fillRect(left,yy,right-left,1);
+  pen.fillStyle=color;pen.fillText((n+1)+'M',right+10,yy);
+  pen.fillStyle=color+'16';
+  pen.fillRect(x(dates[gate.before]),top-6,Math.max(2,x(dates[gate.after])-x(dates[gate.before])),base-top+6);
+ }
+ const ticks=[opening,Date.UTC(2026,10,1),Date.UTC(2026,11,1),dates.at(-1)];
+ ticks.forEach((date,j)=>{
+  const xx=x(date);pen.fillStyle='#31374b';pen.fillRect(xx,top-6,1,base-top+6);
+  pen.textAlign=j===0?'left':j===ticks.length-1?'right':'center';
+  pen.fillStyle='#b0bad5';pen.fillText(day(date).slice(0,-5),xx,h-11);
+ });
+ const gradient=pen.createLinearGradient(0,base,0,top);
+ for(let j=0;j<3;j++){gradient.addColorStop(j/3,paint[j]);gradient.addColorStop((j+1)/3,paint[j])}
+ pen.beginPath();
+ rows.forEach((r,k)=>pen.lineTo(x(dates[k]),y(r[1])));
+ pen.strokeStyle=gradient;pen.lineWidth=2;pen.stroke();
+ pen.lineTo(right,base);pen.lineTo(x(dates[0]),base);pen.closePath();
+ pen.fillStyle=gradient;pen.globalAlpha=.10;pen.fill();pen.globalAlpha=1;
+ const dot=(k,rad,fill)=>{pen.fillStyle=fill;pen.beginPath();pen.arc(x(dates[k]),y(rows[k][1]),rad,0,Math.PI*2);pen.fill()};
+ rows.forEach((r,k)=>dot(k,w>640?2.4:1.65,paint[Math.min(2,Math.floor(r[1]/1e6))]));
+ if(i>=0){
+  const xx=x(dates[i]);pen.fillStyle='#fffb';pen.fillRect(xx-0.75,6,1.5,base-6);
+  dot(i,7,'#fff');dot(i,4,'#0b0d1c');
+ }
+}
+new ResizeObserver(()=>plot(inspected??-1)).observe(graph);
 function inspect(i){
  if(!rows.length)return;
- const [date,v,source]=rows[i];
- $('stamp').textContent=day(timed(date))+(date.length>10?' · '+date.slice(11,19)+' UTC':'');
+ i=clamp(i,rows.length-1);
+ const [date,v,source,url]=rows[i];
+ $('stamp').textContent=dated(i);$('stamp').dateTime=date;
  $('readout').textContent=num(v)+' views';
- $('who').textContent=source||'Channel 63 · YouTube check';
- const since=rows.slice(0,i).find(r=>{const gap=(timed(date)-timed(r[0]))/dayMs;return gap>=1&&gap<=7})||rows.slice(0,i).reverse().find(r=>timed(date)-timed(r[0])>=dayMs);
- const pace=since?(v-since[1])*dayMs/(timed(date)-timed(since[0])):0;
- $('pastGuess').textContent=pace>0&&v<3e6?'At the pace since '+day(timed(since[0]))+', 3M would have landed around '+day(timed(date)+(3e6-v)*dayMs/pace)+'.':v>=3e6?'Triple Platinum confirmed on this check.':'';
- $('point').value=i;$('point').setAttribute('aria-valuetext',$('stamp').textContent+' · '+num(v)+' views');
- $('follow').setAttribute('aria-pressed',String(!manual));plot(i);inspected=i;
+ $('who').textContent=(source||'Channel 63 · YouTube')+(url?' ↗':'');
+ if(url)$('who').href=url;
+ else $('who').removeAttribute('href');
+ const since=rows.slice(0,i).findIndex((r,k)=>{const gap=(dates[i]-dates[k])/dayMs;return gap>=1&&gap<=7});
+ const past=since>=0?since:dates.findLastIndex(t=>dates[i]-t>=dayMs);
+ const pace=past>=0?(v-rows[past][1])*dayMs/(dates[i]-dates[past]):0;
+ $('pastGuess').textContent=pace>0&&v<3e6?'At the pace since '+day(dates[past])+', 3M would have landed around '+day(dates[i]+(3e6-v)*dayMs/pace)+'.':v>=3e6?'Triple platinum confirmed on this check.':'The first day of recorded views.';
+ $('point').value=i;
+ $('point').setAttribute('aria-valuetext',dated(i)+' · '+num(v)+' views');
+ $('earlier').disabled=i===0;$('later').disabled=i===rows.length-1;
+ plot(i);inspected=i;
 }
+function follow(on){
+ manual=!on;
+ for(const key of ['follow','trackFilm'])pressed($(key),on);
+}
+function selectCheck(i){
+ if(!rows.length)return;
+ follow(false);inspect(i);
+}
+function followFilm(){follow(true);inspected=null;progress=-1;historyFrame()}
+$('earlier').onclick=()=>selectCheck(inspected-1);
+$('later').onclick=()=>selectCheck(inspected+1);
+$('point').oninput=e=>selectCheck(+e.target.value);
+$('point').onkeydown=e=>{
+ if(e.key==='Home'||e.key==='End'){e.preventDefault();selectCheck(e.key==='Home'?0:rows.length-1)}
+};
+function scrubDate(e){
+ if(!rows.length)return;
+ const rect=graph.getBoundingClientRect();
+ const t=ramp(opening,dates.at(-1),clamp((e.clientX-rect.left-12)/(rect.width-52),1));
+ const i=dates.reduce((best,x,k)=>Math.abs(x-t)<Math.abs(dates[best]-t)?k:best,0);
+ if(i!==inspected||!manual)selectCheck(i);
+}
+graph.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ graph.setPointerCapture(e.pointerId);$('point').focus({preventScroll:true});scrubDate(e);
+};
+graph.onpointermove=e=>{if(graph.hasPointerCapture(e.pointerId))scrubDate(e)};
+$('follow').onclick=$('trackFilm').onclick=followFilm;
+document.querySelectorAll('[data-gate]').forEach(b=>b.onclick=()=>{
+ const n=+b.dataset.gate;showGate(n);selectCheck(gates[n-1].after);
+});
+
 // One turntable per million. Follow the film, including backwards seeks.
 // The saved total before playback is an award, not a replay crossing.
 const discs=Array.from(document.querySelectorAll('.disc'));
@@ -505,32 +706,49 @@ function updateDiscs(v,preview){
 function historyFrame(){
  if(!rows.length)return;
  const preview=!mounted&&!wanted&&!pos;
- const v=preview||ended?rows.at(-1)[1]:Math.min(3e6,3e6*pos/Math.max(1,length-5));
+ const clock=preview||ended?305:Math.min(305,pos*300/Math.max(1,length-5));
+ const {t,i,v,exact}=sample(clock);
  updateDiscs(v,preview);
- const key=Math.floor(v/1000);if(key===progress)return;progress=key;
- const last=v>=3e6,at=last?rows.length-1:rows.findLastIndex(a=>a[1]<=v);
- const a=at<0?[new Date(opening).toISOString(),0]:rows[at],b=rows[at+1]||a;
- const t=last?timed(a[0]):timed(a[0])+(timed(b[0])-timed(a[0]))*(v-a[1])/(b[1]-a[1]);
- $('openLog').firstElementChild.textContent=last?'Last check':'Replay';
- $('odo').textContent=last?num(a[1]):'≈ '+num(v);
- $('atDate').textContent=day(t);
- for(let i=1;i<4;i++)$('meter'+i).style.setProperty('--full',clamp(v/1e4-100*(i-1),100)+'%');
- if(!manual){
-  if(at<0){
-   $('stamp').textContent='Before the first dated count';$('readout').textContent='≈ '+num(v);$('who').textContent='Replay estimate';$('pastGuess').textContent='';inspected=-1;
-   $('point').value=0;$('point').setAttribute('aria-valuetext','Before the first reading');plot(0);
-  }else if(inspected!==at)inspect(at);
+ const key=Math.floor(clock*25);
+ if(key===progress)return;
+ progress=key;
+ const last=preview||i===rows.length-1;
+ const label=last?'Last check':exact?'On record':'Replay';
+ const count=(exact?'':'≈ ')+num(v);
+ if($('odo').textContent!==count)$('odo').textContent=count;
+ const log=$('openLog').firstElementChild;
+ if(log.textContent!==label)log.textContent=label;
+ const date=day(t);
+ if($('atDate').textContent!==date)$('atDate').textContent=date;
+ const gap=clock>=296&&clock<300;
+ const tag=preview?'Tap a record to see it land':gap?'131 short at the last check':clock>=300&&clock<302.6?'855 over · New Year’s Eve':'';
+ if($('recordHint').textContent!==tag)$('recordHint').textContent=tag;
+ for(let j=1;j<4;j++)$('meter'+j).style.setProperty('--full',clamp(v/1e4-100*(j-1),100)+'%');
+ if(!manual&&inspected!==i){
+  if(i<0){
+   $('stamp').textContent=day(opening);$('stamp').removeAttribute('datetime');
+   $('readout').textContent='Before the first check';$('who').textContent='';$('who').removeAttribute('href');
+   $('pastGuess').textContent='The first saved page shows '+num(rows[0][1])+' views.';
+   $('point').value=0;$('point').setAttribute('aria-valuetext','Before the first reading');
+   $('earlier').disabled=true;$('later').disabled=false;plot(-1);inspected=-1;
+  }else inspect(i);
  }
 }
 function receive(d){
- if(d.id!==id||d.channel!=='UCUtOwdq47Km76XXIwNK7CWQ'||!Array.isArray(d.checks)||!d.checks.length)return;
- let prev=opening;
+ if(d.id!==id||d.channel!=='UCUtOwdq47Km76XXIwNK7CWQ'||!Array.isArray(d.checks)||d.checks.length<146)return;
+ let prev=opening,value=0;
+ const incoming=new Map();
  for(const r of d.checks){
-  if(!Array.isArray(r)||!Number.isSafeInteger(r[1])||r[1]<0||!(timed(r[0])>prev)||r[3]&&!/^https:\/\//.test(r[3]))return;
-  prev=timed(r[0]);
+  if(!Array.isArray(r)||!Number.isSafeInteger(r[1])||r[1]<value||!(timed(r[0])>prev)||r[3]&&!/^https:\/\//.test(r[3]))return;
+  prev=timed(r[0]);value=r[1];incoming.set(r[0],value);
  }
- if(d.checks.length<=rows.length||!rows.every((r,i)=>JSON.stringify(r)===JSON.stringify(d.checks[i])))return;
+ if(value<3e6||d.checks[0][1]>=1e6||d.checks.length<=rows.length||rows.some(r=>incoming.get(r[0])!==r[1]))return;
+ const saved=manual?rows[inspected]?.[0]:null;
  rows=d.checks;
+ dates=rows.map(r=>timed(r[0]));
+ routeClock();
+ showGate(selectedGate);
+ $('historySize').textContent=rows.length+' checks · '+new Set(rows.map(r=>r[0].slice(0,10))).size+' dates · UTC';
  $('point').max=rows.length-1;
  $('ledger').replaceChildren(...rows.map(([date,v,name,url])=>{
   const li=document.createElement('li'),when=document.createElement('time'),count=document.createElement('strong'),src=document.createElement(url?'a':'span');
@@ -545,18 +763,32 @@ function receive(d){
   $('prediction').textContent='Around '+day(timed(date)+(4e6-v)*dayMs/pace);
   $('rate').textContent='About '+num(pace)+' views a day from 18 Dec to '+day(timed(date))+'. A straight-line guess if that pace holds. The counter uses saved checks only.';
  }
- progress=-1;historyFrame();if(manual)inspect(inspected);
+ progress=-1;inspected=null;
+ follow(!saved);historyFrame();
+ if(saved)inspect(rows.findIndex(r=>r[0]===saved));
 }
 async function refresh(){
  if(document.hidden||classic)return;
- try{const r=await fetch('count.json',{cache:'no-cache'});if(r.ok)receive(await r.json())}catch{}
+ try{
+  const r=await fetch('count.json?v=7',{cache:'no-cache'});
+  if(r.ok)receive(await r.json());
+ }catch{}
+ if(!rows.length){
+  $('readout').textContent='History unavailable';
+  $('pastGuess').textContent='We’ll check again in a minute. The video still plays.';
+ }
 }
 refresh();setInterval(refresh,60000);
-$('openLog').onclick=()=>$('timeline').scrollIntoView({block:'center'});
-$('point').oninput=$('point').onpointerdown=e=>{manual=true;inspect(+e.target.value)};
-$('point').onkeydown=e=>{if(e.key==='Home'||e.key==='End'){e.preventDefault();manual=true;inspect(e.key==='Home'?0:rows.length-1)}};
-$('follow').onclick=()=>{manual=false;inspected=null;progress=-1;historyFrame();pressed($('follow'),true)};
-document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{manual=false;progress=-1;play(+b.dataset.part*(length-5)/3)});
+$('openLog').onclick=()=>$('timeline').scrollIntoView({block:'start'});
+function jumpRecord(n){
+ follow(true);progress=-1;
+ play(n*(length-5)/3-6);
+ $('ticker').scrollIntoView({block:'start'});
+}
+discs.forEach((button,k)=>button.onclick=()=>jumpRecord(k+1));
+$('land').onclick=()=>jumpRecord(selectedGate);
+document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{follow(true);progress=-1;play(+b.dataset.part*(length-5)/3)});
+
 $('spin').onclick=()=>{
  spin=!spin;pressed($('spin'),!spin);$('spin').textContent=spin?'Pause records':'Spin records';
  if(spin&&!lights)$('lights').click();
@@ -578,6 +810,7 @@ function cancelBreak(){
  $('endMessage').textContent='You made it through review.';
 }
 function startBreak(){
+ if(round)return;
  cancelBreak();
  if(document.hidden||classic||$('meeting').hidden===false)return;
  plays++;const guest=plays%2===0;
