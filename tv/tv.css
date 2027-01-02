@@ -1103,3 +1103,11 @@ header nav #guideDirect{font:800 14px/1.2 DM,sans-serif;color:#101932;background
 header nav #guideDirect:is(:hover,:focus-visible){background:#fff2cb}
 @media(max-width:710px){header nav{gap:6px 10px;max-width:none}header nav #guideDirect{font-size:12px;padding:9px 7px}}
 @media(max-width:365px){header nav{column-gap:4px;font-size:11px}header nav #guideDirect{padding-inline:5px}}
+
+/* The listings shortcut stays reachable even with a long, filtered dial. */
+#dialGuide{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;background:#ffda76;color:#101932;border:1px solid #ffe8ab;border-radius:7px;font:800 16px/1.15 DM,sans-serif}
+#dialGuide b{font:700 12px/1.2 Consolas,monospace;letter-spacing:.04em}
+#dialGuide span{margin-right:auto}
+#dialGuide:is(:hover,:focus-visible){background:#fff2cb}
+#dialGuide:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-height:540px){#dialGuide{min-height:34px;padding-block:5px}}

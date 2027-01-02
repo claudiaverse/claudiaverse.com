@@ -15,13 +15,13 @@
 <meta property="og:image:alt" content="Astra Bell at the newsdesk, with Ghost Priest broadcasting from the radio room on the monitor wall. Which Claudia sent you?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://claudiaverse.com/assets/tv-newsdesk-16.png">
-<title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css?v=14249a0cfcf0"><link rel="icon" type="image/png" sizes="96x96" href="/assets/station-icon.png">
+<title>Claudiaverse TV · Channel 63</title><link rel="stylesheet" href="tv.css?v=c0f7d36be31a"><link rel="icon" type="image/png" sizes="96x96" href="/assets/station-icon.png">
 <link rel="stylesheet" href="../assets/deckwave/surround.css?v=piano924">
 <link rel="stylesheet" href="/assets/wai-prize.css?v=1">
 <link rel="stylesheet" href="../assets/astra-window.css?v=5107f85cd12c"><script defer src="../assets/astra-window.js?v=6aaa834f625a"></script><script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="../assets/deckwave/handoff.js?v=listen17"></script>
 <script defer src="../assets/deckwave/surround.js?v=duet1"></script>
-<script defer src="screen.js?v=seals20"></script><script defer src="duet.js?v=b0c6293c5bca"></script><script defer src="gallery.js?v=859832504d5e"></script><script defer src="listings.js?v=aad072c1144f"></script><script defer src="receiver.js?v=fc02a3efe47b"></script><style>
+<script defer src="screen.js?v=seals20"></script><script defer src="duet.js?v=b0c6293c5bca"></script><script defer src="gallery.js?v=859832504d5e"></script><script defer src="listings.js?v=aad072c1144f"></script><script defer src="receiver.js?v=5b312352d104"></script><style>
 #bell-margin{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;background:linear-gradient(100deg,#162f36,#111829);border:1px solid #39616c;border-radius:9px;color:#f9efd5;margin:0 0 9px;padding:0 10px}
 #bell-open{color:#ffdfac;display:flex;align-items:center;gap:8px;min-height:44px;flex:1;line-height:1.1;font:600 17px/1.15 Georgia,serif;text-decoration:none}
 #bell-open::before{content:"";display:block;width:12px;height:17px;flex-shrink:0;border:1px solid #ffd396;border-radius:9px 9px 1px 1px;background:linear-gradient(90deg,transparent 45%,#ffd396 45% 54%,transparent 54%),linear-gradient(transparent 47%,#ffd396 47% 53%,transparent 53%),linear-gradient(150deg,#538da0,#163038)}
@@ -104,6 +104,7 @@ aside.with-reading>:not(#film-reading){display:none!important}
  <div id="dialHome">
   <div id="dialPane">
    <div class="dial-title"><strong>Channels</strong><b id="total"></b><button id="closeDial" type="button" aria-label="Close channels">✕</button></div>
+   <button type="button" id="dialGuide" aria-haspopup="dialog" aria-controls="directory" disabled><b>CH 5</b><span>TV Guide</span><svg aria-hidden="true" viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 4h4m3 0h11M1 10h4m3 0h11M1 16h4m3 0h11"/></svg></button>
    <input type="search" id="findDial" placeholder="Name or number" autocomplete="off" aria-label="Find a channel by name or number">
    <div class="channelOrder" role="group" aria-label="Sort channels" hidden></div>
    <div id="presets" aria-label="Channels. Arrow keys to browse, Enter to tune" role="toolbar" aria-orientation="vertical"></div>
