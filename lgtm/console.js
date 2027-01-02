@@ -201,6 +201,47 @@ const bins=Array.from({length:230},(_,k)=>{
  const f=(k+3)*44100/2048;
  return (Math.round(69+12*Math.log2(f/440))%12+12)%12;
 });
+// DECKWAVE.FM · AGPL-3.0-or-later. Register from wai/single.js.
+// Index the colour in time order once so a seek lands on the same hue.
+let register;
+function indexRegister(recording) {
+  const colors=new Uint16Array(recording.peaks.length);
+  let target=.5, from=.5, to=.5, at=0;
+  for(let i=0;i<colors.length;i++) {
+    const data=recording.frame((i+.001)/25);
+    if(!data) continue;
+    indexLevels(data,i);
+    const {freq}=data;
+    let num=0,den=0;
+    for(let j=1;j<freq.length;j++){const m=freq[j]/255;num+=j*m;den+=m;}
+    const hz=den?(num/den)*22050/freq.length:0;
+    const value=Math.min(1,(Math.log2(Math.max(180,hz))-Math.log2(180))/(Math.log2(9000)-Math.log2(180)));
+    const now=i*40;
+    target=target*.985+value*(1-.985);
+    if(Math.abs(target-to)>.055 && now-at>2500){from=to;to=target;at=now;}
+    const p=Math.min(1,(now-at)/1800);
+    const s=from+(to-from)*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);
+    colors[i]=Math.round(s<.33?285+s/.33*40:s<.66?(325+(s-.33)/.33*70)%360:35+(s-.66)/.34*155);
+  }
+  return colors;
+}
+const signHeader=document.querySelector('header');
+const dwSign=signHeader.querySelector('.dw'),tvSign=signHeader.querySelector('.brand');
+const signLevel=x=>Math.max(0,Math.min(1,x)).toFixed(3);
+function stationSigns(i,freq,vu){
+ signHeader.classList.toggle('on-signal',i>=0);
+ if(i<0){
+  dwSign.style.removeProperty('--tone');
+  dwSign.style.removeProperty('--bass');
+  tvSign.style.removeProperty('--beam');
+  return;
+ }
+ // WAI's first stem uses bins [1,5), floor 120, ceiling 221.
+ const mean=(freq[1]+freq[2]+freq[3]+freq[4])/4;
+ dwSign.style.setProperty('--tone','hsl('+register[i]+' 79% 72%)');
+ dwSign.style.setProperty('--bass',signLevel((mean-120)/101));
+ tvSign.style.setProperty('--beam',signLevel((vu.L+vu.R-1.10)*2.05));
+}
 const tv=$('tvBars');
 let shown=-1;
 function signs(t,active){
@@ -209,11 +250,13 @@ function signs(t,active){
  shown=i;
 
  if(i<0){
+  stationSigns(-1);
   drawStationTV(tv,null);
   piano.forEach(k=>k.style.removeProperty('--strength'));
   return;
  }
  const {freq,vu}=bank.frame((i+.001)/25);
+ stationSigns(i,freq,vu);
  const weights=new Float32Array(12);
  for(let k=0;k<bins.length;k++)weights[bins[k]]+=freq[k+3]/255;
  const peak=Math.max(2,...weights);
@@ -254,7 +297,7 @@ displays.forEach(({canvas})=>resize.observe(canvas));
 if(!location.search.includes('party=off'))fetch('meters.json',{credentials:'omit'}).then(r=>r.json()).then(d=>{
  bank=DWMETERS.decode(d,'3TNpOD6bov8');
  if(!bank||Math.abs(bank.duration-305.006)>.2){bank=null;throw Error('Unmatched display')}
- for(let i=0;i<bank.peaks.length;i++)indexLevels(bank.frame((i+.001)/25),i);
+ register=indexRegister(bank);
  $('loadStatus').textContent='25 Hz · original video';paint(at);
 }).catch(()=>{$('loadStatus').textContent='Panels unavailable. Video still plays.'});
 return paint;

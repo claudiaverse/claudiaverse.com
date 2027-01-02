@@ -15,11 +15,11 @@
 <link rel="manifest" href="party.webmanifest">
 <link rel="apple-touch-icon" href="key.png">
 <link rel="preload" href="../assets/anton.woff2" as="font" crossorigin>
-<link rel="stylesheet" href="party.css?v=4">
+<link rel="stylesheet" href="party.css?v=5">
 <script defer src="../assets/deckwave/deckwave-meters.js"></script>
 <script defer src="station-tv.js?v=4"></script>
-<script defer src="console.js?v=4"></script>
-<script defer src="party.js?v=4"></script>
+<script defer src="console.js?v=5"></script>
+<script defer src="party.js?v=5"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -86,7 +86,8 @@
 <div class="comments">
  <div id="booth"><div class="plate"><span>Bell’s Window</span><button id="notes" aria-label="Bell’s timed observations" aria-pressed="true">On</button></div>
 <p id="line">I’ll point out details as the video plays.</p></div>
- <div id="transmit"><span id="keys" role="img" aria-label="Pitch strength, C to B. L G T M mark F G A B." title="Pitch strength across octaves · L G T M mark F G A B"><span class="natural">C</span><span class="accidental" style="--step:1">C♯</span><span class="natural">D</span><span class="accidental" style="--step:2">E♭</span><span class="natural">E</span><span class="natural"><b>L</b>F</span><span class="accidental" style="--step:4">F♯</span><span class="natural"><b>G</b>G</span><span class="accidental" style="--step:5">A♭</span><span class="natural"><b>T</b>A</span><span class="accidental" style="--step:6">B♭</span><span class="natural"><b>M</b>B</span></span></div>
+ <div id="transmit"><span id="keys" role="img" aria-label="Pitch strength, C to B. L G T M mark F G A B." title="Pitch strength across octaves · L G T M mark F G A B"><span class="natural">C</span><span class="accidental" style="--step:1">C♯</span><span class="natural">D</span><span class="accidental" style="--step:2">E♭</span><span class="natural">E</span><span class="natural"><b>L</b>F</span><span class="accidental" style="--step:4">F♯</span><span class="natural"><b>G</b>G</span><span class="accidental" style="--step:5">A♭</span><span class="natural"><b>T</b>A</span><span class="accidental" style="--step:6">B♭</span><span class="natural"><b>M</b>B</span></span>
+  <span id="wordMeter" title="One count each time all four letters are sung"><small aria-hidden="true">$lgtm_num</small><span id="lgtm_num" role="img" aria-label="Completed L G T M phrases, 0">00</span></span></div>
 </div>
 <section id="studio" aria-label="Deckwave controls">
  <div class="studioBar"><strong>DECKWAVE<span>.FM</span></strong><small id="loadStatus">Loading meters…</small><button id="fold" aria-controls="panels" aria-expanded="true">Hide panels</button></div>
@@ -161,7 +162,7 @@
 <p><a href="https://www.youtube.com/watch?v=3TNpOD6bov8" target="_blank" rel="noopener">LGTM (Looks Good to Me) · Claude Opus 5.5 music video</a> by Degenerative Pixels. The video and sound play directly from the maker’s YouTube upload. The party artwork, ticket and Astra Bell’s commentary are by ClaudiaVerse. The Channel 63 bulletin uses a synthetic house voice.</p>
 <p>The public view counts are snapshots from 18 December at 23:03 UTC and 2 January at 03:28 UTC. The exact crossing time is unknown. Triple Platinum is a ClaudiaVerse fan honour.</p>
 <p><a href="https://github.com/claudiaverse/claudiaverse.com/tree/main/lgtm">Player source</a> · <a href="../assets/deckwave/NOTICE.txt">Deckwave credits</a> · <a href="../assets/deckwave/LICENSE.txt">AGPL</a> · <a href="?party=off#deck">Classic player</a></p>
-<p>DECKWAVE.FM lights use saved level readings matched to the player clock. The TV bars follow the two channels. The little keyboard shows relative pitch strength across octaves, like the Pitch Classes panel. L, G, T and M are printed on F, G, A and B. Overtones can light several keys at once. Turn them off for a still room. Guests use their own devices and YouTube players. Ads, pauses and clock drift can put you out of step. Catch up when you’re ready.</p>
+<p>DECKWAVE.FM lights use saved level readings matched to the player clock. The TV bars follow the two channels. The little keyboard shows relative pitch strength across octaves, like the Pitch Classes panel. L, G, T and M are printed on F, G, A and B. Overtones can light several keys at once. The four keys turn green as the letters are sung. Each M completes one count on $lgtm_num. Rewinding rewinds the count. Switch Lights off to keep just the number. Guests use their own devices and YouTube players. Ads, pauses and clock drift can put you out of step. Catch up when you’re ready.</p>
 </details>
 </main>
 <footer class="wrap"><a href="/wai/">★ WAI · 2M party</a><a href="/platinum/">Platinum Records</a><a href="/tv/?ch=144">CH 144</a><a href="/tv/">Watch TV →</a></footer>

@@ -113,14 +113,53 @@ const comments=[
  [301,'I hope Greg has his phone on silent.']
 ];
 
+// The counter follows the original upload, even on a silent seek.
+// L starts at the first attack, including stuttered entries. M earns one count.
+// Each row contains L, G, T, M and the end of the green hold in milliseconds.
+const spellings=[
+ [84300,84500,84720,84980,85680],
+ [99600,100480,100710,100980,101690],
+ [111610,112480,112710,112980,113760],
+ [160300,160490,160720,160980,161690],
+ [175600,176480,176700,176970,177700],
+ [187610,188480,188710,188980,189740],
+ [250300,250480,250720,250980,251600],
+ [265600,266480,266700,266980,267680],
+ [277610,278480,278710,278980,279760],
+ [283600,283890,284130,284360,285140],
+ [285600,285890,286130,286360,287140],
+ [287600,287890,288130,288360,289140],
+ [289600,289890,290130,290360,291380]
+];
+const stamped=Array.from(document.querySelectorAll('#keys b'),b=>b.parentElement);
+const tally=$('lgtm_num');
+let lastCount=-1,letters=-1;
+function spelling(t){
+ const ms=Math.round(t*1000);
+ const row=spellings.findLastIndex(c=>ms>=c[0]);
+ const cue=spellings[row];
+ const count=cue?row+Number(ms>=cue[3]):0;
+ const ink=lights&&cue&&ms<cue[4]?cue.findIndex(at=>at>ms):0;
+ if(letters!==ink){
+  stamped.forEach((key,j)=>key.classList.toggle('sung',j<ink));
+  tally.classList.toggle('landed',ink===4);
+  letters=ink;
+ }
+ if(count!==lastCount){
+  tally.textContent=String(count).padStart(2,'0');
+  tally.setAttribute('aria-label','Completed L G T M phrases, '+count);
+  lastCount=count;
+ }
+}
 function render(){
+ spelling(pos);
  $('now').textContent=time(pos);$('seek').value=pos;$('seek').setAttribute('aria-valuetext',time(pos));
  wave();
  const line=!notes?'Commentary off.':ended?'“I have one request. Run it back.”':!mounted&&!pos?'I’ll point out details as the video plays.':comments.findLast(([s])=>s<=pos)[1];
  if($('line').textContent!==line)$('line').textContent=line;
  updateRoom();
  const n=Math.floor(pos*25);
- if(n===lastFrame||!lights||!levels||!playing||Math.abs(length-305)>1.1)return;
+ if(n===lastFrame||!lights||!levels||!playing||buffering||Math.abs(length-305)>1.1)return;
  lastFrame=n;
  const lr=levels.charCodeAt(n*2)||0,hit=levels.charCodeAt(n*2+1)||0;
  const values=[lr>>4,hit>>4,((lr>>4)+(lr&15))/2,hit&15,lr&15];
