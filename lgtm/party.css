@@ -599,3 +599,38 @@ header :is(.brand,.dw){text-decoration:none}
 @keyframes ticketPunch{38%{transform:rotate(-14deg) scale(1.15)}72%{transform:rotate(6deg)}}
 @keyframes skipLeft{44%{text-shadow:4px 0 #78efffab,-4px 0 #78efff40}}
 @keyframes skipRight{44%{text-shadow:-4px 0 #78efffab,4px 0 #78efff40}}
+
+/* The bot's two readouts share the keyboard switch. */
+.comments{container-type:inline-size}
+#prodMeters{display:flex;align-items:center;gap:12px;flex:none}
+body.classic #prodMeters,#transmit[hidden]+#prodMeters{display:none}
+#prodMeters>span{display:grid;place-items:center;padding-left:12px;border-left:1px solid #535269}
+#prodMeters small{color:#aeb8cf;white-space:nowrap;font:700 11px/1.4 Consolas,monospace}
+#prodMeters b{font:400 27px/1.16 Anton,Impact,sans-serif;letter-spacing:.05em}
+#num_isnt_done{color:#ffc591}
+#since_prod{color:var(--ice)}
+#num_isnt_done.claimed{color:#4dff83;text-shadow:0 0 10px #4dff8380}
+#num_isnt_done.denied{color:#ff8888;text-shadow:0 0 10px #ff565667}
+#since_prod.shipped{color:var(--lime);text-shadow:0 0 10px #c2ff5980}
+@container (max-width:1000px){
+ #prodMeters{display:grid;gap:3px;padding-left:9px;border-left:1px solid #535269}
+ #prodMeters>span{display:flex;justify-content:space-between;gap:7px;padding:0;border:none}
+ #prodMeters small{font-size:10px}
+ #prodMeters b{font-size:19px}
+ #transmit{max-width:229px}
+ #booth{gap:10px}
+ #line{font-size:14px}
+}
+@media(max-width:740px){
+ #transmit{max-width:280px}
+ #prodMeters{grid-column:1/-1;display:flex;justify-content:space-around;gap:6px;border:0;border-top:1px solid #47475e;padding:4px 0 0}
+ #prodMeters>span{gap:9px}
+ #prodMeters b{min-width:3ch}
+}
+@media(max-width:380px) and (max-height:680px){
+ .comments{row-gap:1px;padding-block:2px}
+ #prodMeters{padding-top:1px}
+ #prodMeters b{font-size:17px}
+ #panels canvas{height:43px}
+ #line{line-height:1.18;min-height:2.36em}
+}

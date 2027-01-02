@@ -116,6 +116,7 @@ const comments=[
 // The counter follows the original upload, even on a silent seek.
 // L starts at the first attack, including stuttered entries. M earns one count.
 // Each row contains L, G, T, M and the end of the green hold in milliseconds.
+// The vocal spells it once more as the picture returns to chat.
 const spellings=[
  [84300,84500,84720,84980,85680],
  [99600,100480,100710,100980,101690],
@@ -129,7 +130,8 @@ const spellings=[
  [283600,283890,284130,284360,285140],
  [285600,285890,286130,286360,287140],
  [287600,287890,288130,288360,289140],
- [289600,289890,290130,290360,291380]
+ [289600,289890,290130,290360,291380],
+ [291600,291920,292140,292430,293380]
 ];
 const stamped=Array.from(document.querySelectorAll('#keys b'),b=>b.parentElement);
 const tally=$('lgtm_num');
@@ -151,8 +153,31 @@ function spelling(t){
   lastCount=count;
  }
 }
+// Song time in milliseconds. Every claim counts once, even when the reply repeats.
+// The first claim stands alone. The other pairs mark the claim and its red correction.
+const doneClaims=[
+ [71400], [117920,118380], [119350,119770], [124400,124750],
+ [193900,194230], [195350,195770], [200400,200720]
+];
+const ships=[103000,179000,269000];
+const claims=$('num_isnt_done'),elapsed=$('since_prod');
+function prodClock(t){
+ const ms=Math.round(t*1000);
+ const ship=ships.findLast(at=>ms>=at);
+ const claim=doneClaims.findLast(([at])=>ms>=at);
+ const count=doneClaims.filter(([at])=>at>(ship??-1)&&at<=ms).length;
+ const value=String(count).padStart(2,'0');
+ const seconds=ship===undefined?'—':String(Math.floor((ms-ship)/1000)).padStart(2,'0')+'s';
+ if(claims.textContent!==value)claims.textContent=value;
+ if(elapsed.textContent!==seconds)elapsed.textContent=seconds;
+ const reply=claim?.[1];
+ const state=lights&&count&&ms<claim[0]+950?(reply!==undefined&&ms>=reply?'denied':'claimed'):'';
+ if(claims.className!==state)claims.className=state;
+ elapsed.classList.toggle('shipped',lights&&ship!==undefined&&ms-ship<850);
+}
 function render(){
  spelling(pos);
+ prodClock(pos);
  $('now').textContent=time(pos);$('seek').value=pos;$('seek').setAttribute('aria-valuetext',time(pos));
  wave();
  const line=!notes?'Commentary off.':ended?'“I have one request. Run it back.”':!mounted&&!pos?'I’ll point out details as the video plays.':comments.findLast(([s])=>s<=pos)[1];
